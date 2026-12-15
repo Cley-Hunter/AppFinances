@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 1.4.0 (beta) — 2026-12-15
+
+- Revisão completa de experiência: tela inicial com cartões de insight
+  (quanto pode gastar por dia, vencimentos em 7 dias e alertas de orçamento),
+  botão Desfazer ao excluir lançamento ou marcar pago/pendente, repetir
+  lançamento com um toque (⧉), aviso de lançamento duplicado, categoria
+  sugerida enquanto digita a descrição, valores rápidos no formulário,
+  busca sem acento, telas vazias com ação sugerida, limpar filtros no
+  Extrato com contagem de resultados, atalho de teclado "N" para lançar e
+  melhorias de acessibilidade (rótulos e foco visível).
+
 ## 1.3.4 (beta) — 2026-12-15
 
 - Domínio próprio no ar: o app agora vive em https://usemeucontrole.app
