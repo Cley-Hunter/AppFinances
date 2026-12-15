@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.7.1 (beta) — 2026-12-15
+
+- **Sininho com prioridade para vencimentos:** o painel mostra primeiro o
+  que está prestes a vencer — atrasados no topo e contas/faturas dos
+  próximos 7 dias, do mais urgente, com botão Pagar — e depois as
+  novidades de versão, com indicação de lida/não lida.
+
 ## 1.7.0 (beta) — 2026-12-15
 
 - **Últimos lançamentos primeiro:** Extrato, lista em Lançar, recentes do
