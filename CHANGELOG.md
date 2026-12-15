@@ -1,5 +1,18 @@
 # Histórico de versões
 
+## 1.7.5 (beta) — 2026-12-15
+
+- **PDF da fatura completo:** o PDF do cartão lista todos os itens de cada
+  fatura, mesmo os de meses anteriores ao período filtrado no Extrato (o
+  período só escolhe quais faturas entram; os demais filtros não cortam
+  itens). A soma dos itens é o total da fatura, com estornos em negativo.
+- **Cabeçalho do PDF reorganizado:** resumo único em grade (fatura fechada,
+  fatura aberta, limite total e disponível) e, por fatura, faixa com
+  status/total, fechamento, vencimento e tabela de colunas fixas e
+  alinhadas. Removidos os blocos repetidos de vencimento/status/valor.
+- **Descrição sem sufixo duplicado** também nos PDFs (cartão, conta e
+  geral) e nas exportações CSV.
+
 ## 1.7.4 (beta) — 2026-12-15
 
 - **Linhas de lançamento em grade fixa:** status/ícone à esquerda,
