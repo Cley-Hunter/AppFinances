@@ -1,5 +1,18 @@
 # Histórico de versões
 
+## 1.7.4 (beta) — 2026-12-15
+
+- **Linhas de lançamento em grade fixa:** status/ícone à esquerda,
+  descrição e meta no centro (uma linha cada, com reticências) e, à
+  direita, valor alinhado com as ações compactas logo abaixo — igual em
+  Lançar, Extrato (sem tabela/rolagem lateral), recentes do Início,
+  movimentos, fatura, sininho e Fixas. Altura previsível, sem espaços
+  mortos; deslizar para pagar/excluir preservado.
+- **Botão de feedback** menor e com respiro inferior na lista, para nunca
+  cobrir o botão excluir da última linha.
+- **Parcela sem sufixo duplicado:** descrições como “Aliança (3/4) (2/2)”
+  são corrigidas para um sufixo só, e a geração/edição não volta a duplicar.
+
 ## 1.7.3 (beta) — 2026-12-15
 
 - **Feedback direto no Instagram:** removido o canal técnico de bug do modal
