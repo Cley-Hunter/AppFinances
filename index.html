@@ -193,7 +193,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button onclick="bo=!bo;render()" title="Vencimentos" aria-label="Vencimentos">🔔<i id="bn" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌓</button></header>
 <nav id="nav"></nav></div><div id="bp"></div><div id="submenu"></div><main id="app"></main><div id="pr"></div><div id="md" role="dialog" aria-modal="true" aria-label="Janela de diálogo" onclick="if(event.target==this)mdClose()"></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
-const APP_VERSION='1.6.0 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const APP_VERSION='1.6.1 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fm=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const CAT0=['Salário','Outras receitas','Rendimentos','Estorno','Moradia','Financiamento','Contas fixas','Mercado','Alimentação','Transporte','Saúde','Lazer','Educação','Assinaturas','Compras','Impostos','Investimentos','Outros'];
 const cats=()=>[...new Set([...CAT0,...(db.cats||[])])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
@@ -443,8 +443,10 @@ function impConta(id){imp.forEach(x=>{if(!x.cn){x.contaId=id;x.dup=impDup(x);x.i
 function impCatPadrao(){imp.forEach(x=>{if(!x.catManual)x.cat=impCatDef||x.catSug});render()}
 /* ===== Leitura de boleto/guia (código de barras) e QR de cupom NFC-e (v1.6) =====
    Tudo é decodificado no aparelho: nenhum código ou valor sai daqui.
-   Scanner usa o BarcodeDetector nativo do navegador quando existe
-   (Chrome/Android); sem ele, foto do código ou colar a linha digitável/URL. */
+   Scanner usa o BarcodeDetector nativo quando existe (Chrome/Android);
+   sem ele (iPhone/Safari), carrega sob demanda o ZXing embutido no próprio
+   site (vendor/zxing.min.js, Apache-2.0, cache offline) e decodifica a
+   câmera/foto no aparelho. Colar linha digitável/URL continua disponível. */
 const dvMod10=s=>{let t=0,p=2;for(let i=s.length-1;i>=0;i--){let v=+s[i]*p;if(v>9)v=Math.floor(v/10)+v%10;t+=v;p=p==2?1:2}return(10-t%10)%10};
 const _mod11=s=>{let t=0,p=2;for(let i=s.length-1;i>=0;i--){t+=+s[i]*p;p=p==9?2:p+1}return t%11};
 /* DV geral do boleto bancário: resto 0, 1 ou 10 => DV 1 */
@@ -532,43 +534,102 @@ function openScan(carne){scanCarne=!!carne;scanQ=[];scanLast='';
   <button class="b s" onclick="scanClose()">Fechar</button>
   <button class="b" id="scan_save" onclick="scanSave()">Salvar lançamento(s)</button></div>`);
  scanRenderQ();
- if(!('BarcodeDetector' in window))scanStatus('Este navegador não tem leitor de código embutido (comum no iPhone/Safari). Use a foto do código ou cole a linha digitável/URL abaixo — funciona igual.');
- else scanStatus('Toque em “Ativar câmera” ou cole o código abaixo.')}
+ scanStatus('BarcodeDetector' in window?'Toque em “Ativar câmera” e aponte para o QR do cupom ou o código de barras do boleto.'
+  :'Toque em “Ativar câmera” — neste aparelho (iPhone/Safari) uso o leitor embutido do app. Aponte para o QR do cupom ou o código de barras do boleto, com boa luz.')}
 function scanClose(){stopScan();mdClose()}
 function stopScan(){scanOn=false;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}}
+/* --- Fallback ZXing embutido (iOS/Safari sem BarcodeDetector) --- */
+let zxPromise=null,zxReader=null;
+function loadZX(){if(window.ZXing)return Promise.resolve(window.ZXing);
+ if(zxPromise)return zxPromise;
+ zxPromise=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='vendor/zxing.min.js';
+  sc.onload=()=>window.ZXing?res(window.ZXing):rej(new Error('zxing vazio'));
+  sc.onerror=()=>{zxPromise=null;rej(new Error('falha ao carregar leitor'))};
+  document.head.appendChild(sc)});return zxPromise}
+function zxGetReader(Z){if(zxReader)return zxReader;
+ const hints=new Map();hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,
+  [Z.BarcodeFormat.QR_CODE,Z.BarcodeFormat.ITF,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.CODE_39]);
+ hints.set(Z.DecodeHintType.TRY_HARDER,true);
+ zxReader=new Z.MultiFormatReader();zxReader.setHints(hints);return zxReader}
+/* Decodifica um canvas (frame da câmera ou foto) com ZXing. Retorna texto ou null. */
+function zxDecodeCanvas(Z,canvas){try{
+ const ctx=canvas.getContext('2d',{willReadFrequently:true}),w=canvas.width,h=canvas.height;
+ if(!w||!h)return null;
+ const px=ctx.getImageData(0,0,w,h).data,gray=new Uint8ClampedArray(w*h);
+ for(let i=0,j=0;i<px.length;i+=4,j++)gray[j]=(px[i]*3+px[i+1]*6+px[i+2])/10;
+ const src=new Z.RGBLuminanceSource(gray,w,h),bmp=new Z.BinaryBitmap(new Z.HybridBinarizer(src));
+ const r=zxGetReader(Z).decodeWithState(bmp);return r?r.getText():null;
+ }catch(e){return null}}
+/* Tenta a imagem em tamanhos/rotação: foto de celular vem grande e às vezes deitada. */
+function zxDecodeImage(Z,img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+ for(const max of[1600,1000,640]){const sc=Math.min(1,max/Math.max(iw,ih));
+  for(const rot of[0,90,270,180]){const c=document.createElement('canvas');
+   const w=Math.round(iw*sc),h=Math.round(ih*sc);
+   if(rot==90||rot==270){c.width=h;c.height=w}else{c.width=w;c.height=h}
+   const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(rot*Math.PI/180);
+   x.drawImage(img,-w/2,-h/2,w,h);
+   const t=zxDecodeCanvas(Z,c);if(t)return t}}
+ return null}
+function scanHandleRaw(raw){if(!raw)return false;
+ if(raw==scanLast&&Date.now()-scanLastT<3500)return true;
+ const r=parseScan(raw);
+ if(r.erro){scanStatus('Li um código, mas não é boleto/guia/cupom reconhecível. Aponte para o QR do cupom ou o código de barras comprido do boleto.');return false}
+ scanLast=raw;scanLastT=Date.now();scanAdd(r);return true}
 async function scanCam(){const v=$('scan_v');
- if(!('BarcodeDetector' in window)){scanStatus('Leitor embutido indisponível neste navegador. Use a foto ou cole o código.');return}
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scanStatus('Câmera indisponível aqui (precisa de HTTPS e permissão). Cole o código abaixo.');return}
- try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}
- catch(e){scanStatus('Não consegui abrir a câmera (permissão negada?). Cole o código abaixo ou envie uma foto.');return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scanStatus('Câmera indisponível aqui (precisa de HTTPS e permissão). Envie uma foto do código ou cole a linha digitável/URL abaixo.');return}
+ const nativo='BarcodeDetector' in window;let Z=null;
+ if(!nativo){scanStatus('Carregando o leitor embutido do app…');
+  try{Z=await loadZX()}catch(e){scanStatus('Não consegui carregar o leitor embutido. Envie uma foto do código ou cole a linha digitável/URL abaixo.');return}}
+ try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}})}
+ catch(e){scanStatus('Não consegui abrir a câmera (permissão negada?). Envie uma foto do código ou cole a linha digitável/URL abaixo.');return}
  v.srcObject=scanStream;v.hidden=false;try{await v.play()}catch(e){}
  const tr=scanStream.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};
  if(cap.torch&&$('scan_torch'))$('scan_torch').hidden=false;
- let fmts=['itf','code_128','qr_code','ean_13','code_39'];
- try{const sup=await BarcodeDetector.getSupportedFormats();fmts=fmts.filter(f=>sup.includes(f))}catch(e){}
- const det=new BarcodeDetector({formats:fmts});scanOn=true;
- scanStatus('Procurando código… aproxime e segure firme. Boleto é o código de barras comprido; cupom é o QR.');
- const loop=async()=>{if(!scanOn)return;
-  try{const codes=await det.detect(v);
-   for(const c of codes){const raw=c.rawValue||'';if(!raw)continue;
-    if(raw==scanLast&&Date.now()-scanLastT<3500)continue;
-    const r=parseScan(raw);
-    if(r.erro){scanStatus('Código lido, mas não é boleto/guia/cupom reconhecível. Tente de novo ou cole a linha digitável.');continue}
-    scanLast=raw;scanLastT=Date.now();scanAdd(r);
-    if(!scanCarne){stopScan();const vv=$('scan_v');if(vv)vv.hidden=true;return}
-   }}catch(e){}
-  if(scanOn)setTimeout(loop,220)};
+ scanOn=true;
+ scanStatus('Procurando código… QR do cupom: enquadre o quadradinho inteiro. Boleto: código de barras comprido, na horizontal. Boa luz, sem reflexo, segure firme a uns 15–25 cm.');
+ if(nativo){
+  let fmts=['itf','code_128','qr_code','ean_13','code_39'];
+  try{const sup=await BarcodeDetector.getSupportedFormats();fmts=fmts.filter(f=>sup.includes(f))}catch(e){}
+  const det=new BarcodeDetector({formats:fmts});
+  const loop=async()=>{if(!scanOn)return;
+   try{const codes=await det.detect(v);
+    for(const c of codes){if(scanHandleRaw(c.rawValue||'')&&!scanCarne){stopScan();const vv=$('scan_v');if(vv)vv.hidden=true;return}}
+   }catch(e){}
+   if(scanOn)setTimeout(loop,220)};
+  loop();return}
+ /* ZXing: decodifica frames da câmera num canvas reduzido */
+ const canvas=document.createElement('canvas');let frames=0;
+ const loop=()=>{if(!scanOn)return;
+  try{if(v.videoWidth){const sc=Math.min(1,1280/v.videoWidth);
+   canvas.width=Math.round(v.videoWidth*sc);canvas.height=Math.round(v.videoHeight*sc);
+   canvas.getContext('2d').drawImage(v,0,0,canvas.width,canvas.height);
+   const raw=zxDecodeCanvas(Z,canvas);
+   if(raw&&scanHandleRaw(raw)&&!scanCarne){stopScan();const vv=$('scan_v');if(vv)vv.hidden=true;return}
+   if(++frames==40)scanStatus('Ainda procurando… aproxime até o código preencher boa parte da tela, evite sombra/reflexo e mantenha o celular parado por 2–3 segundos.');
+   if(frames==120)scanStatus('Não leu ainda. Tente a foto do código (botão 🖼️) bem de perto e focada, ou cole a linha digitável/URL abaixo.');
+  }}catch(e){}
+  if(scanOn)setTimeout(loop,180)};
  loop()}
 async function scanTorchT(){if(!scanStream)return;const tr=scanStream.getVideoTracks()[0];scanTorch=!scanTorch;
  try{await tr.applyConstraints({advanced:[{torch:scanTorch}]})}catch(e){scanStatus('Lanterna não suportada neste aparelho.')}}
-async function scanPhoto(inp){const f=inp.files&&inp.files[0];if(!f)return;
- if(!('BarcodeDetector' in window)){scanStatus('Este navegador não decodifica a foto. Cole a linha digitável/URL abaixo.');return}
- try{const bmp=await createImageBitmap(f),det=new BarcodeDetector({formats:['itf','code_128','qr_code','ean_13','code_39']}),
-  codes=await det.detect(bmp);
-  if(!codes.length){scanStatus('Não achei código legível na foto. Tente mais perto, sem reflexo — ou cole o código.');return}
-  const r=parseScan(codes[0].rawValue||'');
+async function scanPhoto(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+ scanStatus('Lendo a foto…');
+ /* 1) leitor nativo, quando existe */
+ if('BarcodeDetector' in window){
+  try{const bmp=await createImageBitmap(f),det=new BarcodeDetector({formats:['itf','code_128','qr_code','ean_13','code_39']}),
+   codes=await det.detect(bmp);
+   if(codes.length){const r=parseScan(codes[0].rawValue||'');
+    if(r.erro)scanStatus(r.erro);else scanAdd(r);return}
+  }catch(e){}}
+ /* 2) ZXing embutido (iPhone/Safari) */
+ try{const Z=await loadZX();
+  const url=URL.createObjectURL(f),img=new Image();
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
+  const raw=zxDecodeImage(Z,img);URL.revokeObjectURL(url);
+  if(!raw){scanStatus('Não achei código legível na foto. Tire outra bem de perto, com o código inteiro no quadro, boa luz e sem reflexo — ou cole a linha digitável/URL abaixo.');return}
+  const r=parseScan(raw);
   if(r.erro)scanStatus(r.erro);else scanAdd(r);
- }catch(e){scanStatus('Não consegui ler a foto. Cole o código abaixo.')}}
+ }catch(e){scanStatus('Não consegui ler a foto. Cole a linha digitável/URL abaixo.')}}
 function scanManual(){const v=$('scan_manual').value,r=parseScan(v);
  if(r.erro){scanStatus('⚠️ '+r.erro);return}$('scan_manual').value='';scanAdd(r)}
 const scanDupExist=it=>db.lanc.some(l=>(l.cod&&l.cod==it.codigo)||(it.data&&l.data==it.data&&it.valor&&Math.abs(l.valor-it.valor)<0.005&&base(l.desc).toLowerCase()==it.desc.toLowerCase()));
@@ -615,7 +676,7 @@ function manualHtml(){
   <li><b>🐖 Cofrinho / Investimento</b>: cadastre em Ajustes como "Novo cofrinho". Para registrar o rendimento, use <b>Atualizar rendimento</b> e informe o saldo que aparece no banco; a diferença vira uma receita da categoria Rendimentos.</li>
   <li><b>⚖️ Saldo disponível real</b>: (contas + cofrinhos) − pendentes do mês − faturas de cartão <i>fechada</i> e <i>aberta</i> ainda não pagas (reserva). Faturas futuras não entram. Já o <b>A pagar no mês</b> mostra só o que <i>vence</i> naquele mês: a fatura ainda aberta (que vence no mês que vem) aparece separada como "próxima fatura", sem inflar o total do mês. <b>Saldo do mês</b> = receitas − despesas (pagas e pendentes). Pagar uma fatura não altera o saldo disponível, pois o valor já estava reservado.</li>
   <li><b>👆 Deslizar nas linhas</b>: arraste um lançamento para a direita para pagar/receber (no cartão, pagar a fatura) e para a esquerda para excluir — com botão Desfazer. Os botões continuam na linha para quem preferir tocar.</li>
-  <li><b>📷 Ler boleto/cupom</b>: em Lançar (ou no botão do Início), aponte a câmera para o código de barras do boleto/guia — inclusive carnê de IPTU no modo “ler vários” — ou para o QR Code do cupom fiscal. O app preenche valor e vencimento e você só confere e salva. Sem câmera/leitor no navegador, dá para colar a linha digitável ou a URL do QR. A leitura é feita no aparelho.</li>
+  <li><b>📷 Ler boleto/cupom</b>: em Lançar (ou no botão do Início), aponte a câmera para o código de barras do boleto/guia — inclusive carnê de IPTU no modo “ler vários” — ou para o QR Code do cupom fiscal. O app preenche valor e vencimento e você só confere e salva. No iPhone também funciona: o leitor vem embutido no app. Se preferir, dá para enviar foto do código ou colar a linha digitável/URL do QR. A leitura é feita no aparelho.</li>
   <li><b>📥 Importar OFX</b>: em Mais › Importar, envie o extrato .ofx do banco/cartão. O app mostra a prévia, marca duplicados, deixa escolher conta de destino e categoria, e permite desfazer a importação.</li>
   <li><b>💳 Pagar fatura</b>: ao pagar, escolha a conta de origem. Cria uma saída "Pagamento de Fatura" nessa conta (abate o saldo) e libera o limite. Ela não conta como despesa no Dashboard, pois as compras já entraram pelo cartão. Excluir essa saída reabre a fatura. Estornos no cartão reduzem a fatura e nunca viram receita na conta.</li>
  </ul></div>`;

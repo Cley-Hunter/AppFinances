@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 1.6.1 (beta) — 2026-12-15
+
+- Leitura de boleto/cupom agora funciona também no iPhone/Safari: leitor
+  ZXing (open-source, Apache-2.0) embutido no próprio site, carregado sob
+  demanda e guardado no cache offline. Câmera e foto do código decodificam
+  QR de cupom e código de barras de boleto/guia no aparelho, sem CDN.
+- Mensagens do scanner mais orientativas (enquadramento, luz, distância).
+
 ## 1.6.0 (beta) — 2026-12-15
 
 - Leitura de código de barras de boleto/guia (inclusive carnê de IPTU, vários
