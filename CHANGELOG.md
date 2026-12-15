@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 1.7.0 (beta) — 2026-12-15
+
+- **Últimos lançamentos primeiro:** Extrato, lista em Lançar, recentes do
+  Início, movimentos de conta/cartão e itens da fatura em ordem decrescente
+  (data mais recente no topo; no empate, o criado/editado por último).
+- **Sininho com novidades:** toda versão nova aparece no sininho com o resumo
+  do que mudou (feed embutido `NEWS`, badge de não lidas, marca como lida ao
+  abrir) junto dos vencimentos. Aviso quando o service worker baixa uma
+  atualização.
+
 ## 1.6.2 (beta) — 2026-12-15
 
 - Responsivo mobile revisado em todas as telas (320–430px): valores não

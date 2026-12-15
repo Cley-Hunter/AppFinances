@@ -292,11 +292,26 @@ button.b{white-space:normal;line-height:1.25;text-align:center}
  .row .x{min-width:36px}
 }
 </style></head><body>
-<div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button onclick="bo=!bo;render()" title="Vencimentos" aria-label="Vencimentos">🔔<i id="bn" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌓</button></header>
+<div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button onclick="toggleBell()" title="Avisos: vencimentos e novidades" aria-label="Avisos: vencimentos e novidades">🔔<i id="bn" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌓</button></header>
 <nav id="nav"></nav></div><div id="bp"></div><div id="submenu"></div><main id="app"></main><div id="pr"></div><div id="md" role="dialog" aria-modal="true" aria-label="Janela de diálogo" onclick="if(event.target==this)mdClose()"></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
-const APP_VERSION='1.6.2 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const APP_VERSION='1.7.0 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fm=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+/* Ordem decrescente padrão das listas: data mais recente primeiro; empate = criado/editado por último (t) primeiro. */
+const ordDesc=(a,b)=>a.data<b.data?1:a.data>b.data?-1:((b.t||0)-(a.t||0))||String(b.id).localeCompare(String(a.id));
+/* Novidades por versão (sininho): para anunciar uma versão nova, basta adicionar uma entrada no TOPO desta lista. */
+const NEWS=[
+{v:'1.7.0',d:'15/12/2026',t:'Últimos lançamentos primeiro + novidades no sininho',b:['Extrato, Lançar, Início e faturas agora mostram os lançamentos mais recentes no topo — o que você acabou de lançar fica fácil de achar e editar.','Este sininho agora avisa quando sai uma versão nova, com o resumo do que mudou.']},
+{v:'1.6.2',d:'15/12/2026',t:'Layout do celular sem quebras',b:['Valores não quebram mais no meio e todas as telas se adaptam ao celular, sem rolagem lateral.']},
+{v:'1.6.1',d:'15/12/2026',t:'Leitura de boleto e cupom no iPhone',b:['O leitor de códigos agora vem dentro do app: câmera e foto decodificam boleto, guia e QR de cupom também no iPhone, tudo no aparelho.']},
+{v:'1.6.0',d:'15/12/2026',t:'Ler boleto, carnê e cupom fiscal',b:['Aponte a câmera para o código de barras ou QR: valor e vencimento já vêm preenchidos. No modo carnê, leia várias parcelas de uma vez (ex.: IPTU).']},
+{v:'1.5.0',d:'15/12/2026',t:'Fatura sem confusão + deslizar para pagar',b:['“A pagar no mês” mostra só o que vence naquele mês; a fatura aberta aparece separada como próxima fatura.','Deslize uma linha para pagar ou excluir, desfaça exclusões de meta/conta/fixa e importe o extrato do banco em OFX com prévia.','Tocar nos cards do Início abre a tela correspondente.']},
+{v:'1.4.0',d:'15/12/2026',t:'Desfazer, insights e lançar mais rápido',b:['Excluiu sem querer? Toque em Desfazer.','O Início mostra quanto pode gastar por dia e o que vence em até 7 dias.','Botão Repetir, alerta de lançamento duplicado, categoria sugerida ao digitar e busca sem acento.']}
+];
+let newsNew=[];
+const newsRead=()=>{try{return JSON.parse(localStorage.getItem('fin_news'))}catch(e){return null}};
+const newsUnread=()=>{const r=newsRead();return r?NEWS.filter(n=>!r.includes(n.v)):[NEWS[0]]};
+function toggleBell(){bo=!bo;if(bo){newsNew=newsUnread().map(n=>n.v);try{localStorage.setItem('fin_news',JSON.stringify(NEWS.map(n=>n.v)))}catch(e){}}render()}
 const CAT0=['Salário','Outras receitas','Rendimentos','Estorno','Moradia','Financiamento','Contas fixas','Mercado','Alimentação','Transporte','Saúde','Lazer','Educação','Assinaturas','Compras','Impostos','Investimentos','Outros'];
 const cats=()=>[...new Set([...CAT0,...(db.cats||[])])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
 const KW=[[/uber|99 ?pop|posto|shell|ipiranga|combust|estaciona|sem parar/i,'Transporte'],[/ifood|restaur|lanch|padaria|burger|pizza|cafe|café/i,'Alimentação'],[/mercado|carrefour|assa[ií]|atacad|extra|p[aã]o de a[cç]/i,'Mercado'],[/netflix|spotify|prime|disney|youtube|apple|google|hbo/i,'Assinaturas'],[/farm|drog|hospital|cl[ií]nica|raia|pacheco/i,'Saúde'],[/amazon|mercadolivre|mercado livre|shopee|magalu|americanas|shein/i,'Compras'],[/enel|sabesp|vivo|claro|tim\b|internet|energia|luz|[aá]gua|condom/i,'Contas fixas'],[/escola|curso|faculdade|udemy/i,'Educação']];
@@ -489,7 +504,7 @@ function resumoHtml(L,R,D,pend,X){
  {PM,PH,cofre,emContas,real,pNC,pFT,disp:consol}=X,
  saldoM=R-D,pctD=R?Math.min(100,D/R*100):(D>0?100:0),dv=due(),prox=dv.filter(x=>x.d<=2),tx=R>0?Math.max(0,Math.min(1,saldoM/R)):0,C=2*Math.PI*26,
  hoje=ds(new Date()),pl=[...PM.nc].sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0),
- rec=[...db.lanc].filter(l=>l.data<=hoje).sort((a,b)=>a.data<b.data?1:a.data>b.data?-1:0).slice(0,5),
+ rec=[...db.lanc].filter(l=>l.data<=hoje).sort(ordDesc).slice(0,5),
  bc={};(onlyPend?pl:L.filter(l=>l.tipo=='D'&&!l.ignorarNoDashboard)).forEach(l=>bc[l.cat]=(bc[l.cat]||0)+l.valor);if(onlyPend)PM.fat.forEach(x=>bc['Faturas de cartão']=(bc['Faturas de cartão']||0)+x.v);const mx=Math.max(1,...Object.values(bc)),
  ms=serie(addM(ym,-5),6,false),
  cardsH=cartoes.length?cartoes.map(c=>{const d=cardData(c),u=d.u,lim=d.lim,ab=d.o?d.o.v:Math.max(0,u);
@@ -524,7 +539,7 @@ function render(){
  if(tab=='rec')h=`<div class="card"><b>Lançamentos recorrentes</b><p class="m">Cadastre parcelas, contas de consumo ou receitas frequentes.</p><div class="f"><div><label>Tipo</label><select id="rt"><option value="D">Despesa</option><option value="R">Receita</option></select></div><div><label>Descrição</label><input id="rs" placeholder="Ex.: Assinatura Netflix"></div><div><label>Categoria</label><select id="rc">${opt(cats())}</select></div><div><label>Valor mensal</label><input id="rv" inputmode="decimal"></div><div><label>Dia do mês</label><input id="rd" type="number" min="1" max="31" value="5"></div><div><label>Conta / cartão</label><select id="ra" onchange="limVis('ra','wl_r')">${contasOpt()}</select></div><div><label>Início</label><input id="ri" type="month" value="${ym}"></div><div><label>Nº parcelas (0 = sem fim)</label><input id="rp" type="number" min="0" value="0"></div><div><label>Fim (opcional)</label><input id="rf" type="month"></div><div id="wl_r" style="grid-column:1/-1"><label><input type="checkbox" id="rc_limite" checked style="width:auto"> Consome limite do cartão? (marcado = Sim; desmarcado = só entra no limite quando a fatura abrir)</label></div><button class="b" onclick="addRec()">Salvar</button></div></div><div class="card">${recList()}</div>`;
  if(tab=='cart'){
   const sel=cf||db.contas[0].id,c0=db.contas.find(x=>x.id==sel)||db.contas[0],cfg=isCard(c0);
-  let LL=cfg?db.lanc.filter(l=>l.conta==c0.id&&invKey(l)==ym).sort((a,b)=>a.data<b.data?-1:1):L.filter(l=>l.conta==c0.id||l.dest==c0.id);
+  let LL=(cfg?db.lanc.filter(l=>l.conta==c0.id&&invKey(l)==ym):L.filter(l=>l.conta==c0.id||l.dest==c0.id)).sort(ordDesc);
   if(cardFiltro=='pend')LL=LL.filter(l=>!l.pago);else if(cardFiltro=='pago')LL=LL.filter(l=>l.pago);
   const pendCard=LL.filter(l=>!l.pago);
   h=monthBar()+`<div class="card"><div class="f"><div><label>Nome</label><input id="cnm" placeholder="Ex.: Nubank"></div><div><label>Tipo</label><select id="cty"><option value="Cartão">Cartão</option><option value="Conta">Conta</option><option value="Investimento">Cofrinho / Investimento</option></select></div><div><label>Limite</label><input id="cl" inputmode="decimal"></div><div><label>Fechamento (dia)</label><input id="cf2" type="number" min="1" max="31"></div><div><label>Vencimento (dia)</label><input id="cv" type="number" min="1" max="31"></div><button class="b" onclick="addConta()">Adicionar</button></div></div><div class="grid">${db.contas.map(c=>ctaCard(c,sel)).join('')}</div>
@@ -951,11 +966,7 @@ const lanList=()=>{
  const k=n1(q);
  let a=db.lanc.filter(l=>l.data.startsWith(ym)&&(!k||n1(l.desc+' '+l.cat+' '+cn(l.conta)).includes(k)));
  if(lancFiltro=='pendente') a=a.filter(l=>!l.pago);
- a.sort((x,y)=>{
-   const cX=db.contas.find(c=>c.id==x.conta),cY=db.contas.find(c=>c.id==y.conta);
-   if(cX&&cY&&cX.tipo!==cY.tipo) return cX.tipo.localeCompare(cY.tipo);
-   return x.data<y.data?-1:1;
- });
+ a.sort(ordDesc);
  return a.map(l=>item(l)).join('')||`<div class="empty"><span class="em">🔍</span><p class="m">Nenhum lançamento ${q||lancFiltro!='todos'?'com esse filtro/busca':'neste mês'}.</p>${q||lancFiltro!='todos'?`<button class="b s" onclick="q='';lancFiltro='todos';render()">Limpar busca e filtro</button>`:`<button class="b" onclick="window.scrollTo(0,0);$('lv')&&$('lv').focus()">＋ Lançar neste mês</button>`}</div>`;
 };
 
@@ -964,13 +975,15 @@ function edit(id){const l=db.lanc.find(x=>x.id==id);if(l.tipo=='T')return editT(
 const ds=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 function due(){const t=new Date(),td=ds(t);gen(td.slice(0,7));gen(addM(td.slice(0,7),1));const lim=ds(new Date(t.getTime()+7*864e5)),old=ds(new Date(t.getTime()-60*864e5)),df=x=>Math.round((new Date(x)-new Date(td))/864e5),out=db.lanc.filter(l=>l.tipo=='D'&&!l.pago&&!invKey(l)&&l.data<=lim&&l.data>=old).map(l=>({l,d:df(l.data),dd:l.data}));
  db.contas.filter(isCard).forEach(c=>{const g=invs(c);for(const k in g){const it=g[k].filter(l=>!l.pago),v=tot(it),dd=invDue(c,k);if(it.length&&v>0&&dd<=lim&&dd>=old)out.push({inv:1,c,k,v,dd,d:df(dd)})}});return out.sort((a,b)=>a.dd<b.dd?-1:1)}
-function bell(){const a=due(),w=d=>d<0?'Atrasado há '+(-d)+' dia(s)':d==0?'Vence hoje':'Em '+d+' dia(s)';$('bn').textContent=a.length;$('bn').hidden=!a.length;$('bp').innerHTML='<b>🔔 Próximos vencimentos</b>'+(a.map(x=>x.inv?`<div class="row"><div class="d"><b>💳 Fatura ${E(x.c.nome)}</b><span class="${x.d<0?'r':'m'}">${w(x.d)} · vence ${dmy(x.dd)}</span></div><b>${fm(x.v)}</b><button class="b s" onclick="payInv('${x.c.id}','${x.k}')">Pagar</button></div>`:`<div class="row"><div class="d"><b>${E(x.l.desc)}</b><span class="${x.d<0?'r':'m'}">${w(x.d)} · ${dmy(x.l.data)}</span></div><b>${fm(x.l.valor)}</b><button class="b s" onclick="tog('${x.l.id}')">Pagar</button></div>`).join('')||'<p class="m">Nenhum vencimento próximo. 🎉</p>')}
+function bell(){const a=due(),un=newsUnread(),w=d=>d<0?'Atrasado há '+(-d)+' dia(s)':d==0?'Vence hoje':'Em '+d+' dia(s)',tot=a.length+un.length;$('bn').textContent=tot;$('bn').hidden=!tot;
+ const newsH='<b>✨ Novas atualizações</b>'+NEWS.map(n=>`<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--b);border-radius:10px;${n.v==NEWS[0].v?'border-color:var(--a)':''}"><b>v${n.v}</b> <span class="m">${n.d}</span>${newsNew.includes(n.v)||un.some(u=>u.v==n.v)?' <span class="badge in">novo</span>':''}<div><b>${E(n.t)}</b></div><ul style="margin:4px 0 0;padding-left:18px">${n.b.map(x=>`<li class="m">${E(x)}</li>`).join('')}</ul></div>`).join('');
+ $('bp').innerHTML=newsH+'<b>🔔 Próximos vencimentos</b>'+(a.map(x=>x.inv?`<div class="row"><div class="d"><b>💳 Fatura ${E(x.c.nome)}</b><span class="${x.d<0?'r':'m'}">${w(x.d)} · vence ${dmy(x.dd)}</span></div><b>${fm(x.v)}</b><button class="b s" onclick="payInv('${x.c.id}','${x.k}')">Pagar</button></div>`:`<div class="row"><div class="d"><b>${E(x.l.desc)}</b><span class="${x.d<0?'r':'m'}">${w(x.d)} · ${dmy(x.l.data)}</span></div><b>${fm(x.l.valor)}</b><button class="b s" onclick="tog('${x.l.id}')">Pagar</button></div>`).join('')||'<p class="m">Nenhum vencimento próximo. 🎉</p>')}
 function notify(){const a=due(),td=new Date().toDateString();if('Notification'in window&&Notification.permission=='granted'&&a.length&&localStorage.getItem('fin_n')!=td){try{new Notification('💰 Vencimentos próximos',{body:a.length+' conta(s) pendentes ou atrasadas.',icon:'icon-192.png'});localStorage.setItem('fin_n',td)}catch(e){}}}
 const PAL=['#3b82f6','#22c55e','#f59e0b','#ef4444','#a855f7','#14b8a6','#ec4899','#84cc16','#f97316','#64748b'];
 
 let ef={conta:'',de:CUR+'-01',ate:'',tipo:'',st:'',q:'',nat:'',cat:''},exl=[];
 const dmy=d=>d.split('-').reverse().join('/'),sg=l=>l.tipo=='R'?l.valor:-l.valor;
-function extF(){return db.lanc.filter(l=>(!ef.conta||l.conta==ef.conta||l.dest==ef.conta)&&(!ef.cat||l.cat==ef.cat)&&(!ef.tipo||(ef.tipo=='E'?isEst(l):l.tipo==ef.tipo))&&(!ef.nat||kind(l)==ef.nat)&&(!ef.st||(ef.st=='p')==!!l.pago)&&(!ef.q||n1(l.desc+' '+l.cat+' '+cnl(l)).includes(n1(ef.q)))&&(!ef.de||l.data>=ef.de)&&(!ef.ate||l.data<=ef.ate)).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0)}
+function extF(){return db.lanc.filter(l=>(!ef.conta||l.conta==ef.conta||l.dest==ef.conta)&&(!ef.cat||l.cat==ef.cat)&&(!ef.tipo||(ef.tipo=='E'?isEst(l):l.tipo==ef.tipo))&&(!ef.nat||kind(l)==ef.nat)&&(!ef.st||(ef.st=='p')==!!l.pago)&&(!ef.q||n1(l.desc+' '+l.cat+' '+cnl(l)).includes(n1(ef.q)))&&(!ef.de||l.data>=ef.de)&&(!ef.ate||l.data<=ef.ate)).sort(ordDesc)}
 
 function extList(){
  const a=extF();exl=a;const cSel=db.contas.find(c=>c.id==ef.conta),isC=!!cSel&&cSel.tipo=='Cartão',ind=!!cSel&&!isC,T=totais(a),
@@ -985,7 +998,7 @@ function extList(){
  const head=isC?cardBox(cSel):(!ef.conta?cardsBox():accBox(cSel)),
  trNote=!trs.length||isC?'':ind?`<p class="m">⇅ ${tIn.length} transferência(s) recebida(s) (${fm(sum(tIn))}) contam como entrada e ${tOut.length} enviada(s) (${fm(sum(tOut))}) como saída, para o saldo da conta bater.</p>`:`<p class="m">⇅ ${trs.length} transferência(s) interna(s) somando ${fm(sum(trs))}. Na visão geral elas são anuladas e não contam como receita nem despesa.</p>`;
  const tiles=isC?k('Compras',sa,'r')+k('Estornos / créditos',es,'g')+k('Líquido do período',res,res<0?'r':'g'):k('Entradas',en,'g')+k('Estornos',es,'g')+k('Saídas',sa,'r')+k('Resultado do período',res,res<0?'r':'g');
- return`${head}<div class="grid">${tiles}</div>${trNote}${(!ind&&!isC&&a.some(l=>l.ignorarNoDashboard))?'<p class="m">🧾 Pagamentos de fatura e ajustes de saldo aparecem na lista, mas não entram nos totais da visão geral.</p>':''}<p class="m" style="margin:0 2px 8px">${a.length} movimentação(ões) no filtro${a.length>500?' · mostrando as últimas 500':''}</p><div class="card sc"><table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Conta</th><th>Valor</th></tr>${rows.slice(-500).join('')||'<tr><td colspan="5"><div class="empty"><span class="em">🔍</span><p class="m">Nenhuma movimentação neste filtro.</p><button class="b s" onclick="ef={conta:\'\',de:CUR+\'-01\',ate:\'\',tipo:\'\',st:\'\',q:\'\',nat:\'\'};render()">Limpar filtros</button></div></td></tr>'}</table></div>`;
+ return`${head}<div class="grid">${tiles}</div>${trNote}${(!ind&&!isC&&a.some(l=>l.ignorarNoDashboard))?'<p class="m">🧾 Pagamentos de fatura e ajustes de saldo aparecem na lista, mas não entram nos totais da visão geral.</p>':''}<p class="m" style="margin:0 2px 8px">${a.length} movimentação(ões) no filtro${a.length>500?' · mostrando as últimas 500':''}</p><div class="card sc"><table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Conta</th><th>Valor</th></tr>${rows.slice(0,500).join('')||'<tr><td colspan="5"><div class="empty"><span class="em">🔍</span><p class="m">Nenhuma movimentação neste filtro.</p><button class="b s" onclick="ef={conta:\'\',de:CUR+\'-01\',ate:\'\',tipo:\'\',st:\'\',q:\'\',nat:\'\'};render()">Limpar filtros</button></div></td></tr>'}</table></div>`;
 }
 const extU=()=>{const e=$('el');e.classList.add('nofade');e.innerHTML=extList()},sl=(a,b)=>a==b?' selected':'';
 function extP(n){const m=n==1?addM(CUR,-1):CUR;ef.de=n==2?'':m+'-01';ef.ate=n==2?'':dIn(m,31);render()}
@@ -1132,7 +1145,7 @@ function pdfConta(c,a,per){
  nom=l=>l.tipo=='T'?(l.dest==c.id?l.valor:-l.valor):(l.tipo=='R'?l.valor:-l.valor),
  sit=l=>{if(efs(l))return['Efetivado','ok'];if(l.tipo=='T')return[l.data>hoje?'Agendada':'Fora do controle','in'];if(!l.pago)return[l.tipo=='R'?'A receber':'Pendente','no'];return['Fora do saldo','in']},
  pn=a.filter(l=>l.tipo!='T'&&!l.pago),pagar=sum(pn.filter(l=>l.tipo=='D')),receber=sum(pn.filter(l=>l.tipo=='R')),
- rows=a.map(l=>{const s=sit(l),v=nom(l),t=l.tipo=='T',
+ rows=[...a].sort(ordDesc).map(l=>{const s=sit(l),v=nom(l),t=l.tipo=='T',
   desc=t?`⇅ ${E(l.desc)}<br><span class="sub">${l.dest==c.id?'Recebida de '+E(cn(l.conta)):'Enviada para '+E(cn(l.dest))}</span>`:E(l.desc)+(l.ignorarNoDashboard?'<br><span class="sub">Pagamento de fatura / ajuste de saldo (fora dos totais do Dashboard)</span>':'');
   return`<tr class="${efs(l)?'':'pnd'}"><td>${dmy(l.data)}</td><td>${desc}</td><td>${t?'Transferência':E(l.cat)}</td><td><span class="pill ${s[1]}">${s[0]}</span></td><td class="v ${v>0?'in':'out'}">${v>0?'+':'-'}${fm(Math.abs(v))}</td></tr>`}).join('');
  return stTop(c.tipo=='Investimento'?'Extrato de cofrinho / investimento':'Extrato de conta',cico(c)+' '+E(c.nome),`<b>Período:</b> ${per}<br><b>Emitido em:</b> ${new Date().toLocaleString('pt-BR')}`)
@@ -1154,7 +1167,7 @@ function pdfCartao(c,a,per){
  vt=v=>(v<0?'-':'')+fm(Math.abs(v)),
  tiles=k=>{if(!ok){const t=r2(tot(g[k]||[]));return`<div class="st-k c3"><div><small>Vencimento</small><b>–</b><em>defina fechamento e vencimento</em></div><div class="hl"><small>Status da fatura</small><b>–</b><em>sem fechamento/vencimento</em></div><div><small>Valor total</small><b class="${t<0?'in':'out'}">${vt(t)}</b><em>compras − estornos</em></div></div>`}
   const s=S[k],t=STL[s.st];return`<div class="st-k c3"><div><small>Vencimento</small><b>${dmy(s.due)}</b><em>fecha em ${dmy(s.close)}</em></div><div class="hl"><small>Status da fatura</small><b><span class="pill ${t[1]}">${t[0]}</span></b><em>${s.st=='paga'?pgi(k)||'quitada':s.v>0?'a pagar '+fm(s.v):'sem saldo a pagar'}</em></div><div><small>Valor total</small><b class="${s.total<0?'in':'out'}">${vt(s.total)}</b><em>${s.n} lançamento(s) na fatura</em></div></div>`},
- tbl=k=>{const it=(g[k]||[]).sort(byD),lst=r2(tot(it)),dif=ok&&Math.abs(lst-S[k].total)>0.004;
+ tbl=k=>{const it=[...(g[k]||[])].sort(ordDesc),lst=r2(tot(it)),dif=ok&&Math.abs(lst-S[k].total)>0.004;
   return`<table><thead><tr><th style="width:62px">Data</th><th>Descrição</th><th>Categoria</th><th class="v">Valor</th></tr></thead><tbody>${it.map(l=>{const v=fatV(l);return`<tr><td>${dmy(l.data)}</td><td>${E(l.desc)}${isEst(l)?' <span class="pill in">estorno</span>':''}</td><td>${E(l.cat)}</td><td class="v ${v<0?'in':'out'}">${vt(v)}</td></tr>`}).join('')}</tbody><tfoot><tr><td colspan="3">Soma dos itens listados</td><td class="v">${vt(lst)}</td></tr>${dif?`<tr><td colspan="3">Total da fatura (todos os itens)</td><td class="v">${vt(S[k].total)}</td></tr>`:''}</tfoot></table>`};
  let head,body;
  if(keys.length==1){head=tiles(keys[0]);body=`<div class="st-h2">Compras e estornos <span>${ok?'Fatura '+keys[0].slice(5)+'/'+keys[0].slice(0,4):''}</span></div>${tbl(keys[0])}`}
@@ -1247,4 +1260,5 @@ async function doReset(){if($('rs_t').value.trim().toUpperCase()!='APAGAR')retur
  location.reload()}
 if(migrarPag())save();
 render();notify();
+if('serviceWorker'in navigator&&location.protocol=='https:'){navigator.serviceWorker.register('sw.js').then(r=>{r.onupdatefound=()=>{const nw=r.installing;if(nw)nw.onstatechange=()=>{if(nw.state=='installed'&&navigator.serviceWorker.controller)toast('✨ Nova versão do app disponível — feche e reabra para atualizar e veja as novidades no sininho 🔔')}}}).catch(()=>{})}
 </script><script src="https://accounts.google.com/gsi/client" async defer></script></body></html>
