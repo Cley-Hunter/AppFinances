@@ -23,6 +23,10 @@ a{color:#60a5fa}footer{margin-top:48px;border-top:1px solid #334155;padding-top:
 html,body{max-width:100%;overflow-x:hidden}img{max-width:100%}
 @media(max-width:560px){main{padding:20px 16px 48px}h1{font-size:clamp(26px,7.5vw,34px)}.sub{font-size:16px}.cta{display:block;margin:12px auto 0;max-width:340px;text-align:center}.grid{grid-template-columns:1fr}}
 </style></head><body><main>
+<div style="text-align:right"><span style="display:inline-flex;border:1px solid #334155;border-radius:10px;overflow:hidden">
+<button data-lang="pt" onclick="setLang('pt')" style="background:#172033;color:#e5e7eb;border:0;padding:7px 12px;cursor:pointer;font:inherit">Português</button>
+<button data-lang="en" onclick="setLang('en')" style="background:#172033;color:#e5e7eb;border:0;padding:7px 12px;cursor:pointer;font:inherit">English</button>
+<button data-lang="es" onclick="setLang('es')" style="background:#172033;color:#e5e7eb;border:0;padding:7px 12px;cursor:pointer;font:inherit">Español</button></span></div>
 <div class="hero"><img src="icon-192.png" alt="Ícone do Meu Controle Financeiro">
 <h1>Suas finanças claras.<br>Seus dados com você.</h1>
 <p class="sub">Contas, cartões, faturas, parcelas e gastos fixos num app simples,
@@ -70,4 +74,80 @@ evoluindo. Encontrou um problema ou tem uma ideia?
 📷 <a href="https://instagram.com/usemeucontrole" target="_blank" rel="noopener noreferrer">Instagram @usemeucontrole</a> ·
 💬 <a href="https://ig.me/m/usemeucontrole" target="_blank" rel="noopener noreferrer">Feedback na DM</a> ·
 👍 <a href="https://www.facebook.com/profile.php?id=61597768134283" target="_blank" rel="noopener noreferrer">Facebook</a></footer>
-</main></body></html>
+</main>
+<script>
+const I18N={en:{
+"Suas finanças claras.":"Your finances, clear.","Seus dados com você.":"Your data stays with you.",
+"Contas, cartões, faturas, parcelas e gastos fixos num app simples, feito para a realidade brasileira — sem planilha e sem entregar seus dados para ninguém.":"Accounts, cards, statements, installments and fixed expenses in a simple app — no spreadsheet, and no handing your data to anyone.",
+"Abrir o app (beta gratuito)":"Open the app (free beta)","Como tratamos seus dados":"How we handle your data",
+"Por que ele é diferente":"Why it is different","🔐 Privacidade de verdade":"🔐 Real privacy",
+"Seus lançamentos ficam no seu aparelho e, se você quiser, numa cópia privada no":"Your entries stay on your device and, if you want, in a private copy on",
+"Google Drive. Não existe servidor do desenvolvedor recebendo o seu dinheiro.":"Google Drive. There is no developer server receiving your money.",
+"💳 Fatura sem mistério":"💳 Statements without mystery",
+"Fechamento, vencimento, limite disponível, parcelas e estornos do jeito que o cartão brasileiro funciona.":"Closing and due dates, available limit, installments and refunds the way Brazilian cards work.",
+"🔁 Fixas que se lançam sozinhas":"🔁 Recurring expenses that enter themselves",
+"Aluguel, financiamento, assinaturas: cadastre uma vez e o app projeta os próximos meses, com a numeração certa das parcelas.":"Rent, loans, subscriptions: set them up once and the app projects the coming months, with correct installment numbering.",
+"💵 À vista ou parcelado, sem dúvida":"💵 One-time or installments, no doubt",
+"Antes de salvar, o app mostra quanto fica cada parcela e quando termina.":"Before saving, the app shows each installment amount and when it ends.",
+"📊 Saldo que faz sentido":"📊 A balance that makes sense",
+"Quanto você tem, quanto já está comprometido com boletos e faturas, e quanto sobra de verdade.":"How much you have, how much is already committed to bills and statements, and what is really left.",
+"📷 Boleto e cupom pela câmera":"📷 Boleto and receipt by camera",
+"Aponte para o código de barras do boleto ou do carnê de IPTU — ou para o QR do cupom fiscal — e o app preenche valor e vencimento para você.":"Point at a boleto or IPTU booklet barcode — or a receipt QR code — and the app fills in amount and due date for you.",
+"📥 Traga seus dados":"📥 Bring your data",
+"Importe OFX/CSV/planilha, exporte backup quando quiser e gere PDF do extrato. Você nunca fica preso.":"Import OFX/CSV/spreadsheet, export a backup anytime and generate a statement PDF. You are never locked in.",
+"Como começar":"Getting started",
+"1. Abra o app e entre com sua conta Google (para sincronizar) ou use só neste aparelho.":"1. Open the app and sign in with Google (to sync) or use it only on this device.",
+"2. Siga a configuração guiada: saldos, cartões e contas fixas em poucos minutos.":"2. Follow the guided setup: balances, cards and fixed bills in a few minutes.",
+"3. Lance cada gasto em segundos — por texto, voz, câmera (boleto/cupom) ou do jeito tradicional.":"3. Enter each expense in seconds — by text, voice, camera (boleto/receipt) or the traditional way.",
+"Adicione à tela inicial":"Add it to your home screen","para usar como aplicativo, sem abrir o navegador toda vez:":"to use it as an app, without opening the browser every time:",
+"Compartilhar ⬆️ → Adicionar à Tela de Início → Adicionar.":"Share ⬆️ → Add to Home Screen → Add.",
+"menu ⋮ → Instalar app (ou Adicionar à tela inicial) → Instalar.":"menu ⋮ → Install app (or Add to Home screen) → Install.",
+"Depois é só abrir pelo ícone — funciona offline e sincroniza quando houver internet.":"Then just open it from the icon — it works offline and syncs when there is internet.",
+"Fase beta":"Beta phase","O app está em":"The app is in","beta gratuito":"free beta",
+": funciona para o dia a dia, mas ainda está evoluindo. Encontrou um problema ou tem uma ideia?":": it works for everyday use, but it is still evolving. Found a problem or have an idea?",
+"Conte pra gente na DM do Instagram":"Tell us in an Instagram DM",
+"— é assim que ele melhora. Recomendamos baixar um backup de vez em quando (Mais › Backup), como em qualquer app.":"— that is how it gets better. We recommend downloading a backup now and then (More › Backup), as with any app.",
+"Privacidade":"Privacy","Termos de uso":"Terms of use","Suporte":"Support","Feedback na DM":"Feedback by DM"},
+es:{
+"Suas finanças claras.":"Tus finanzas, claras.","Seus dados com você.":"Tus datos quedan contigo.",
+"Contas, cartões, faturas, parcelas e gastos fixos num app simples, feito para a realidade brasileira — sem planilha e sem entregar seus dados para ninguém.":"Cuentas, tarjetas, facturas, cuotas y gastos fijos en una app simple, hecha para la realidad brasileña — sin planilla y sin entregar tus datos a nadie.",
+"Abrir o app (beta gratuito)":"Abrir la app (beta gratuita)","Como tratamos seus dados":"Cómo tratamos tus datos",
+"Por que ele é diferente":"Por qué es diferente","🔐 Privacidade de verdade":"🔐 Privacidad de verdad",
+"Seus lançamentos ficam no seu aparelho e, se você quiser, numa cópia privada no":"Tus registros quedan en tu dispositivo y, si quieres, en una copia privada en tu",
+"Google Drive. Não existe servidor do desenvolvedor recebendo o seu dinheiro.":"Google Drive. No existe un servidor del desarrollador recibiendo tu dinero.",
+"💳 Fatura sem mistério":"💳 Factura sin misterio",
+"Fechamento, vencimento, limite disponível, parcelas e estornos do jeito que o cartão brasileiro funciona.":"Cierre, vencimiento, límite disponible, cuotas y reembolsos como funciona la tarjeta brasileña.",
+"🔁 Fixas que se lançam sozinhas":"🔁 Fijos que se registran solos",
+"Aluguel, financiamento, assinaturas: cadastre uma vez e o app projeta os próximos meses, com a numeração certa das parcelas.":"Alquiler, financiación, suscripciones: regístralos una vez y la app proyecta los próximos meses, con la numeración correcta de las cuotas.",
+"💵 À vista ou parcelado, sem dúvida":"💵 Al contado o en cuotas, sin dudas",
+"Antes de salvar, o app mostra quanto fica cada parcela e quando termina.":"Antes de guardar, la app muestra cuánto queda cada cuota y cuándo termina.",
+"📊 Saldo que faz sentido":"📊 Un saldo que tiene sentido",
+"Quanto você tem, quanto já está comprometido com boletos e faturas, e quanto sobra de verdade.":"Cuánto tienes, cuánto ya está comprometido con boletos y facturas, y cuánto sobra de verdad.",
+"📷 Boleto e cupom pela câmera":"📷 Boleto y cupón con la cámara",
+"Aponte para o código de barras do boleto ou do carnê de IPTU — ou para o QR do cupom fiscal — e o app preenche valor e vencimento para você.":"Apunta al código de barras del boleto o del carnê de IPTU — o al QR del cupón fiscal — y la app completa importe y vencimiento por ti.",
+"📥 Traga seus dados":"📥 Trae tus datos",
+"Importe OFX/CSV/planilha, exporte backup quando quiser e gere PDF do extrato. Você nunca fica preso.":"Importa OFX/CSV/planilla, exporta una copia cuando quieras y genera el PDF del extracto. Nunca quedas atrapado.",
+"Como começar":"Cómo empezar",
+"1. Abra o app e entre com sua conta Google (para sincronizar) ou use só neste aparelho.":"1. Abre la app e inicia sesión con tu cuenta de Google (para sincronizar) o úsala solo en este dispositivo.",
+"2. Siga a configuração guiada: saldos, cartões e contas fixas em poucos minutos.":"2. Sigue la configuración guiada: saldos, tarjetas y cuentas fijas en pocos minutos.",
+"3. Lance cada gasto em segundos — por texto, voz, câmera (boleto/cupom) ou do jeito tradicional.":"3. Registra cada gasto en segundos — por texto, voz, cámara (boleto/cupón) o de la forma tradicional.",
+"Adicione à tela inicial":"Añádela a la pantalla de inicio","para usar como aplicativo, sem abrir o navegador toda vez:":"para usarla como aplicación, sin abrir el navegador cada vez:",
+"Compartilhar ⬆️ → Adicionar à Tela de Início → Adicionar.":"Compartir ⬆️ → Añadir a pantalla de inicio → Añadir.",
+"menu ⋮ → Instalar app (ou Adicionar à tela inicial) → Instalar.":"menú ⋮ → Instalar app (o Añadir a pantalla de inicio) → Instalar.",
+"Depois é só abrir pelo ícone — funciona offline e sincroniza quando houver internet.":"Después solo ábrela desde el ícono — funciona sin conexión y sincroniza cuando haya internet.",
+"Fase beta":"Fase beta","O app está em":"La app está en","beta gratuito":"beta gratuita",
+": funciona para o dia a dia, mas ainda está evoluindo. Encontrou um problema ou tem uma ideia?":": funciona para el día a día, pero sigue evolucionando. ¿Encontraste un problema o tienes una idea?",
+"Conte pra gente na DM do Instagram":"Cuéntanos por DM de Instagram",
+"— é assim que ele melhora. Recomendamos baixar um backup de vez em quando (Mais › Backup), como em qualquer app.":"— así es como mejora. Recomendamos descargar una copia de vez en cuando (Más › Backup), como en cualquier app.",
+"Privacidade":"Privacidad","Termos de uso":"Términos de uso","Suporte":"Soporte","Feedback na DM":"Feedback por DM"}};
+const ORIG=new Map();
+function setLang(l){try{localStorage.setItem('fin_lang',l)}catch(e){}
+ document.documentElement.lang=l=='en'?'en':l=='es'?'es':'pt-BR';
+ document.querySelectorAll('[data-lang]').forEach(b=>b.style.background=b.dataset.lang==l?'#2563eb':'#172033');
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ ns.forEach(n=>{if(!ORIG.has(n))ORIG.set(n,n.nodeValue);const src=ORIG.get(n),trim=src.trim();
+  if(l=='pt'){n.nodeValue=src;return}const d=I18N[l]||{};if(d[trim])n.nodeValue=src.replace(trim,d[trim])})}
+(function(){const s=localStorage.getItem('fin_lang');const nav=(navigator.language||'pt').toLowerCase();
+ setLang(s||(nav.startsWith('en')?'en':nav.startsWith('es')?'es':'pt'))})();
+</script>
+</body></html>

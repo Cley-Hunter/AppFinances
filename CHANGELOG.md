@@ -1,5 +1,21 @@
 # Histórico de versões
 
+## 1.8.0 (beta) — 2026-12-15
+
+- **App em três idiomas:** português, inglês e espanhol em toda a
+  interface (navegação, telas, modais, sininho, Manual, PDFs e CSV),
+  com seletor em Ajustes › Idioma e também na tela de login. Na primeira
+  abertura, o idioma segue o do navegador; a preferência fica salva no
+  aparelho e a troca é instantânea, sem perder o estado.
+- **Formatação por idioma:** datas e números seguem o idioma escolhido
+  (ex.: 12/15/2026 e R$1,234.50 em inglês); a moeda continua a do
+  usuário. Lançamentos e categorias personalizadas mantêm os nomes
+  originais — só os rótulos do app e as categorias padrão são traduzidos
+  na exibição, sem renomear dados salvos.
+- **Página de apresentação** com seletor Português/English/Español.
+- Dicionários em `i18n.js` (carregados sob demanda, com cache offline),
+  prontos para novos idiomas.
+
 ## 1.7.6 (beta) — 2026-12-15
 
 - **Instalar na tela inicial:** nova seção no Manual (“📱 Instalar no
