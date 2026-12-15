@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 1.3.3 (beta) — 2026-12-15
+
+- Ícone do topo do app (logado) agora usa o novo logo dark.
+
 ## 1.3.2 (beta) — 2026-12-15
 
 - Logo interno do app (login e tela de bloqueio) atualizado para a nova identidade dark, igual ao ícone.
