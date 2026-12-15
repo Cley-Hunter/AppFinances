@@ -12,6 +12,9 @@
   alinhadas. Removidos os blocos repetidos de vencimento/status/valor.
 - **Descrição sem sufixo duplicado** também nos PDFs (cartão, conta e
   geral) e nas exportações CSV.
+- **Seletor no Extrato:** escolha o que extratar — geral do período,
+  fatura específica (cartão + mês da fatura), conta bancária ou cartão.
+  Fatura sempre completa, no extrato, no PDF e no CSV.
 
 ## 1.7.4 (beta) — 2026-12-15
 

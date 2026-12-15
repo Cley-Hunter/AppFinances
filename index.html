@@ -250,6 +250,7 @@ main{padding:12px 10px}
 .catrow>div>span:last-child{flex:none;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
 .chips button,.qv button{min-height:38px;padding:8px 12px}
 .seg button{min-height:44px;padding:10px 4px;overflow-wrap:break-word;line-height:1.2}
+.seg.ext{flex-wrap:wrap}.seg.ext button{flex:1 1 40%;font-size:13px}
 .sc{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px 4px}
 .sc table{min-width:500px}
 .sc td,.sc th{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -349,7 +350,7 @@ const fm=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const ordDesc=(a,b)=>a.data<b.data?1:a.data>b.data?-1:((b.t||0)-(a.t||0))||String(b.id).localeCompare(String(a.id));
 /* Novidades por versão (sininho): para anunciar uma versão nova, basta adicionar uma entrada no TOPO desta lista. */
 const NEWS=[
-{v:'1.7.5',d:'15/12/2026',t:'PDF da fatura completo e limpo',b:['O PDF do cartão agora lista todos os itens de cada fatura — mesmo os de meses anteriores ao filtro do Extrato — e a soma bate com o total da fatura.','Cabeçalho reorganizado: fatura fechada, fatura aberta e limite em um resumo só, com tabelas alinhadas.']},
+{v:'1.7.5',d:'15/12/2026',t:'PDF da fatura completo e limpo',b:['O PDF do cartão agora lista todos os itens de cada fatura — mesmo os de meses anteriores ao filtro do Extrato — e a soma bate com o total da fatura.','Cabeçalho reorganizado: fatura fechada, fatura aberta e limite em um resumo só, com tabelas alinhadas.','No Extrato, escolha o que extratar: geral do período, uma fatura específica, uma conta ou um cartão — fatura sempre completa.']},
 {v:'1.7.4',d:'15/12/2026',t:'Linhas de lançamento mais limpas',b:['Descrição, valor e botões agora ficam sempre no mesmo lugar em todas as listas — sem espaços mortos e sem o botão de feedback cobrir o excluir.','Corrigida a numeração duplicada em parcelas (ex.: “(3/4) (2/2)” vira um sufixo só).']},
 {v:'1.7.3',d:'15/12/2026',t:'Feedback direto no Instagram',b:['Achou um problema ou teve uma ideia? Agora o feedback é direto na DM do Instagram @usemeucontrole — toque no botão 💬 ou veja em Ajustes e no Manual.']},
 {v:'1.7.2',d:'15/12/2026',t:'Feedback e redes sociais no app',b:['Novo botão 💬 no canto da tela: conte o que achou, peça melhorias e tire dúvidas pelo Instagram (DM) — é assim que o app melhora.','Siga @usemeucontrole no Instagram e a página Meu Controle Financeiro no Facebook para acompanhar as novidades. Os links também estão em Ajustes e no Manual.']},
@@ -849,7 +850,7 @@ function manualHtml(){
   <li><b>🔁 Despesas Fixas e Limites</b>: Agora, ao cadastrar despesas fixas no cartão de crédito, você escolhe se ela deve consumir seu limite total imediatamente ou se deve ser debitada apenas mês a mês.</li>
   <li><b>💳 Inteligência nos Cartões</b>: Lançamentos em cartões não exigem checkbox manual de pago. Elas fecham junto com a fatura e se liberam ao pagar a mesma!</li>
   <li><b>📊 Gráficos Interativos</b>: Agora você pode passar o mouse (ou pressionar) sobre os gráficos para visualizar os valores exatos instantaneamente.</li>
-  <li><b>📂 PDF em 3 layouts</b>: o botão <b>Gerar PDF</b> do Extrato muda conforme o filtro <b>Conta / cartão</b>. <b>Conta ou cofrinho</b>: saldo inicial, entradas, saídas e saldo final. <b>Cartão</b>: resumo do cartão (fatura fechada, aberta e limite) e uma seção por fatura com fechamento, vencimento, status e <b>todos os itens da fatura</b> — mesmo os de meses anteriores ao período filtrado, para a soma bater com o total (estornos em negativo). <b>Todas</b>: relatório executivo com patrimônio líquido real (contas − faturas pendentes), resumo por conta e cartão, pendências do mês e resultado do período.</li>
+  <li><b>📂 Extrato e PDF do seu jeito</b>: no Extrato, escolha <b>Geral do período</b>, <b>Fatura específica</b> (cartão + mês da fatura), <b>Conta</b> ou <b>Cartão</b>; o botão <b>Gerar PDF</b> segue a escolha. Fatura sempre aparece completa, com todos os itens. <b>Conta ou cofrinho</b>: saldo inicial, entradas, saídas e saldo final. <b>Cartão</b>: resumo do cartão (fatura fechada, aberta e limite) e uma seção por fatura com fechamento, vencimento, status e <b>todos os itens da fatura</b> — mesmo os de meses anteriores ao período filtrado, para a soma bater com o total (estornos em negativo). <b>Todas</b>: relatório executivo com patrimônio líquido real (contas − faturas pendentes), resumo por conta e cartão, pendências do mês e resultado do período.</li>
   <li><b>⇅ Transferências</b>: em Lançar, escolha o tipo <b>Transferência</b>, informe origem, destino, valor e data. No extrato de uma conta específica, a transferência enviada vira <b>saída (−)</b> e a recebida vira <b>entrada (+)</b>, para o saldo bater com o banco. Na visão geral (Início, Dashboard e extrato de "Todas"), as transferências internas são <b>anuladas</b> e não inflam receitas nem despesas. Elas aparecem com a categoria Transferência, ícone ⇅ e sem o check de pago.</li>
   <li><b>🐖 Cofrinho / Investimento</b>: cadastre em Ajustes como "Novo cofrinho". Para registrar o rendimento, use <b>Atualizar rendimento</b> e informe o saldo que aparece no banco; a diferença vira uma receita da categoria Rendimentos.</li>
   <li><b>⚖️ Saldo disponível real</b>: (contas + cofrinhos) − pendentes do mês − faturas de cartão <i>fechada</i> e <i>aberta</i> ainda não pagas (reserva). Faturas futuras não entram. Já o <b>A pagar no mês</b> mostra só o que <i>vence</i> naquele mês: a fatura ainda aberta (que vence no mês que vem) aparece separada como "próxima fatura", sem inflar o total do mês. <b>Saldo do mês</b> = receitas − despesas (pagas e pendentes). Pagar uma fatura não altera o saldo disponível, pois o valor já estava reservado.</li>
@@ -1043,9 +1044,23 @@ function bell(){const a=due(),un=newsUnread(),w=d=>d<0?'Atrasado há '+(-d)+' di
 function notify(){const a=due(),td=new Date().toDateString();if('Notification'in window&&Notification.permission=='granted'&&a.length&&localStorage.getItem('fin_n')!=td){try{new Notification('💰 Vencimentos próximos',{body:a.length+' conta(s) pendentes ou atrasadas.',icon:'icon-192.png'});localStorage.setItem('fin_n',td)}catch(e){}}}
 const PAL=['#3b82f6','#22c55e','#f59e0b','#ef4444','#a855f7','#14b8a6','#ec4899','#84cc16','#f97316','#64748b'];
 
-let ef={conta:'',de:CUR+'-01',ate:'',tipo:'',st:'',q:'',nat:'',cat:''},exl=[];
+let ef={modo:'geral',conta:'',fatK:'',de:CUR+'-01',ate:'',tipo:'',st:'',q:'',nat:'',cat:''},exl=[];
 const dmy=d=>d.split('-').reverse().join('/'),sg=l=>l.tipo=='R'?l.valor:-l.valor;
-function extF(){return db.lanc.filter(l=>(!ef.conta||l.conta==ef.conta||l.dest==ef.conta)&&(!ef.cat||l.cat==ef.cat)&&(!ef.tipo||(ef.tipo=='E'?isEst(l):l.tipo==ef.tipo))&&(!ef.nat||kind(l)==ef.nat)&&(!ef.st||(ef.st=='p')==!!l.pago)&&(!ef.q||n1(l.desc+' '+l.cat+' '+cnl(l)).includes(n1(ef.q)))&&(!ef.de||l.data>=ef.de)&&(!ef.ate||l.data<=ef.ate)).sort(ordDesc)}
+const efModo=()=>ef.modo||(ef.conta?((db.contas.find(c=>c.id==ef.conta)||{}).tipo=='Cartão'?'cartao':'conta'):'geral');
+/* Faturas que o periodo toca (item ou vencimento no periodo); sem periodo, todas. */
+function fatKeys(c){const inPer=dt=>(!ef.de||dt>=ef.de)&&(!ef.ate||dt<=ef.ate),ks=new Set();
+ db.lanc.forEach(l=>{if(l.conta!=c.id)return;const k=invKey(l);if(k&&(inPer(l.data)||inPer(invDue(c,k))))ks.add(k)});return[...ks].sort()}
+function extF(){const m=efModo(),c=db.contas.find(x=>x.id==ef.conta);
+ /* Fatura sempre completa: todos os itens que a compoem, sem corte de periodo/filtro. */
+ if(m=='fatura')return c&&ef.fatK?db.lanc.filter(l=>l.conta==c.id&&invKey(l)==ef.fatK).sort(ordDesc):[];
+ if(m=='cartao'){if(!c)return[];const ks=fatKeys(c);return db.lanc.filter(l=>l.conta==c.id&&ks.includes(invKey(l))).sort(ordDesc)}
+ return db.lanc.filter(l=>(m=='geral'||!ef.conta||l.conta==ef.conta||l.dest==ef.conta)&&(!ef.cat||l.cat==ef.cat)&&(!ef.tipo||(ef.tipo=='E'?isEst(l):l.tipo==ef.tipo))&&(!ef.nat||kind(l)==ef.nat)&&(!ef.st||(ef.st=='p')==!!l.pago)&&(!ef.q||n1(l.desc+' '+l.cat+' '+cnl(l)).includes(n1(ef.q)))&&(!ef.de||l.data>=ef.de)&&(!ef.ate||l.data<=ef.ate)).sort(ordDesc)}
+function extModo(m){ef.modo=m;const cards=db.contas.filter(c=>c.tipo=='Cartão'),accs=db.contas.filter(c=>c.tipo!='Cartão');
+ if((m=='fatura'||m=='cartao')&&!cards.some(c=>c.id==ef.conta))ef.conta=cards.length?cards[0].id:'';
+ if(m=='conta'&&!accs.some(c=>c.id==ef.conta))ef.conta=accs.length?accs[0].id:'';
+ if(m=='fatura'){const c=db.contas.find(x=>x.id==ef.conta),ks=c?Object.keys(invs(c)).sort():[],ka=c?invKey({data:ds(new Date()),conta:c.id}):'';
+  if(!ks.includes(ef.fatK))ef.fatK=ks.includes(ka)?ka:(ks.filter(k=>k<=ka).pop()||ks[ks.length-1]||'')}
+ render()}
 
 function extList(){
  const a=extF();exl=a;const cSel=db.contas.find(c=>c.id==ef.conta),isC=!!cSel&&cSel.tipo=='Cartão',ind=!!cSel&&!isC,T=totais(a),
@@ -1057,13 +1072,27 @@ function extList(){
  const head=isC?cardBox(cSel):(!ef.conta?cardsBox():accBox(cSel)),
  trNote=!trs.length||isC?'':ind?`<p class="m">⇅ ${tIn.length} transferência(s) recebida(s) (${fm(sum(tIn))}) contam como entrada e ${tOut.length} enviada(s) (${fm(sum(tOut))}) como saída, para o saldo da conta bater.</p>`:`<p class="m">⇅ ${trs.length} transferência(s) interna(s) somando ${fm(sum(trs))}. Na visão geral elas são anuladas e não contam como receita nem despesa.</p>`;
  const tiles=isC?k('Compras',sa,'r')+k('Estornos / créditos',es,'g')+k('Líquido do período',res,res<0?'r':'g'):k('Entradas',en,'g')+k('Estornos',es,'g')+k('Saídas',sa,'r')+k('Resultado do período',res,res<0?'r':'g');
- return`${head}<div class="grid">${tiles}</div>${trNote}${(!ind&&!isC&&a.some(l=>l.ignorarNoDashboard))?'<p class="m">🧾 Pagamentos de fatura e ajustes de saldo aparecem na lista, mas não entram nos totais da visão geral.</p>':''}<p class="m" style="margin:0 2px 8px">${a.length} movimentação(ões) no filtro${a.length>500?' · mostrando as últimas 500':''}</p><div class="card" style="padding:4px 14px">${rows.join('')||'<div class="empty"><span class="em">🔍</span><p class="m">Nenhuma movimentação neste filtro.</p><button class="b s" onclick="ef={conta:\'\',de:CUR+\'-01\',ate:\'\',tipo:\'\',st:\'\',q:\'\',nat:\'\',cat:\'\'};render()">Limpar filtros</button></div>'}</div>`;
+ return`${head}<div class="grid">${tiles}</div>${trNote}${(!ind&&!isC&&a.some(l=>l.ignorarNoDashboard))?'<p class="m">🧾 Pagamentos de fatura e ajustes de saldo aparecem na lista, mas não entram nos totais da visão geral.</p>':''}<p class="m" style="margin:0 2px 8px">${a.length} movimentação(ões)${efModo()=='fatura'?' nesta fatura (completa)':efModo()=='cartao'?' nas faturas do período (completas)':' no filtro'}${a.length>500?' · mostrando as últimas 500':''}</p><div class="card" style="padding:4px 14px">${rows.join('')||'<div class="empty"><span class="em">🔍</span><p class="m">Nenhuma movimentação neste filtro.</p><button class="b s" onclick="ef={modo:\'geral\',conta:\'\',fatK:\'\',de:CUR+\'-01\',ate:\'\',tipo:\'\',st:\'\',q:\'\',nat:\'\',cat:\'\'};render()">Limpar filtros</button></div>'}</div>`;
 }
 const extU=()=>{const e=$('el');e.classList.add('nofade');e.innerHTML=extList()},sl=(a,b)=>a==b?' selected':'';
 function extP(n){const m=n==1?addM(CUR,-1):CUR;ef.de=n==2?'':m+'-01';ef.ate=n==2?'':dIn(m,31);render()}
 function expExt(){const tnx=l=>l.tipo!='T'||!ef.conta?tn(l):l.conta==ef.conta?'Transferência enviada':'Transferência recebida',vx=l=>(l.tipo=='T'&&ef.conta&&l.conta==ef.conta?'-':'')+String(l.valor).replace('.',',');
  dl('extrato.csv','\ufeffData;Tipo;Categoria;Descrição;Conta;Valor;Pago\n'+exl.map(l=>[l.data,tnx(l),l.cat,descOk(l.desc),cnl(l),vx(l),l.tipo=='T'?'':(l.pago?'Sim':'Não')].join(';')).join('\n'),'text/csv')}
-function extHtml(){return`<div class="card"><div class="f"><div><label>Conta / cartão</label><select onchange="ef.conta=this.value;extU()"><option value="">Todas</option>${contasOpt(ef.conta)}</select></div><div><label>De</label><input type="date" value="${ef.de}" onchange="ef.de=this.value;extU()"></div><div><label>Até</label><input type="date" value="${ef.ate}" onchange="ef.ate=this.value;extU()"></div><div><label>Tipo</label><select onchange="ef.tipo=this.value;extU()"><option value="">Todos</option><option value="R"${sl('R',ef.tipo)}>Receitas</option><option value="D"${sl('D',ef.tipo)}>Despesas</option><option value="E"${sl('E',ef.tipo)}>Estornos</option><option value="T"${sl('T',ef.tipo)}>Transferências</option></select></div><div><label>Natureza</label><select onchange="ef.nat=this.value;extU()"><option value="">Todas</option><option value="F"${sl('F',ef.nat)}>Fixas</option><option value="P"${sl('P',ef.nat)}>Parceladas</option><option value="A"${sl('A',ef.nat)}>Avulsas</option></select></div><div><label>Status</label><select onchange="ef.st=this.value;extU()"><option value="">Todos</option><option value="p"${sl('p',ef.st)}>Pagos / recebidos</option><option value="n"${sl('n',ef.st)}>Pendentes</option></select></div><div><label>Categoria</label><select onchange="ef.cat=this.value;extU()"><option value="">Todas</option>${opt(cats(),ef.cat)}</select></div><div><label>Buscar</label><input value="${E(ef.q)}" placeholder="🔍 descrição ou categoria" oninput="ef.q=this.value;extU()"></div></div><p style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><button class="b s" onclick="extP(0)">Este mês</button> <button class="b s" onclick="extP(1)">Mês anterior</button> <button class="b s" onclick="extP(2)">Tudo</button> <button class="b s" onclick="ef={conta:'',de:CUR+'-01',ate:'',tipo:'',st:'',q:'',nat:'',cat:''};render()">✕ Limpar filtros</button> <button class="b" onclick="pdfExt()">📄 Gerar PDF</button> <button class="b s" onclick="expExt()">Exportar CSV</button></p></div><div id="el">${extList()}</div>`}
+function extHtml(){const m=efModo(),cards=db.contas.filter(c=>c.tipo=='Cartão'),accs=db.contas.filter(c=>c.tipo!='Cartão'),
+ seg=[['geral','🌐 Geral do período'],['fatura','🧾 Fatura específica'],['conta','🏦 Conta'],['cartao','💳 Cartão']].map(x=>`<button class="${m==x[0]?'on':''}" onclick="extModo('${x[0]}')">${x[1]}</button>`).join(''),
+ per=`<div><label>De</label><input type="date" value="${ef.de}" onchange="ef.de=this.value;extU()"></div><div><label>Até</label><input type="date" value="${ef.ate}" onchange="ef.ate=this.value;extU()"></div>`,
+ sec=`<div><label>Tipo</label><select onchange="ef.tipo=this.value;extU()"><option value="">Todos</option><option value="R"${sl('R',ef.tipo)}>Receitas</option><option value="D"${sl('D',ef.tipo)}>Despesas</option><option value="E"${sl('E',ef.tipo)}>Estornos</option><option value="T"${sl('T',ef.tipo)}>Transferências</option></select></div><div><label>Natureza</label><select onchange="ef.nat=this.value;extU()"><option value="">Todas</option><option value="F"${sl('F',ef.nat)}>Fixas</option><option value="P"${sl('P',ef.nat)}>Parceladas</option><option value="A"${sl('A',ef.nat)}>Avulsas</option></select></div><div><label>Status</label><select onchange="ef.st=this.value;extU()"><option value="">Todos</option><option value="p"${sl('p',ef.st)}>Pagos / recebidos</option><option value="n"${sl('n',ef.st)}>Pendentes</option></select></div><div><label>Categoria</label><select onchange="ef.cat=this.value;extU()"><option value="">Todas</option>${opt(cats(),ef.cat)}</select></div><div><label>Buscar</label><input value="${E(ef.q)}" placeholder="🔍 descrição ou categoria" oninput="ef.q=this.value;extU()"></div>`,
+ cardSel=`<div><label>Cartão</label><select onchange="ef.conta=this.value;ef.fatK='';extModo(efModo())">${cards.map(c=>`<option value="${c.id}"${sl(c.id,ef.conta)}>${E(c.nome)}</option>`).join('')||'<option value="">Nenhum cartão cadastrado</option>'}</select></div>`,
+ fatSel=()=>{const c=db.contas.find(x=>x.id==ef.conta);if(!c)return'';
+  const ks=Object.keys(invs(c)).sort().reverse().slice(0,60);
+  return`<div><label>Qual fatura?</label><select onchange="ef.fatK=this.value;extU()">${ks.map(k=>{const S=invStatus(c,k);return`<option value="${k}"${sl(k,ef.fatK)}>Fatura ${k.slice(5)}/${k.slice(0,4)} · ${STL[S.st][0].toLowerCase()} · vence ${dmy(S.due)} · ${fm(S.total)}</option>`}).join('')||'<option value="">Sem faturas</option>'}</select></div>`},
+ campos=m=='geral'?per+sec
+  :m=='conta'?`<div><label>Conta</label><select onchange="ef.conta=this.value;extU()">${accs.map(c=>`<option value="${c.id}"${sl(c.id,ef.conta)}>${cico(c)} ${E(c.nome)}</option>`).join('')||'<option value="">Nenhuma conta cadastrada</option>'}</select></div>`+per+sec
+  :m=='cartao'?cardSel+per
+  :cardSel+fatSel(),
+ nota=m=='fatura'?'<p class="m" style="margin:10px 0 0">🧾 Mostra <b>todas as movimentações desta fatura</b>, mesmo as de meses anteriores — a soma é o total da fatura, no extrato e no PDF.</p>'
+  :m=='cartao'?'<p class="m" style="margin:10px 0 0">💳 O período escolhe quais faturas entram; cada fatura aparece <b>completa</b>, com todos os itens, no extrato e no PDF.</p>':'';
+ return`<div class="card"><label style="display:block;margin-bottom:6px;font-weight:700">O que você quer extratar?</label><div class="seg ext">${seg}</div><div class="f" style="margin-top:12px">${campos}</div>${nota}<p style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap">${m=='fatura'?'':`<button class="b s" onclick="extP(0)">Este mês</button> <button class="b s" onclick="extP(1)">Mês anterior</button> <button class="b s" onclick="extP(2)">Tudo</button> `}<button class="b s" onclick="ef={modo:'geral',conta:'',fatK:'',de:CUR+'-01',ate:'',tipo:'',st:'',q:'',nat:'',cat:''};render()">✕ Limpar filtros</button> <button class="b" onclick="pdfExt()">📄 Gerar PDF</button> <button class="b s" onclick="expExt()">Exportar CSV</button></p></div><div id="el">${extList()}</div>`}
 let locked=!!localStorage.getItem('fin_pin'),hid=0;
 const logo=(z,id)=>`<svg width="${z}" height="${z}" viewBox="0 0 64 64"><defs><linearGradient id="lg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#04121c"/><stop offset="1" stop-color="#032026"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#lg${id})"/><rect x="13" y="35" width="6" height="15" rx="2.5" fill="#14b8a6"/><rect x="23" y="29" width="6" height="21" rx="2.5" fill="#2dd4bf"/><rect x="33" y="34" width="6" height="16" rx="2.5" fill="#14b8a6"/><rect x="43" y="24" width="6" height="26" rx="2.5" fill="#f5c542"/><path d="M16 31l10-6 10 5 10-10 6-5" fill="none" stroke="#f0fdfa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="31" r="2.4" fill="#f0fdfa"/><circle cx="26" cy="25" r="2.4" fill="#f0fdfa"/><circle cx="36" cy="30" r="2.4" fill="#f0fdfa"/><circle cx="46" cy="20" r="2.4" fill="#f0fdfa"/></svg>`;
 async function sha(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fin|'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -1218,15 +1247,13 @@ function pdfConta(c,a,per){
  ${a.length?`<table class="itens"><colgroup><col style="width:68px"><col><col style="width:104px"><col style="width:86px"><col style="width:96px"></colgroup><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Situação</th><th class="v">Valor</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="none">Sem movimentações neste período.</p>'}`}
 
 /* ---------- 2) LAYOUT CARTÃO ---------- */
-function pdfCartao(c,a,per){
+function pdfCartao(c,a,per,onlyK){
  const ok=isCard(c),d=cardData(c),vt=v=>(v<0?'-':'')+fm(Math.abs(v)),
  all=db.lanc.filter(l=>l.conta==c.id),g={};let keys;
  /* O periodo do Extrato so escolhe QUAIS faturas entram (item ou vencimento no periodo);
     cada fatura lista TODOS os seus itens, mesmo os de meses anteriores ao filtro,
     para a soma dos itens bater com o total da fatura. */
- if(ok){const inPer=dt=>(!ef.de||dt>=ef.de)&&(!ef.ate||dt<=ef.ate),ks=new Set();
-  all.forEach(l=>{const k=invKey(l);if(inPer(l.data)||inPer(invDue(c,k)))ks.add(k)});
-  keys=[...ks].sort();keys.forEach(k=>g[k]=all.filter(l=>invKey(l)==k))}
+ if(ok){keys=onlyK?[onlyK]:fatKeys(c);keys.forEach(k=>g[k]=all.filter(l=>invKey(l)==k))}
  else{keys=all.length?['0']:[];g['0']=all}
  const S={};if(ok)keys.forEach(k=>S[k]=invStatus(c,k));
  const pgi=k=>{const p=(db.pag||[]).filter(x=>x.cid==c.id&&x.k==k).sort(byD)[0];return p?'paga em '+dmy(p.data)+' · '+E(cn(p.conta)):''},
@@ -1266,9 +1293,10 @@ function pdfGeral(a,per){
  ${top.length?`<div class="st-h2">Maiores categorias de despesa</div><table><thead><tr><th>Categoria</th><th class="v">Valor</th><th class="v">% das despesas</th></tr></thead><tbody>${top.map(x=>`<tr><td>${E(x[0])}</td><td class="v out">${fm(x[1])}</td><td class="v">${T.Dg?Math.round(x[1]/T.Dg*100):0}%</td></tr>`).join('')}</tbody></table>`:''}`}
 
 function pdfExt(){
- const a=extF(),cSel=db.contas.find(c=>c.id==ef.conta),lay=!cSel?'geral':cSel.tipo=='Cartão'?'cartao':'conta',
- per=(ef.de||ef.ate)?(ef.de?dmy(ef.de):'início')+' a '+(ef.ate?dmy(ef.ate):'hoje'):'Todo o período',
- body=lay=='geral'?pdfGeral(a,per):lay=='cartao'?pdfCartao(cSel,a,per):pdfConta(cSel,a,per),
+ const a=extF(),m=efModo(),cSel=db.contas.find(c=>c.id==ef.conta),
+ lay=m=='geral'?'geral':m=='conta'?'conta':'cartao',
+ per=m=='fatura'&&ef.fatK?'Fatura '+ef.fatK.slice(5)+'/'+ef.fatK.slice(0,4):(ef.de||ef.ate)?(ef.de?dmy(ef.de):'início')+' a '+(ef.ate?dmy(ef.ate):'hoje'):'Todo o período',
+ body=lay=='geral'?pdfGeral(a,per):lay=='cartao'?pdfCartao(cSel,a,per,m=='fatura'?ef.fatK:null):pdfConta(cSel,a,per),
  foot={geral:'Relatório consolidado. Patrimônio líquido real = contas e cofrinhos − faturas pendentes (aberta e fechada). Saldo disponível real = patrimônio − contas a pagar pendentes do mês. Transferências internas não são receita nem despesa.',
   conta:'Saldo final = saldo inicial + entradas − saídas, considerando apenas movimentações efetivadas. Transferências enviadas contam como saída e recebidas como entrada. Pendências ficam fora do saldo.',
   cartao:'Valor total = compras − estornos da fatura. Estornos aparecem como valor negativo e reduzem a fatura. Ao pagar a fatura, a saída é registrada na conta de origem e o limite é liberado.'}[lay];
