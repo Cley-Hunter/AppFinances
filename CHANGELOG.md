@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 1.2.0 — 2026-12-15
+
+- Lançar ganhou a pergunta **"Como vai pagar? À vista | Parcelado"**: ao
+  escolher Parcelado, abre a quantidade de parcelas e mostra na hora a
+  prévia ("O valor total de R$ 1.000,00 será parcelado em 10x de
+  R$ 100,00 por mês — primeira em …, última em …"), incluindo a última
+  parcela diferente quando há arredondamento. À vista mostra o valor único.
+  Lançamento por voz/texto já marca Parcelado quando detecta parcelas.
+
 ## 1.1.0 — 2026-12-15
 
 - Confirmações de exclusão (lançamento, conta/cartão, recorrência, meta),
