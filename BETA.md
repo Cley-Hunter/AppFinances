@@ -12,13 +12,13 @@
 
 ## Falta fora do código (responsável: Cleyton, com ajuda da Muse)
 
-- [ ] **Google Cloud — publicar a tela de consentimento OAuth**
+- [x] **Google Cloud — tela de consentimento OAuth publicada** (2026-12-15: marca preenchida com nome, logo, apresentação, privacidade e termos; status **Em produção**, tipo Externo)
       (Google Auth Platform › Público-alvo: Externo → Publicar app).
       O escopo usado (`drive.appdata`) é classificado como não sensível,
       então não exige revisão de escopo; sem publicar, só usuários de teste
       cadastrados conseguem entrar. Conferir também nome/logo do app e as
       origens JavaScript autorizadas (`https://cley-hunter.github.io`).
-      Opcional: verificação de marca para exibir nome/logo na tela do Google.
+      Pendente opcional: **verificação de marca** no Google para o nome/logo novos aparecerem na tela de consentimento (botão "Verificar marca" na página de marca).
 - [ ] **Testar com uma segunda conta Google** (de outra pessoa) o fluxo completo:
       entrar, sincronizar, lançar no celular e ver no computador.
 - [ ] **Domínio próprio** (opcional, recomendado antes de cobrar): registrar,
