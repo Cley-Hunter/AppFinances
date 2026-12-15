@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.7.3 (beta) — 2026-12-15
+
+- **Feedback direto no Instagram:** removido o canal técnico de bug do modal
+  de feedback, de Ajustes e do Manual; suporte e sugestões agora são só
+  pela DM do Instagram @usemeucontrole (links de apresentação, privacidade
+  e termos atualizados). Nenhuma referência pública à hospedagem do código.
+
 ## 1.7.2 (beta) — 2026-12-15
 
 - **Feedback e redes sociais:** botão flutuante discreto 💬 (acima da
