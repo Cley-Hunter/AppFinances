@@ -12,9 +12,13 @@ servidor do desenvolvedor recebendo lançamentos.
 ## Como rodar
 
 É um site estático: basta servir a pasta (ex.: GitHub Pages) e abrir o
-`index.html`. Para sincronizar com o Google Drive, informe um Client ID do
-Google Cloud em **Mais › Ajustes › Privacidade e seus dados** (ou pelo
-parâmetro `?cid=...` na URL, que o app grava e remove da barra de endereços).
+`index.html`. A sincronização com o Google Drive já vem configurada;
+quem quiser usar o próprio projeto do Google Cloud pode informar um
+Client ID em **Mais › Ajustes › Privacidade e seus dados** (ou pelo
+parâmetro `?cid=...` na URL).
+
+Páginas públicas: `apresentacao.html` (apresentação), `privacidade.html`
+e `termos.html`. Checklist do beta em `BETA.md`.
 
 ## Estrutura
 

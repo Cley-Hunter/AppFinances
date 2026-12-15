@@ -1,0 +1,36 @@
+# Checklist da fase beta público
+
+## Feito no código (v1.3.0 beta)
+
+- [x] Client ID do Google embutido: usuário entra e sincroniza sem configurar nada
+      (campo avançado continua disponível em Ajustes para projeto próprio)
+- [x] Página de apresentação: `apresentacao.html`
+- [x] Privacidade e termos publicados: `privacidade.html`, `termos.html`
+      (links na tela de entrada e em Ajustes)
+- [x] Suporte/feedback: GitHub Issues com modelos de relato e sugestão
+- [x] Repositório com descrição e homepage apontando para a apresentação
+
+## Falta fora do código (responsável: Cleyton, com ajuda da Muse)
+
+- [ ] **Google Cloud — publicar a tela de consentimento OAuth**
+      (Google Auth Platform › Público-alvo: Externo → Publicar app).
+      O escopo usado (`drive.appdata`) é classificado como não sensível,
+      então não exige revisão de escopo; sem publicar, só usuários de teste
+      cadastrados conseguem entrar. Conferir também nome/logo do app e as
+      origens JavaScript autorizadas (`https://cley-hunter.github.io`).
+      Opcional: verificação de marca para exibir nome/logo na tela do Google.
+- [ ] **Testar com uma segunda conta Google** (de outra pessoa) o fluxo completo:
+      entrar, sincronizar, lançar no celular e ver no computador.
+- [ ] **Domínio próprio** (opcional, recomendado antes de cobrar): registrar,
+      apontar para o GitHub Pages e atualizar origens no Google Cloud.
+- [ ] **Revisão jurídica** de termos/privacidade (LGPD) antes de cobrar ou
+      divulgar em escala; definir responsável e e-mail de suporte dedicado.
+- [ ] **Divulgação do beta fechado**: convidar 5–20 pessoas, acompanhar
+      ativação (configurou? lançou na primeira semana?) e retenção de 30 dias.
+- [ ] **Decidir modelo comercial** só com dados de retenção: preço, Pix/cartão,
+      o que é grátis e o que é pago. Open Finance e lojas ficam para depois.
+
+## Critério para sair do beta
+
+Retenção de 30 dias saudável nos convidados, suporte sob controle e
+backup/restauração testados por usuários reais.

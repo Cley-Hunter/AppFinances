@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 1.3.0 (beta) — 2026-12-15
+
+- Fase beta público: o app já vem configurado para sincronizar com o Google
+  (sem o usuário precisar informar Client ID; campo avançado continua em Ajustes).
+- Página de apresentação (`apresentacao.html`), privacidade
+  (`privacidade.html`) e termos (`termos.html`), com links na entrada e em Ajustes.
+- Suporte e sugestões pelo GitHub Issues, com modelos de relato.
+
 ## 1.2.0 — 2026-12-15
 
 - Lançar ganhou a pergunta **"Como vai pagar? À vista | Parcelado"**: ao
