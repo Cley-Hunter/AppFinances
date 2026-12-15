@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 1.7.2 (beta) — 2026-12-15
+
+- **Feedback e redes sociais:** botão flutuante discreto 💬 (acima da
+  navegação, fora de modais/scanner/login) abre os canais do app — feedback
+  na DM do Instagram (@usemeucontrole), seguir no Instagram, página do
+  Facebook e GitHub Issues para bug técnico. Card equivalente em Ajustes,
+  seção no Manual e links no rodapé da página de apresentação.
+
 ## 1.7.1 (beta) — 2026-12-15
 
 - **Sininho com prioridade para vencimentos:** o painel mostra primeiro o
