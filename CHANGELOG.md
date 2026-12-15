@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 1.3.2 (beta) — 2026-12-15
+
+- Logo interno do app (login e tela de bloqueio) atualizado para a nova identidade dark, igual ao ícone.
+
 ## 1.3.1 (beta) — 2026-12-15
 
 - Novo logo/ícone do app (versão dark, barras de crescimento) e verificação de propriedade do site no Google Search Console, para a verificação de marca do consentimento.
