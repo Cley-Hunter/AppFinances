@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.6.2 (beta) — 2026-12-15
+
+- Responsivo mobile revisado em todas as telas (320–430px): valores não
+  quebram mais no meio, hero/KPIs com fonte que escala, linhas de lançamento
+  em duas linhas no celular, tabelas com rolagem horizontal intencional,
+  chips/botões com área de toque maior, navegação e toast ajustados.
+
 ## 1.6.1 (beta) — 2026-12-15
 
 - Leitura de boleto/cupom agora funciona também no iPhone/Safari: leitor

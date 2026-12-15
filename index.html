@@ -189,11 +189,113 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .catrow{margin-top:10px;cursor:pointer;border-radius:8px;padding:2px 4px}.catrow:active{background:var(--n)}
 .row.clickable{cursor:pointer}
 @media(max-width:560px){.hero .sub button b{font-size:12px;overflow-wrap:anywhere}}
+
+/* ===== v1.6.2: responsivo mobile (sem quebra de valores/elementos) ===== */
+html,body{max-width:100%;overflow-x:hidden}
+img,svg,video{max-width:100%}
+header{gap:6px;padding:8px 10px}
+header img{flex:none}
+header b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+header button{flex:none;min-width:40px;min-height:40px;padding:8px}
+#hs{font-size:12px;font-weight:700;white-space:nowrap;min-width:0}
+main{padding:12px 10px}
+.card{overflow-wrap:break-word}
+.big{white-space:nowrap;font-variant-numeric:tabular-nums;overflow-wrap:normal}
+.kpi .big{font-size:clamp(15px,4.8vw,20px)}
+.kpi{min-width:0}.kpi .m{overflow-wrap:break-word}
+.grid>*{min-width:0}
+.hero{padding:16px 14px}
+.hero .top{gap:8px}.hero .top span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero .eye{flex:none;min-width:40px;min-height:40px}
+.hero .val{font-size:clamp(24px,7.2vw,30px);white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+.hero .sub{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hero .sub button,.hero .sub div{min-width:0;padding:8px}
+.hero .sub small{font-size:10.5px;line-height:1.25;overflow-wrap:break-word}
+.hero .sub b{font-size:clamp(11.5px,3.5vw,15px);white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+.qa{gap:6px}
+.qa button{min-width:0;padding:10px 2px;font-size:11px;line-height:1.2;overflow-wrap:break-word;min-height:64px}
+.qa button span{font-size:20px}
+.insights button{max-width:80vw;min-height:64px}
+.insights button b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.insights button small{overflow-wrap:break-word;line-height:1.3}
+.hd{gap:8px}.hd>b,.hd>span{min-width:0;overflow-wrap:break-word}
+.hd>button,.hd>a,.hd>div{flex:none}
+.hd select{max-width:38vw}
+.sec{gap:10px}.sec b{min-width:0;overflow-wrap:break-word}.sec a{flex:none;white-space:nowrap;padding:6px 0}
+.row{gap:6px}
+.row>.d{min-width:0}
+.row .d .m{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row>b{flex:none;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+.row .x{flex:none;min-width:38px;min-height:40px;padding:6px 2px}
+.row .ck{flex:none;width:24px;height:24px;margin:0}
+.row .fi{width:32px;height:32px;font-size:16px}
+.fd{gap:10px;align-items:baseline}
+.fd>span,.fd>b:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd>b:last-child{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fc{flex-basis:min(262px,86%)}
+.fc .ff b,.fc .fb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catrow>div{gap:10px}
+.catrow>div>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catrow>div>span:last-child{flex:none;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
+.chips button,.qv button{min-height:38px;padding:8px 12px}
+.seg button{min-height:44px;padding:10px 4px;overflow-wrap:break-word;line-height:1.2}
+.sc{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px 4px}
+.sc table{min-width:500px}
+.sc td,.sc th{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sc td:nth-child(2),.sc th:nth-child(2){white-space:normal;min-width:150px;overflow-wrap:break-word}
+.sc td select{width:132px;min-height:40px}
+table td.g,table td.r{white-space:nowrap}
+nav{gap:4px;padding:8px 8px}
+nav button{flex:1;min-width:0;min-height:54px;padding:6px 2px}
+nav button small{white-space:nowrap;font-size:clamp(9px,2.7vw,10.5px);line-height:1.15}
+#toast{width:calc(100vw - 24px);max-width:420px;flex-wrap:wrap;line-height:1.35}
+#toast button{min-height:40px;flex:none}
+#md{padding:10px}
+#md .card{width:min(540px,100%);padding:14px}
+#md .b{margin:6px 6px 0 0;min-height:44px}
+#submenu{width:min(248px,calc(100vw - 20px))}
+#submenu button{min-height:44px}
+.chk span{min-width:0;overflow-wrap:break-word}
+.chk a{flex:none}
+.wn>button,.wn>div>button{flex:1;min-height:44px;white-space:nowrap}
+.ac .top{gap:8px}
+input,select,textarea{min-width:0;max-width:100%}
+button.b{white-space:normal;line-height:1.25;text-align:center}
+.chart svg{height:auto}
+.tt{max-width:calc(100vw - 24px);white-space:normal;text-align:center}
+@media(max-width:700px){
+ main{padding:10px 10px 96px}
+ .card{padding:12px;border-radius:14px}
+ .grid,.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .hello h1{font-size:20px;overflow-wrap:break-word}
+ .f{gap:10px}
+ .row .fi{display:none}
+ .row{gap:4px}
+}
+@media(max-width:380px){
+ .hero .sub{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hero .sub small{font-size:9.5px}
+ .qa button{font-size:10px}
+ .grid,.kpis{gap:6px}
+ .card{padding:10px}
+}
+@media(max-width:340px){
+ .hero .sub{grid-template-columns:1fr}
+ .hero .sub button{display:flex;justify-content:space-between;align-items:center;gap:10px}
+ .kpis{grid-template-columns:1fr}
+}
+
+@media(max-width:430px){
+ .row{flex-wrap:wrap;row-gap:0;padding:8px 0}
+ .row>.d{flex:1 1 72%}
+ .row>b{margin-left:auto}
+ .row .x{min-width:36px}
+}
 </style></head><body>
 <div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button onclick="bo=!bo;render()" title="Vencimentos" aria-label="Vencimentos">🔔<i id="bn" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌓</button></header>
 <nav id="nav"></nav></div><div id="bp"></div><div id="submenu"></div><main id="app"></main><div id="pr"></div><div id="md" role="dialog" aria-modal="true" aria-label="Janela de diálogo" onclick="if(event.target==this)mdClose()"></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
-const APP_VERSION='1.6.1 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const APP_VERSION='1.6.2 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fm=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const CAT0=['Salário','Outras receitas','Rendimentos','Estorno','Moradia','Financiamento','Contas fixas','Mercado','Alimentação','Transporte','Saúde','Lazer','Educação','Assinaturas','Compras','Impostos','Investimentos','Outros'];
 const cats=()=>[...new Set([...CAT0,...(db.cats||[])])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
@@ -274,7 +376,7 @@ const limVis=(sel,d)=>{const e=$(sel),w=$(d);if(!e||!w)return;const c=db.contas.
 
 const sum=a=>a.reduce((s,l)=>s+l.valor,0);
 
-const TABS=[['resumo','Início','🏠'],['lanc','Lançar','🧾'],['cart','Cartões / Contas','💳'],['ext','Extrato','📄'],['mais','Mais','☰']];
+const TABS=[['resumo','Início','🏠'],['lanc','Lançar','🧾'],['cart','Cartões','💳'],['ext','Extrato','📄'],['mais','Mais','☰']];
 const SUBTABS=[['dash','Dashboard','📊'],['rec','Fixas','🔁'],['meta','Metas','🎯'],['imp','Importar','📥'],['bkp','Backup','💾'],['manual','Manual','📖'],['ajustes','Ajustes','⚙️']];
 
 function go(t){
@@ -394,7 +496,7 @@ function resumoHtml(L,R,D,pend,X){
   return`<div class="fc" onclick="this.classList.toggle('flip')"><div><div class="ff"><div class="fd"><b>💳 ${E(c.nome)}</b><small>toque p/ virar</small></div><div><small>Fatura aberta${d.o?' · vence '+dmy(d.o.due):''}</small><div style="font-size:20px;font-weight:800">${mv(ab)}</div></div><div>${lim?`<div class="bar"><i style="width:${Math.min(100,Math.max(0,u/lim*100))}%"></i></div><small>${mv(lim-u)} disponível de ${mv(lim)}</small>`:'<small>Defina o limite em Cartões</small>'}</div></div>
   <div class="fb"><b>💳 ${E(c.nome)}</b><div class="fd"><span>Fechamento</span><b>${d.o?dmy(d.o.close):(c.fech?'dia '+c.fech:'–')}</b></div><div class="fd"><span>Vencimento</span><b>${d.o?dmy(d.o.due):(c.venc?'dia '+c.venc:'–')}</b></div>${d.f?`<div class="fd"><span>Fechada (vence ${dmy(d.f.due)})</span><b>${mv(d.f.v)}</b></div>`:'<small>Sem fatura fechada pendente</small>'}<button class="b s" style="margin-top:6px" onclick="event.stopPropagation();openCard('${c.id}')">Ver cartão ›</button></div></div></div>`}).join(''):`<div class="card m" style="flex:1">Nenhum cartão cadastrado. <a style="color:var(--a);cursor:pointer;font-weight:700" onclick="go('cart')">Cadastrar agora</a></div>`;
  return greet()+setupCard()+`<div class="hero"><div class="top"><span>Saldo disponível · ${mname(CUR)}</span><button class="eye" onclick="togHide()" title="${hide?'Exibir':'Ocultar'} valores">${hide?'🙈':'👁️'}</button></div><div class="val">${mv(consol)}</div><div class="fml">= contas e cofrinhos − pendentes do mês − faturas fechada e aberta não pagas (reserva; a aberta vence no mês que vem e não entra no “a pagar” deste mês)</div><div class="sub"><button onclick="go('cart')" aria-label="Ver contas e cofrinhos"><small>🏦 Contas e cofrinhos (+) ›</small><b>${mv(real)}</b>${cofre?`<small>🐖 ${mv(cofre)} no cofrinho</small>`:''}</button><button onclick="verPend()" aria-label="Ver despesas pendentes do mês"><small>⏳ Pendentes do mês (−) ›</small><b>${mv(pNC)}</b></button><button onclick="go('cart')" aria-label="Ver faturas dos cartões"><small>💳 Faturas fechada+aberta (−) ›</small><b>${mv(pFT)}</b></button></div></div>
- <div class="qa"><button class="main" onclick="go('lanc')"><span>＋</span>Lançar</button><button onclick="openScan()"><span>📷</span>Boleto/cupom</button><button onclick="goTransf()"><span>⇅</span>Transferir</button><button onclick="go('ext')"><span>📄</span>Extrato</button><button onclick="go('cart')"><span>💳</span>Cartões / Contas</button></div>`+insightsHtml(X)
+ <div class="qa"><button class="main" onclick="go('lanc')"><span>＋</span>Lançar</button><button onclick="openScan()"><span>📷</span>Boleto/cupom</button><button onclick="goTransf()"><span>⇅</span>Transferir</button><button onclick="go('ext')"><span>📄</span>Extrato</button><button onclick="go('cart')"><span>💳</span>Cartões</button></div>`+insightsHtml(X)
  +monthBar()+`<div class="kpis">
  <div class="card kpi click" role="button" tabindex="0" aria-label="Abrir Dashboard do mês" onclick="goSub('dash')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();goSub('dash')}"><div class="m">Saldo do mês <span class="chev">›</span></div><div class="big ${saldoM<0?'r':'g'}">${mv(saldoM)}</div><div class="th"><i style="width:${pctD}%;background:${saldoM<0?'var(--r)':'var(--g)'}"></i></div><div class="m">${mv(D)} gastos de ${mv(R)}</div></div>
  <div class="card kpi click${prox.length?' warn':''}" role="button" tabindex="0" aria-label="Ver o que vence neste mês" onclick="verPend()" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();verPend()}"><div class="m">A pagar em <span style="text-transform:capitalize">${mname(ym)}</span> <span class="chev">›</span></div><div class="big">${mv(pend)}</div><div class="m">${prox.length?'🔔 '+prox.length+' vencendo em até 48h':'Só vencimentos deste mês'}${PM.nextTotal?' · próxima fatura '+mv(PM.nextTotal)+' vence no mês que vem':''}</div></div>
