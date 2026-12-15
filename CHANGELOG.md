@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 1.3.4 (beta) — 2026-12-15
+
+- Domínio próprio no ar: o app agora vive em https://usemeucontrole.app
+  (GitHub Pages com HTTPS; endereço antigo redireciona).
+
 ## 1.3.3 (beta) — 2026-12-15
 
 - Ícone do topo do app (logado) agora usa o novo logo dark.

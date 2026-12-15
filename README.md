@@ -17,8 +17,9 @@ quem quiser usar o próprio projeto do Google Cloud pode informar um
 Client ID em **Mais › Ajustes › Privacidade e seus dados** (ou pelo
 parâmetro `?cid=...` na URL).
 
-Páginas públicas: `apresentacao.html` (apresentação), `privacidade.html`
-e `termos.html`. Checklist do beta em `BETA.md`.
+No ar em **https://usemeucontrole.app** (apresentação em
+`/apresentacao.html`, privacidade em `/privacidade.html`, termos em
+`/termos.html`). Checklist do beta em `BETA.md`.
 
 ## Estrutura
 

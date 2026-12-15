@@ -17,12 +17,14 @@
       O escopo usado (`drive.appdata`) é classificado como não sensível,
       então não exige revisão de escopo; sem publicar, só usuários de teste
       cadastrados conseguem entrar. Conferir também nome/logo do app e as
-      origens JavaScript autorizadas (`https://cley-hunter.github.io`).
+      origens JavaScript autorizadas (`https://usemeucontrole.app` e, na transição, `https://cley-hunter.github.io`).
       Pendente opcional: **verificação de marca** no Google para o nome/logo novos aparecerem na tela de consentimento (botão "Verificar marca" na página de marca).
 - [ ] **Testar com uma segunda conta Google** (de outra pessoa) o fluxo completo:
       entrar, sincronizar, lançar no celular e ver no computador.
-- [ ] **Domínio próprio** (opcional, recomendado antes de cobrar): registrar,
-      apontar para o GitHub Pages e atualizar origens no Google Cloud.
+- [x] **Domínio próprio** (2026-12-15: usemeucontrole.app registrado na
+      Hostinger, DNS apontando para o GitHub Pages, HTTPS ativo e endereço
+      antigo redirecionando; falta atualizar origens/URLs no Google Cloud e
+      links de Instagram/Facebook).
 - [ ] **Revisão jurídica** de termos/privacidade (LGPD) antes de cobrar ou
       divulgar em escala; definir responsável e e-mail de suporte dedicado.
 - [ ] **Divulgação do beta fechado**: convidar 5–20 pessoas, acompanhar
