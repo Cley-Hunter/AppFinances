@@ -1,5 +1,23 @@
 # Histórico de versões
 
+## 1.5.0 (beta) — 2026-12-15
+
+- **Faturas por mês sem confusão:** "A pagar no mês" agora mostra só o que
+  vence naquele mês. A fatura ainda aberta (vence no mês que vem) aparece
+  separada como "próxima fatura", sem inflar o total. O saldo disponível
+  continua reservando fechada + aberta, com a fórmula explicada na tela.
+- **Deslizar nas linhas:** arraste um lançamento para a direita para
+  pagar/receber (no cartão, pagar a fatura) e para a esquerda para excluir,
+  com Desfazer. Botões continuam disponíveis.
+- **Desfazer exclusão** também de meta, conta/cartão e recorrência/fixa.
+- **Importação OFX completa:** prévia com duplicados marcados (por FITID ou
+  data+valor+descrição+conta), escolha de conta de destino e categoria
+  padrão/sugerida, e botão para desfazer a importação.
+- **Início mais interativo:** cards e KPIs clicáveis (contas, pendentes,
+  faturas, saldo do mês → Dashboard, economia/metas → Metas, categoria →
+  Extrato filtrado, cartão → fatura, projeção → mês no Dashboard).
+- Removido o campo de Client ID dos Ajustes (sincronização já vem pronta).
+
 ## 1.4.0 (beta) — 2026-12-15
 
 - Revisão completa de experiência: tela inicial com cartões de insight

@@ -3,7 +3,6 @@
 ## Feito no código (v1.3.0 beta)
 
 - [x] Client ID do Google embutido: usuário entra e sincroniza sem configurar nada
-      (campo avançado continua disponível em Ajustes para projeto próprio)
 - [x] Página de apresentação: `apresentacao.html`
 - [x] Privacidade e termos publicados: `privacidade.html`, `termos.html`
       (links na tela de entrada e em Ajustes)

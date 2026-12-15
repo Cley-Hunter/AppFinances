@@ -12,10 +12,8 @@ servidor do desenvolvedor recebendo lançamentos.
 ## Como rodar
 
 É um site estático: basta servir a pasta (ex.: GitHub Pages) e abrir o
-`index.html`. A sincronização com o Google Drive já vem configurada;
-quem quiser usar o próprio projeto do Google Cloud pode informar um
-Client ID em **Mais › Ajustes › Privacidade e seus dados** (ou pelo
-parâmetro `?cid=...` na URL).
+`index.html`. A sincronização com o Google Drive já vem configurada, sem o
+usuário precisar informar nada.
 
 No ar em **https://usemeucontrole.app** (apresentação em
 `/apresentacao.html`, privacidade em `/privacidade.html`, termos em
