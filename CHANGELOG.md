@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.6.0 (beta) — 2026-12-15
+
+- Leitura de código de barras de boleto/guia (inclusive carnê de IPTU, vários
+  em sequência) e QR Code de cupom fiscal (NFC-e) pela câmera, com foto ou
+  colando a linha digitável/URL. Preenche valor e vencimento; leitura 100%
+  no aparelho, com desfazer em lote.
+
 ## 1.5.0 (beta) — 2026-12-15
 
 - **Faturas por mês sem confusão:** "A pagar no mês" agora mostra só o que

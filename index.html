@@ -20,7 +20,7 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:2px;white-s
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
 .big{font-size:20px;font-weight:800}.m{color:var(--m);font-size:13px}.g{color:var(--g)}.r{color:var(--r)}
-input,select{background:var(--i);color:var(--t);border:1px solid var(--b);border-radius:8px;padding:9px;width:100%;font:inherit}
+input,select,textarea{background:var(--i);color:var(--t);border:1px solid var(--b);border-radius:8px;padding:9px;width:100%;font:inherit}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;align-items:end}label{font-size:12px;color:var(--m)}
 button.b{background:var(--a);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 button.b.s{background:var(--o);color:var(--t);border:1px solid var(--b)}button.x{background:none;border:0;color:var(--r);cursor:pointer;font-size:16px}
@@ -49,7 +49,8 @@ button.b.s{background:var(--o);color:var(--t);border:1px solid var(--b)}button.x
 .hero .sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative}
 .hero .sub div{background:#ffffff1f;border:1px solid #ffffff26;border-radius:12px;padding:8px 10px;backdrop-filter:blur(10px)}
 .hero .sub small{display:block;font-size:11px;font-weight:400;opacity:.85}.hero .sub b{font-size:15px;font-weight:800}
-.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.scanvid{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover}
+.qa{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
 .qa button{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--p);color:var(--t);border:1px solid var(--b);border-radius:16px;padding:12px 4px;cursor:pointer;font-size:12px;font-weight:700;transition:transform .12s}
 .qa button span{font-size:22px;line-height:1}.qa button:active{transform:scale(.95)}
 .qa button.main{background:linear-gradient(135deg,var(--a),#7c3aed);color:#fff;border-color:transparent;box-shadow:0 6px 16px #2563eb55}
@@ -192,7 +193,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button onclick="bo=!bo;render()" title="Vencimentos" aria-label="Vencimentos">🔔<i id="bn" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌓</button></header>
 <nav id="nav"></nav></div><div id="bp"></div><div id="submenu"></div><main id="app"></main><div id="pr"></div><div id="md" role="dialog" aria-modal="true" aria-label="Janela de diálogo" onclick="if(event.target==this)mdClose()"></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
-const APP_VERSION='1.5.0 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const APP_VERSION='1.6.0 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fm=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const CAT0=['Salário','Outras receitas','Rendimentos','Estorno','Moradia','Financiamento','Contas fixas','Mercado','Alimentação','Transporte','Saúde','Lazer','Educação','Assinaturas','Compras','Impostos','Investimentos','Outros'];
 const cats=()=>[...new Set([...CAT0,...(db.cats||[])])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
@@ -393,7 +394,7 @@ function resumoHtml(L,R,D,pend,X){
   return`<div class="fc" onclick="this.classList.toggle('flip')"><div><div class="ff"><div class="fd"><b>💳 ${E(c.nome)}</b><small>toque p/ virar</small></div><div><small>Fatura aberta${d.o?' · vence '+dmy(d.o.due):''}</small><div style="font-size:20px;font-weight:800">${mv(ab)}</div></div><div>${lim?`<div class="bar"><i style="width:${Math.min(100,Math.max(0,u/lim*100))}%"></i></div><small>${mv(lim-u)} disponível de ${mv(lim)}</small>`:'<small>Defina o limite em Cartões</small>'}</div></div>
   <div class="fb"><b>💳 ${E(c.nome)}</b><div class="fd"><span>Fechamento</span><b>${d.o?dmy(d.o.close):(c.fech?'dia '+c.fech:'–')}</b></div><div class="fd"><span>Vencimento</span><b>${d.o?dmy(d.o.due):(c.venc?'dia '+c.venc:'–')}</b></div>${d.f?`<div class="fd"><span>Fechada (vence ${dmy(d.f.due)})</span><b>${mv(d.f.v)}</b></div>`:'<small>Sem fatura fechada pendente</small>'}<button class="b s" style="margin-top:6px" onclick="event.stopPropagation();openCard('${c.id}')">Ver cartão ›</button></div></div></div>`}).join(''):`<div class="card m" style="flex:1">Nenhum cartão cadastrado. <a style="color:var(--a);cursor:pointer;font-weight:700" onclick="go('cart')">Cadastrar agora</a></div>`;
  return greet()+setupCard()+`<div class="hero"><div class="top"><span>Saldo disponível · ${mname(CUR)}</span><button class="eye" onclick="togHide()" title="${hide?'Exibir':'Ocultar'} valores">${hide?'🙈':'👁️'}</button></div><div class="val">${mv(consol)}</div><div class="fml">= contas e cofrinhos − pendentes do mês − faturas fechada e aberta não pagas (reserva; a aberta vence no mês que vem e não entra no “a pagar” deste mês)</div><div class="sub"><button onclick="go('cart')" aria-label="Ver contas e cofrinhos"><small>🏦 Contas e cofrinhos (+) ›</small><b>${mv(real)}</b>${cofre?`<small>🐖 ${mv(cofre)} no cofrinho</small>`:''}</button><button onclick="verPend()" aria-label="Ver despesas pendentes do mês"><small>⏳ Pendentes do mês (−) ›</small><b>${mv(pNC)}</b></button><button onclick="go('cart')" aria-label="Ver faturas dos cartões"><small>💳 Faturas fechada+aberta (−) ›</small><b>${mv(pFT)}</b></button></div></div>
- <div class="qa"><button class="main" onclick="go('lanc')"><span>＋</span>Lançar</button><button onclick="goTransf()"><span>⇅</span>Transferir</button><button onclick="go('ext')"><span>📄</span>Extrato</button><button onclick="go('cart')"><span>💳</span>Cartões / Contas</button></div>`+insightsHtml(X)
+ <div class="qa"><button class="main" onclick="go('lanc')"><span>＋</span>Lançar</button><button onclick="openScan()"><span>📷</span>Boleto/cupom</button><button onclick="goTransf()"><span>⇅</span>Transferir</button><button onclick="go('ext')"><span>📄</span>Extrato</button><button onclick="go('cart')"><span>💳</span>Cartões / Contas</button></div>`+insightsHtml(X)
  +monthBar()+`<div class="kpis">
  <div class="card kpi click" role="button" tabindex="0" aria-label="Abrir Dashboard do mês" onclick="goSub('dash')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();goSub('dash')}"><div class="m">Saldo do mês <span class="chev">›</span></div><div class="big ${saldoM<0?'r':'g'}">${mv(saldoM)}</div><div class="th"><i style="width:${pctD}%;background:${saldoM<0?'var(--r)':'var(--g)'}"></i></div><div class="m">${mv(D)} gastos de ${mv(R)}</div></div>
  <div class="card kpi click${prox.length?' warn':''}" role="button" tabindex="0" aria-label="Ver o que vence neste mês" onclick="verPend()" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();verPend()}"><div class="m">A pagar em <span style="text-transform:capitalize">${mname(ym)}</span> <span class="chev">›</span></div><div class="big">${mv(pend)}</div><div class="m">${prox.length?'🔔 '+prox.length+' vencendo em até 48h':'Só vencimentos deste mês'}${PM.nextTotal?' · próxima fatura '+mv(PM.nextTotal)+' vence no mês que vem':''}</div></div>
@@ -416,7 +417,7 @@ function render(){
  if(tab=='meta')h=metaHtml();
  if(tab=='ext')h=extHtml();
  if(tab=='dash')h=monthBar()+dashHtml(L);
- if(tab=='lanc')h=monthBar()+`<div class="card"><div class="f" onkeydown="fk(event)"><div><label>Tipo</label><select id="lt" onchange="ltChg()"><option value="D">Despesa</option><option value="R">Receita</option><option value="T">Transferência</option></select></div><div><label>Valor (total)</label><input id="lv" inputmode="decimal" placeholder="0,00" oninput="parcInfo()"><div class="qv" style="margin-top:6px">${[10,20,50,100,200].map(x=>`<button type="button" onclick="$('lv').value='${x},00';parcInfo()">R$ ${x}</button>`).join('')}</div></div><div><label>Descrição</label><input id="ls" list="dl" autocomplete="off" oninput="sugCat()" onchange="auto()" placeholder="ou toque em 🎤"><p id="sug" class="m" style="margin:4px 0 0"></p><datalist id="dl">${dlist()}</datalist></div><div id="wc"><label>Categoria</label><div style="display:flex;gap:4px"><select id="lc" onchange="this.dataset.manual='1'">${opt(cats())}</select><button class="b s" type="button" onclick="newCat('lc')" title="Nova categoria">＋</button></div></div><div><label id="lbA">Conta / cartão</label><select id="la">${contasOpt()}</select></div><div id="wd" style="display:none"><label>Conta de destino</label><select id="ldst"></select></div><div><label>Data</label><input id="ld" type="date" value="${ds(new Date())}" onchange="parcInfo()"></div><div id="wm"><label>Como vai pagar?</label><div class="seg" role="group" aria-label="À vista ou parcelado"><button type="button" id="pm0" class="on" onclick="setParc(0)">À vista</button><button type="button" id="pm1" onclick="setParc(1)">Parcelado</button></div></div><div id="wp" style="display:none"><label>Quantidade de parcelas</label><input id="lp" type="number" min="2" max="420" value="2" oninput="parcInfo()"></div><p id="pinfo" class="m" style="grid-column:1/-1;margin:0"></p><p id="vz" class="m" style="grid-column:1/-1;margin:0">⌨️ Enter avança para o próximo campo e, no último, salva.</p><button class="b" onclick="add()">Adicionar</button><button class="b s" onclick="voz()">🎤 Falar</button><button class="b s" onclick="voz(1)">⌨️ Frase</button></div></div>
+ if(tab=='lanc')h=monthBar()+`<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="b" style="flex:1" onclick="openScan()">📷 Ler boleto/cupom</button><button class="b s" style="flex:1" onclick="openScan(1)">🧾 Ler carnê (vários)</button></div><div class="card"><div class="f" onkeydown="fk(event)"><div><label>Tipo</label><select id="lt" onchange="ltChg()"><option value="D">Despesa</option><option value="R">Receita</option><option value="T">Transferência</option></select></div><div><label>Valor (total)</label><input id="lv" inputmode="decimal" placeholder="0,00" oninput="parcInfo()"><div class="qv" style="margin-top:6px">${[10,20,50,100,200].map(x=>`<button type="button" onclick="$('lv').value='${x},00';parcInfo()">R$ ${x}</button>`).join('')}</div></div><div><label>Descrição</label><input id="ls" list="dl" autocomplete="off" oninput="sugCat()" onchange="auto()" placeholder="ou toque em 🎤"><p id="sug" class="m" style="margin:4px 0 0"></p><datalist id="dl">${dlist()}</datalist></div><div id="wc"><label>Categoria</label><div style="display:flex;gap:4px"><select id="lc" onchange="this.dataset.manual='1'">${opt(cats())}</select><button class="b s" type="button" onclick="newCat('lc')" title="Nova categoria">＋</button></div></div><div><label id="lbA">Conta / cartão</label><select id="la">${contasOpt()}</select></div><div id="wd" style="display:none"><label>Conta de destino</label><select id="ldst"></select></div><div><label>Data</label><input id="ld" type="date" value="${ds(new Date())}" onchange="parcInfo()"></div><div id="wm"><label>Como vai pagar?</label><div class="seg" role="group" aria-label="À vista ou parcelado"><button type="button" id="pm0" class="on" onclick="setParc(0)">À vista</button><button type="button" id="pm1" onclick="setParc(1)">Parcelado</button></div></div><div id="wp" style="display:none"><label>Quantidade de parcelas</label><input id="lp" type="number" min="2" max="420" value="2" oninput="parcInfo()"></div><p id="pinfo" class="m" style="grid-column:1/-1;margin:0"></p><p id="vz" class="m" style="grid-column:1/-1;margin:0">⌨️ Enter avança para o próximo campo e, no último, salva.</p><button class="b" onclick="add()">Adicionar</button><button class="b s" onclick="voz()">🎤 Falar</button><button class="b s" onclick="voz(1)">⌨️ Frase</button></div></div>
  <div class="card"><div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap"><input placeholder="🔍 Buscar neste mês…" value="${E(q)}" oninput="q=this.value;$('ll').innerHTML=lanList()" style="flex:1"><select id="l_filtro" onchange="lancFiltro=this.value;$('ll').innerHTML=lanList()" style="width:140px"><option value="todos">Todos</option><option value="pendente">Pendentes</option></select></div><div id="ll">${lanList()}</div></div>`;
  if(tab=='rec')h=`<div class="card"><b>Lançamentos recorrentes</b><p class="m">Cadastre parcelas, contas de consumo ou receitas frequentes.</p><div class="f"><div><label>Tipo</label><select id="rt"><option value="D">Despesa</option><option value="R">Receita</option></select></div><div><label>Descrição</label><input id="rs" placeholder="Ex.: Assinatura Netflix"></div><div><label>Categoria</label><select id="rc">${opt(cats())}</select></div><div><label>Valor mensal</label><input id="rv" inputmode="decimal"></div><div><label>Dia do mês</label><input id="rd" type="number" min="1" max="31" value="5"></div><div><label>Conta / cartão</label><select id="ra" onchange="limVis('ra','wl_r')">${contasOpt()}</select></div><div><label>Início</label><input id="ri" type="month" value="${ym}"></div><div><label>Nº parcelas (0 = sem fim)</label><input id="rp" type="number" min="0" value="0"></div><div><label>Fim (opcional)</label><input id="rf" type="month"></div><div id="wl_r" style="grid-column:1/-1"><label><input type="checkbox" id="rc_limite" checked style="width:auto"> Consome limite do cartão? (marcado = Sim; desmarcado = só entra no limite quando a fatura abrir)</label></div><button class="b" onclick="addRec()">Salvar</button></div></div><div class="card">${recList()}</div>`;
  if(tab=='cart'){
@@ -440,6 +441,167 @@ function impHtml(){
 function impDup(x){return db.lanc.some(l=>l.conta==x.contaId&&((x.fitid&&l.fitid&&String(l.fitid)==String(x.fitid))||(l.data==x.data&&Math.abs(l.valor-x.valor)<0.005&&n1(l.desc)==n1(x.desc))))}
 function impConta(id){imp.forEach(x=>{if(!x.cn){x.contaId=id;x.dup=impDup(x);x.inc=!x.dup&&x.incOk!==false}});render()}
 function impCatPadrao(){imp.forEach(x=>{if(!x.catManual)x.cat=impCatDef||x.catSug});render()}
+/* ===== Leitura de boleto/guia (código de barras) e QR de cupom NFC-e (v1.6) =====
+   Tudo é decodificado no aparelho: nenhum código ou valor sai daqui.
+   Scanner usa o BarcodeDetector nativo do navegador quando existe
+   (Chrome/Android); sem ele, foto do código ou colar a linha digitável/URL. */
+const dvMod10=s=>{let t=0,p=2;for(let i=s.length-1;i>=0;i--){let v=+s[i]*p;if(v>9)v=Math.floor(v/10)+v%10;t+=v;p=p==2?1:2}return(10-t%10)%10};
+const _mod11=s=>{let t=0,p=2;for(let i=s.length-1;i>=0;i--){t+=+s[i]*p;p=p==9?2:p+1}return t%11};
+/* DV geral do boleto bancário: resto 0, 1 ou 10 => DV 1 */
+const dvMod11Bol=s=>{const r=_mod11(s);return(r==0||r==1||r==10)?1:11-r};
+/* DV da arrecadação (convênio): resto 0 ou 1 => DV 0; resto 10 => DV 1 */
+const dvMod11Arr=s=>{const r=_mod11(s);return(r==0||r==1)?0:r==10?1:11-r};
+/* Fator de vencimento: ciclo antigo base 07/10/1997; a FEBRABAN reiniciou em
+   22/02/2025 com fator 1000. Com os dois candidatos, fica o mais perto de hoje. */
+function fatorData(f,hoje){f=+f;if(!f)return null;const base=new Date(1997,9,7),cands=[new Date(base.getTime()+f*864e5)];
+ if(f>=1000)cands.push(new Date(new Date(2025,1,22).getTime()+(f-1000)*864e5));
+ const h=hoje?new Date(hoje+'T12:00'):new Date();
+ cands.sort((a,b)=>Math.abs(a-h)-Math.abs(b-h));return ds(cands[0])}
+const BANCOS={'001':'Banco do Brasil','033':'Santander','104':'Caixa','237':'Bradesco','341':'Itaú','356':'Real','399':'HSBC','422':'Safra','453':'Rural','633':'Rendimento','652':'Itaú Unibanco','745':'Citibank','748':'Sicredi','756':'Sicoob','260':'Nubank','077':'Inter','290':'PagSeguro','323':'Mercado Pago','380':'PicPay','336':'C6 Bank','212':'Original','246':'ABC Brasil','655':'Votorantim','041':'Banrisul','070':'BRB','085':'Ailos','097':'Credisis','136':'Unicred','389':'Mercantil','604':'Industrial','707':'Daycoval','746':'Modal','735':'Neon','364':'Gerencianet/Efí','403':'Cora','461':'Asaas'};
+function parseBoleto(dg,hoje){let bc='';
+ if(dg.length==47){ /* linha digitável -> código de barras */
+  const f1=dg.slice(0,9),f2=dg.slice(10,20),f3=dg.slice(21,31);
+  if(dvMod10(f1)!=+dg[9]||dvMod10(f2)!=+dg[20]||dvMod10(f3)!=+dg[31])return{erro:'Linha digitável com dígito verificador inválido. Confira os números.'};
+  bc=dg.slice(0,4)+dg[32]+dg.slice(33)+f1.slice(4)+f2+f3;
+ }else if(dg.length==44)bc=dg;else return{erro:'Código de boleto deve ter 44 dígitos (barras) ou 47 (linha digitável).'};
+ if(bc[3]!='9')return{erro:'Moeda do boleto não reconhecida (esperado real).'};
+ if(dvMod11Bol(bc.slice(0,4)+bc.slice(5))!=+bc[4])return{erro:'Código de barras com dígito verificador inválido.'};
+ const banco=BANCOS[bc.slice(0,3)]||('banco '+bc.slice(0,3)),valor=+bc.slice(9,19)/100,data=fatorData(bc.slice(5,9),hoje);
+ return{kind:'boleto',desc:'Boleto '+banco,cat:'Contas fixas',valor:valor||null,data,pago:false,codigo:bc,
+  info:'Boleto '+banco+(data?' · vence '+dmy(data):' · sem vencimento no código')+(valor?' · '+fm(valor):' · valor não vem no código')}}
+const SEG_ARR={'1':['IPTU / Prefeitura','Impostos'],'2':['Água / esgoto','Contas fixas'],'3':['Energia / gás','Contas fixas'],'4':['Telecom','Contas fixas'],'5':['Guia de órgão público','Impostos'],'6':['Carnê / guia','Impostos'],'7':['Multa de trânsito','Impostos'],'9':['Guia (uso do banco)','Contas fixas']};
+function parseArrec(dg,hoje){let bc='';
+ if(dg.length==48){ /* linha digitável: 4 blocos de 11 + DV */
+  const tipo=dg[2],dvf=(tipo=='6'||tipo=='7')?dvMod10:dvMod11Arr;let ok=true;
+  for(let i=0;i<4;i++){const bl=dg.slice(i*12,i*12+11);if(dvf(bl)!=+dg[i*12+11])ok=false;bc+=bl}
+  if(!ok)return{erro:'Linha digitável da guia com dígito verificador inválido. Confira os números.'};
+ }else if(dg.length==44)bc=dg;else return{erro:'Guia de arrecadação deve ter 44 dígitos (barras) ou 48 (linha digitável).'};
+ if(bc[0]!='8')return{erro:'Código de arrecadação deve começar com 8.'};
+ const tipo=bc[2],dvf=(tipo=='6'||tipo=='7')?dvMod10:dvMod11Arr;
+ if(dvf(bc.slice(0,3)+bc.slice(4))!=+bc[3])return{erro:'Código da guia com dígito verificador inválido.'};
+ const seg=SEG_ARR[bc[1]]||['Guia','Contas fixas'],valor=+bc.slice(4,15)/100;
+ /* vencimento nem sempre vem; quando vem, costuma estar no campo livre como AAAAMMDD */
+ let data=null;const livre=bc.slice(19);
+ for(let i=0;i+8<=livre.length&&!data;i++){const s=livre.slice(i,i+8),y=+s.slice(0,4),m=+s.slice(4,6),d=+s.slice(6,8);
+  if(y>=2020&&y<=2040&&m>=1&&m<=12&&d>=1&&d<=31){const dt=new Date(y,m-1,d);if(dt.getMonth()==m-1)data=ds(dt)}}
+ return{kind:'guia',desc:seg[0],cat:seg[1],valor:(tipo=='6'||tipo=='8')&&valor?valor:null,data,pago:false,codigo:bc,
+  info:seg[0]+(data?' · vence '+dmy(data):' · vencimento não vem no código — informe a data')+(valor?' · '+fm(valor):'')+((tipo=='7'||tipo=='9')?' · valor em quantidade/referência, confira':'')}}
+const UF_NFCE={'11':'RO','12':'AC','13':'AM','14':'RR','15':'PA','16':'AP','17':'TO','21':'MA','22':'PI','23':'CE','24':'RN','25':'PB','26':'PE','27':'AL','28':'SE','29':'BA','31':'MG','32':'ES','33':'RJ','35':'SP','41':'PR','42':'SC','43':'RS','50':'MS','51':'MT','52':'GO','53':'DF'};
+function parseNFCE(raw){const s=String(raw||'').trim();let chave='',valor=null,dia=null;
+ const mp=s.match(/[?&]p=([^&\s]+)/i);
+ if(mp){const partes=decodeURIComponent(mp[1]).split('|');chave=(partes[0]||'').replace(/\D/g,'');
+  /* QR offline: chave|versão|ambiente|dia|valor|digest|idCSC|hash */
+  if(partes.length>=6&&/^\d{1,2}$/.test(partes[3]||'')&&/^[\d.]+$/.test(partes[4]||'')){dia=+partes[3];valor=parseFloat(partes[4])||null}}
+ else{const m=s.replace(/\D/g,'').match(/\d{44}/);if(m)chave=m[0]}
+ const mv=s.match(/[?&](?:vNF|valor|vTotal)=([\d.,]+)/i);if(!valor&&mv)valor=num(mv[1])||null;
+ if(chave.length!=44)return{erro:'QR não reconhecido como cupom fiscal (NFC-e). Cole a URL completa do QR do cupom.'};
+ const _r=_mod11(chave.slice(0,43));if((_r<2?0:11-_r)!=+chave[43])return{erro:'Chave do cupom com dígito verificador inválido.'};
+ const uf=UF_NFCE[chave.slice(0,2)]||'',aamm=chave.slice(2,4)+'-'+chave.slice(4,6),cnpj=chave.slice(6,20);
+ const data=dia?('20'+aamm+'-'+String(Math.min(dia,28)).padStart(2,'0')):null;
+ return{kind:'cupom',desc:'Cupom fiscal'+(uf?' '+uf:''),cat:'Compras',valor,data,pago:true,codigo:chave,
+  info:'NFC-e'+(uf?' '+uf:'')+' · emitente CNPJ '+cnpj.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5')+' · emissão '+aamm.split('-').reverse().join('/')+(valor?' · '+fm(valor):' · valor não vem neste QR — informe o total do cupom')}}
+function parseScan(raw,hoje){const s=String(raw||'').trim();if(!s)return{erro:'Nada para interpretar.'};
+ if(/https?:\/\//i.test(s)||/[?&]p=/i.test(s))return parseNFCE(s);
+ const dg=s.replace(/\D/g,'');
+ if(dg.length==47)return parseBoleto(dg,hoje);
+ if(dg.length==48)return parseArrec(dg,hoje);
+ if(dg.length==44)return dg[0]=='8'?parseArrec(dg,hoje):parseBoleto(dg,hoje);
+ if(dg.length>44&&/^\d+$/.test(dg.replace(/\s/g,'')))return{erro:'Código com '+dg.length+' dígitos não reconhecido. Boleto: 44/47 · guia/IPTU: 44/48.'};
+ return parseNFCE(s)}
+/* --- Scanner (câmera/foto/manual) + fila do carnê --- */
+let scanQ=[],scanStream=null,scanOn=false,scanCarne=false,scanLast='',scanLastT=0,scanTorch=false;
+function scanStatus(m){const e=$('scan_st');if(e)e.textContent=m}
+function openScan(carne){scanCarne=!!carne;scanQ=[];scanLast='';
+ mdShow(`<b>📷 Ler boleto, guia ou cupom</b>
+ <p class="m" style="margin:8px 0">Aponte a câmera para o código de barras do boleto/guia (IPTU, luz, água…) ou para o QR Code do cupom fiscal. A leitura é feita <b>neste aparelho</b> — nada é enviado a servidor.</p>
+ <video id="scan_v" class="scanvid" playsinline muted hidden aria-label="Câmera para ler código"></video>
+ <p id="scan_st" class="m" role="status" aria-live="polite" style="margin:8px 0"></p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <button class="b" onclick="scanCam()">📷 Ativar câmera</button>
+  <button class="b s" id="scan_torch" onclick="scanTorchT()" hidden>🔦 Lanterna</button>
+  <label class="b s" style="cursor:pointer">🖼️ Foto do código<input type="file" accept="image/*" capture="environment" hidden onchange="scanPhoto(this)"></label>
+ </div>
+ <label style="display:flex;gap:8px;align-items:center;margin:12px 0 4px;font-size:14px;color:var(--t)"><input type="checkbox" id="scan_carne" ${scanCarne?'checked':''} onchange="scanCarne=this.checked;scanStatus(this.checked?'Modo carnê: leia um boleto atrás do outro; eles entram na fila abaixo.':'Modo único.')" style="width:auto"> 🧾 Modo carnê — ler vários boletos em sequência (ex.: IPTU)</label>
+ <div style="margin-top:8px"><label>Sem câmera? Cole a linha digitável ou a URL do QR do cupom</label>
+ <textarea id="scan_manual" rows="2" placeholder="Ex.: 34191.79001 01043.510047 … ou https://…?p=3524…" aria-label="Linha digitável ou URL do QR"></textarea>
+ <button class="b s" style="margin-top:6px" onclick="scanManual()">Interpretar código colado</button></div>
+ <div id="scan_q" style="margin-top:12px"></div>
+ <div class="f" style="margin-top:8px"><div><label>Conta / cartão</label><select id="scan_conta">${contasOpt((db.contas.find(c=>c.tipo!='Cartão')||db.contas[0]||{}).id)}</select></div>
+ <div><label>Categoria (todos)</label><select id="scan_cat"><option value="">Sugerida por item</option>${opt(cats())}</select></div></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px">
+  <button class="b s" onclick="scanClose()">Fechar</button>
+  <button class="b" id="scan_save" onclick="scanSave()">Salvar lançamento(s)</button></div>`);
+ scanRenderQ();
+ if(!('BarcodeDetector' in window))scanStatus('Este navegador não tem leitor de código embutido (comum no iPhone/Safari). Use a foto do código ou cole a linha digitável/URL abaixo — funciona igual.');
+ else scanStatus('Toque em “Ativar câmera” ou cole o código abaixo.')}
+function scanClose(){stopScan();mdClose()}
+function stopScan(){scanOn=false;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}}
+async function scanCam(){const v=$('scan_v');
+ if(!('BarcodeDetector' in window)){scanStatus('Leitor embutido indisponível neste navegador. Use a foto ou cole o código.');return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scanStatus('Câmera indisponível aqui (precisa de HTTPS e permissão). Cole o código abaixo.');return}
+ try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}
+ catch(e){scanStatus('Não consegui abrir a câmera (permissão negada?). Cole o código abaixo ou envie uma foto.');return}
+ v.srcObject=scanStream;v.hidden=false;try{await v.play()}catch(e){}
+ const tr=scanStream.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};
+ if(cap.torch&&$('scan_torch'))$('scan_torch').hidden=false;
+ let fmts=['itf','code_128','qr_code','ean_13','code_39'];
+ try{const sup=await BarcodeDetector.getSupportedFormats();fmts=fmts.filter(f=>sup.includes(f))}catch(e){}
+ const det=new BarcodeDetector({formats:fmts});scanOn=true;
+ scanStatus('Procurando código… aproxime e segure firme. Boleto é o código de barras comprido; cupom é o QR.');
+ const loop=async()=>{if(!scanOn)return;
+  try{const codes=await det.detect(v);
+   for(const c of codes){const raw=c.rawValue||'';if(!raw)continue;
+    if(raw==scanLast&&Date.now()-scanLastT<3500)continue;
+    const r=parseScan(raw);
+    if(r.erro){scanStatus('Código lido, mas não é boleto/guia/cupom reconhecível. Tente de novo ou cole a linha digitável.');continue}
+    scanLast=raw;scanLastT=Date.now();scanAdd(r);
+    if(!scanCarne){stopScan();const vv=$('scan_v');if(vv)vv.hidden=true;return}
+   }}catch(e){}
+  if(scanOn)setTimeout(loop,220)};
+ loop()}
+async function scanTorchT(){if(!scanStream)return;const tr=scanStream.getVideoTracks()[0];scanTorch=!scanTorch;
+ try{await tr.applyConstraints({advanced:[{torch:scanTorch}]})}catch(e){scanStatus('Lanterna não suportada neste aparelho.')}}
+async function scanPhoto(inp){const f=inp.files&&inp.files[0];if(!f)return;
+ if(!('BarcodeDetector' in window)){scanStatus('Este navegador não decodifica a foto. Cole a linha digitável/URL abaixo.');return}
+ try{const bmp=await createImageBitmap(f),det=new BarcodeDetector({formats:['itf','code_128','qr_code','ean_13','code_39']}),
+  codes=await det.detect(bmp);
+  if(!codes.length){scanStatus('Não achei código legível na foto. Tente mais perto, sem reflexo — ou cole o código.');return}
+  const r=parseScan(codes[0].rawValue||'');
+  if(r.erro)scanStatus(r.erro);else scanAdd(r);
+ }catch(e){scanStatus('Não consegui ler a foto. Cole o código abaixo.')}}
+function scanManual(){const v=$('scan_manual').value,r=parseScan(v);
+ if(r.erro){scanStatus('⚠️ '+r.erro);return}$('scan_manual').value='';scanAdd(r)}
+const scanDupExist=it=>db.lanc.some(l=>(l.cod&&l.cod==it.codigo)||(it.data&&l.data==it.data&&it.valor&&Math.abs(l.valor-it.valor)<0.005&&base(l.desc).toLowerCase()==it.desc.toLowerCase()));
+function scanAdd(it){if(scanQ.some(x=>x.codigo==it.codigo)){scanStatus('Esse código já está na fila (duplicado ignorado).');return}
+ it.dup=scanDupExist(it);scanQ.push(it);
+ if(navigator.vibrate)navigator.vibrate(60);
+ scanStatus('✅ Lido: '+it.info+(it.dup?' ⚠️ Já existe lançamento igual — confira antes de salvar.':'')+(scanCarne?' Leia o próximo ou salve a fila.':' Confira e salve.'));
+ scanRenderQ();
+ setTimeout(()=>{const q=$('scan_q');if(!q)return;const inp=q.querySelector('input[data-falta]');if(inp)inp.focus()},60)}
+function scanRenderQ(){const q=$('scan_q');if(!q)return;
+ q.innerHTML=scanQ.length?`<b>Na fila (${scanQ.length}) · total ${fm(scanQ.reduce((t,x)=>t+(x.valor||0),0))}</b>`+scanQ.map((x,i)=>`
+ <div class="card" style="margin:8px 0;padding:10px">
+  <div style="display:flex;justify-content:space-between;gap:8px"><span>${x.kind=='cupom'?'🧾':'📄'} <b>${E(x.desc)}</b>${x.dup?' <span class="badge no">já existe?</span>':''}<br><span class="m">${E(x.info)}</span></span>
+  <button class="x" title="Remover da fila" aria-label="Remover da fila" onclick="scanQ.splice(${i},1);scanRenderQ()">✕</button></div>
+  <div class="f" style="margin-top:8px">
+   <div><label>Descrição</label><input value="${E(x.desc)}" onchange="scanQ[${i}].desc=this.value"></div>
+   <div><label>Valor</label><input inputmode="decimal" ${x.valor?'':'data-falta="1"'} value="${x.valor?nf(x.valor):''}" placeholder="0,00" onchange="scanQ[${i}].valor=num(this.value)||null;scanRenderQ()"></div>
+   <div><label>${x.kind=='cupom'?'Data da compra':'Vencimento'}</label><input type="date" ${x.data?'':'data-falta="1"'} value="${x.data||''}" onchange="scanQ[${i}].data=this.value||null"></div>
+   <div><label>Status</label><select onchange="scanQ[${i}].pago=this.value=='1'"><option value="0"${x.pago?'':' selected'}>Pendente</option><option value="1"${x.pago?' selected':''}>Já pago</option></select></div>
+  </div></div>`).join('')
+ :'<p class="m">Nenhum código lido ainda.</p>'}
+function scanSave(){if(!scanQ.length){scanStatus('Leia ou cole um código primeiro.');return}
+ const falta=scanQ.find(x=>!(x.valor>0)||!x.data||!String(x.desc||'').trim());
+ if(falta){scanStatus('Complete valor, data e descrição de todos os itens da fila.');scanRenderQ();return}
+ const dups=scanQ.filter(x=>scanDupExist(x));
+ if(dups.length){askConfirm('Parece duplicado',dups.length+' item(ns) já existem como lançamento igual. Salvar mesmo assim?','Salvar mesmo assim',scanSaveGo);return}
+ scanSaveGo()}
+function scanSaveGo(){const conta=$('scan_conta').value,catComum=$('scan_cat').value,ids=[];
+ scanQ.forEach(x=>{const id=uid();ids.push(id);
+  db.lanc.push({id,data:x.data,tipo:'D',cat:catComum||x.cat,desc:x.desc.trim(),valor:Math.round(x.valor*100)/100,conta,pago:!!x.pago,ref:null,cod:x.codigo})});
+ const n=ids.length;scanQ=[];stopScan();save();mdClose();render();
+ toast(n>1?n+' lançamentos salvos do carnê ✓':'Lançamento salvo ✓','Desfazer',()=>{const T=Date.now();ids.forEach(id=>db.del[id]=T);db.lanc=db.lanc.filter(l=>!ids.includes(l.id));save();render();toast('Desfeito ✓')},15000)}
+
 function manualHtml(){
  return `<div class="card"><h2>📖 Manual do Usuário & Melhorias</h2>
  <p>Bem-vindo ao <b>Meu Controle Financeiro</b>! Veja as principais funcionalidades e melhorias recentes:</p>
@@ -453,6 +615,7 @@ function manualHtml(){
   <li><b>🐖 Cofrinho / Investimento</b>: cadastre em Ajustes como "Novo cofrinho". Para registrar o rendimento, use <b>Atualizar rendimento</b> e informe o saldo que aparece no banco; a diferença vira uma receita da categoria Rendimentos.</li>
   <li><b>⚖️ Saldo disponível real</b>: (contas + cofrinhos) − pendentes do mês − faturas de cartão <i>fechada</i> e <i>aberta</i> ainda não pagas (reserva). Faturas futuras não entram. Já o <b>A pagar no mês</b> mostra só o que <i>vence</i> naquele mês: a fatura ainda aberta (que vence no mês que vem) aparece separada como "próxima fatura", sem inflar o total do mês. <b>Saldo do mês</b> = receitas − despesas (pagas e pendentes). Pagar uma fatura não altera o saldo disponível, pois o valor já estava reservado.</li>
   <li><b>👆 Deslizar nas linhas</b>: arraste um lançamento para a direita para pagar/receber (no cartão, pagar a fatura) e para a esquerda para excluir — com botão Desfazer. Os botões continuam na linha para quem preferir tocar.</li>
+  <li><b>📷 Ler boleto/cupom</b>: em Lançar (ou no botão do Início), aponte a câmera para o código de barras do boleto/guia — inclusive carnê de IPTU no modo “ler vários” — ou para o QR Code do cupom fiscal. O app preenche valor e vencimento e você só confere e salva. Sem câmera/leitor no navegador, dá para colar a linha digitável ou a URL do QR. A leitura é feita no aparelho.</li>
   <li><b>📥 Importar OFX</b>: em Mais › Importar, envie o extrato .ofx do banco/cartão. O app mostra a prévia, marca duplicados, deixa escolher conta de destino e categoria, e permite desfazer a importação.</li>
   <li><b>💳 Pagar fatura</b>: ao pagar, escolha a conta de origem. Cria uma saída "Pagamento de Fatura" nessa conta (abate o saldo) e libera o limite. Ela não conta como despesa no Dashboard, pois as compras já entraram pelo cartão. Excluir essa saída reabre a fatura. Estornos no cartão reduzem a fatura e nunca viram receita na conta.</li>
  </ul></div>`;
@@ -725,7 +888,7 @@ const okCid=s=>/^\d+-[\w-]+\.apps\.googleusercontent\.com$/i.test(s);
 const isEst=l=>l.tipo=='R'&&(isCardL(l)||l.cat=='Estorno'||/estorno|reembols|devolu/i.test(l.desc));
 const base=d=>semSufixo(d),kind=l=>/\(\d+\/\d+\)\s*$/.test(l.desc)?'P':l.rec?'F':'A';
 function sibs(l){if(l.grp)return db.lanc.filter(x=>x.grp==l.grp);if(l.rec)return db.lanc.filter(x=>x.rec==l.rec);const m=l.desc.match(/\(\d+\/(\d+)\)\s*$/);return m?db.lanc.filter(x=>x.conta==l.conta&&base(x.desc)==base(l.desc)&&((x.desc.match(/\(\d+\/(\d+)\)\s*$/)||[])[1]==m[1])):[l]}
-const mdShow=h=>{$('md').innerHTML='<div class="card">'+h+'</div>';$('md').className='on';const f=$('md').querySelector('input,button.b,button');if(f)setTimeout(()=>f.focus(),30)},mdClose=()=>{$('md').className=''};
+const mdShow=h=>{$('md').innerHTML='<div class="card">'+h+'</div>';$('md').className='on';const f=$('md').querySelector('input,button.b,button');if(f)setTimeout(()=>f.focus(),30)},mdClose=()=>{if(typeof stopScan=='function')stopScan();$('md').className=''};
 let _askFn=null,_txtFn=null;
 function askConfirm(titulo,msg,okLabel,fn){_askFn=fn;mdShow(`<b>${E(titulo)}</b><p class="m" style="margin:10px 0">${E(msg)}</p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="b s" onclick="mdClose()">Cancelar</button><button class="b" style="background:var(--r)" onclick="mdClose();if(_askFn)_askFn()">${E(okLabel||'Excluir')}</button></div>`)}
 function askText(titulo,label,valor,fn,opts){opts=opts||{};_txtFn=fn;mdShow(`<b>${E(titulo)}</b><div style="margin:10px 0"><label>${E(label)}</label><input id="ask_v" type="${opts.type||'text'}" inputmode="${opts.inputmode||'text'}" value="${E(valor||'')}" placeholder="${E(opts.ph||'')}" onkeydown="if(event.key=='Enter')askTextOk()"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="b s" onclick="mdClose()">Cancelar</button><button class="b" onclick="askTextOk()">${E(opts.ok||'Salvar')}</button></div>`)}
