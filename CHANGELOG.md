@@ -1,5 +1,18 @@
 # Histórico de versões
 
+## 1.7.6 (beta) — 2026-12-15
+
+- **Instalar na tela inicial:** nova seção no Manual (“📱 Instalar no
+  celular”) com passo a passo para iPhone/Safari (Compartilhar →
+  Adicionar à Tela de Início) e Android/Chrome (menu ⋮ → Instalar app),
+  card em Ajustes e botão no checklist que abrem modal detectando a
+  plataforma e mostrando o passo certo primeiro.
+- **Botão “Instalar app” real** no Android/Chrome quando o navegador
+  oferece a instalação (`beforeinstallprompt`), sem banner invasivo.
+  Quem já abriu pelo ícone vê “Você já está usando o app instalado ✓”.
+- Página de apresentação ganhou o passo a passo curto de instalação
+  (iOS e Android) na seção “Como começar”.
+
 ## 1.7.5 (beta) — 2026-12-15
 
 - **PDF da fatura completo:** o PDF do cartão lista todos os itens de cada
