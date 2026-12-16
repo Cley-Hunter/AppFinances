@@ -1,5 +1,27 @@
 # Histórico de versões
 
+## 1.9.0 (beta) — 2026-12-15
+
+- **Dividir gasto + avisar no WhatsApp:** no lançamento de despesa,
+  campo “👥 Dividir com” (nome com sugestões de quem já foi usado) e
+  divisão metade/metade, percentual ou valor fixo da parte da outra
+  pessoa, com “quem pagou”. Selo “👥 dividido com X” nas listas e no
+  Extrato, com botão 💬 na linha.
+- **Acerto do mês** (Mais › Acerto e card no Início quando há divisões
+  no mês): por pessoa, total dividido, parte dela, já acertado e saldo
+  “X te deve / você deve para X”, com “Marcar como acertado” por
+  lançamento ou do saldo, sempre com Desfazer.
+- **Avisar no WhatsApp:** abre `wa.me/?text=` com a mensagem pronta
+  (gasto, parte, data e saldo do mês) no idioma e na moeda do app —
+  o usuário escolhe o contato, confere e envia. Sem número do app,
+  sem servidor, nada enviado automaticamente.
+- **Voz/texto:** “dividi o mercado de 300 com a Taty”, “mercado 300
+  dividido com a Taty”, “split the groceries 300 with Ana” preenchem
+  a divisão no cartão “Entendi ✓”.
+- Manual e página de apresentação ganharam a explicação do recurso;
+  textos novos em português, inglês e espanhol. Dados antigos sem o
+  campo de divisão não quebram.
+
 ## 1.8.2 (beta) — 2026-12-15
 
 - **Correção (sem nova versão):** painel do sininho no app instalado

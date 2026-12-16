@@ -38,7 +38,8 @@ backup/restauração testados por usuários reais.
 
 ## Roadmap — ideias aprovadas pelo Cleyton
 
-- [ ] **Dividir gasto e avisar pelo WhatsApp** (ideia dele, 2026-12-15):
+- [x] **Dividir gasto e avisar pelo WhatsApp** (ideia dele, 2026-12-15;
+      entregue na v1.9.0):
       marcar "dividir com" num lançamento, calcular a parte de cada um,
       mostrar quem deve pra quem no mês e botão "Avisar no WhatsApp" que
       abre o WhatsApp do próprio usuário com a mensagem pronta (sem número
