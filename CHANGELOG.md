@@ -2,6 +2,12 @@
 
 ## 1.9.1 (beta) — melhoria sem nova versão (2026-12-16)
 
+- **Atualizar sem excluir o atalho (melhoria sem nova versão):** o app
+  instalado agora verifica atualização ao abrir e ao voltar para ele,
+  avisa “Nova versão disponível” com botão “Atualizar agora” e tem
+  “Verificar atualização” em Ajustes. Atualizar não apaga dados nem
+  pede login de novo — não precisa excluir e readicionar o atalho.
+
 - **Avisar no WhatsApp sem tela branca (melhoria sem nova versão):** no
   celular o aviso abre direto o app do WhatsApp (`whatsapp://send`),
   por cima do app instalado — sem aba em branco embutida e sem perder a
