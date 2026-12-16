@@ -2,6 +2,12 @@
 
 ## 1.9.1 (beta) — melhoria sem nova versão (2026-12-16)
 
+- **Mensagem de acerto mais legível (melhoria sem nova versão):** cada
+  informação em sua linha, com respiro entre blocos, data completa
+  (dd/mm/aaaa) e parcela no formato 01/12 quando o gasto dividido é
+  parcelado — no aviso do item, no resumo do acerto e na confirmação
+  de pagamento, em português, inglês e espanhol.
+
 - **Atualizar sem excluir o atalho (melhoria sem nova versão):** o app
   instalado agora verifica atualização ao abrir e ao voltar para ele,
   avisa “Nova versão disponível” com botão “Atualizar agora” e tem
