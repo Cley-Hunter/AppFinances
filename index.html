@@ -714,7 +714,7 @@ function acertoCard(mes,full){
    ${x.saldo?`<button class="b s" onclick="waPessoa('${encodeURIComponent(x.key)}','${mes}')">💬 Avisar no WhatsApp</button>
    <button class="b s" onclick="acertoMarcar('${encodeURIComponent(x.key)}','${mes}')">✅ Confirmar pagamento</button>`:''}
   </div>
-  ${full?x.itens.map(l=>`<div class="row tx nost acerto-item"><div class="d"><b data-noi18n>${E(descOk(l.desc))}</b><span class="m">${dmy(l.data)} · ${fm(l.valor)} · parte dela ${fm(divParte(l))}${l.div.acertado?' · '+t('div.settled'):''}</span></div><div class="rt"><b class="v ${divDevido(l)>=0?'g':'r'}">${divDevido(l)>=0?'+':'-'}${fm(Math.abs(divDevido(l)))}</b><div class="acts"><button class="x" style="color:var(--m)" title="Avisar no WhatsApp" aria-label="Avisar no WhatsApp" onclick="waLanc('${l.id}')">💬</button><button class="x" style="color:var(--m)" title="${l.div.acertado?'Desmarcar pagamento':'Confirmar pagamento'}" aria-label="${l.div.acertado?'Desmarcar pagamento':'Confirmar pagamento'}" onclick="acertoTog('${l.id}')">${l.div.acertado?'↩':'✅'}</button></div></div></div>`).join(''):''}
+  ${full?x.itens.map(l=>`<div class="row tx nost acerto-item"><div class="d"><b data-noi18n>${E(descOk(l.desc))}</b><span class="m">${dmy(l.data)} · ${fm(l.valor)} · parte dela ${fm(divParte(l))}${l.div.acertado?' · '+t('div.settled'):''}</span></div><div class="rt"><b class="v ${divDevido(l)>=0?'g':'r'}">${divDevido(l)>=0?'+':'-'}${fm(Math.abs(divDevido(l)))}</b><div class="acts"><button class="x" style="color:var(--m)" title="Avisar no WhatsApp" aria-label="Avisar no WhatsApp" onclick="waLanc('${l.id}')">💬</button><button class="x" style="color:var(--m)" title="${l.div.acertado?'Desmarcar pagamento':'Confirmar pagamento'}" aria-label="${l.div.acertado?'Desmarcar pagamento':'Confirmar pagamento'}" onclick="acertoTog('${l.id}')">${l.div.acertado?'↩':'✅'}</button><button class="x" style="color:var(--m)" title="Editar lançamento" aria-label="Editar lançamento" onclick="edit('${l.id}')">✎</button><button class="x" style="color:var(--m)" title="Mais opções" aria-label="Mais opções" onclick="acertoMenu('${l.id}')">⋯</button></div></div></div>`).join(''):''}
  </div>`).join('')}</div>`}
 /* Bloco de um item na mensagem do WhatsApp: cada informação em sua linha,
    data completa e parcela 01/12 quando o gasto é parcelado. */
@@ -740,6 +740,37 @@ function acertoMarcar(keyEnc,mes){const key=decodeURIComponent(keyEnc);
  if(!itens.length)return;const ids=itens.map(l=>l.id),nome=itens[0].div.nome;
  itens.forEach(l=>{l.div.acertado=true;l.t=0});save();render();
  toast2('Pagamento confirmado ✓','💬 Avisar no WhatsApp',()=>waOpen(waConfTxt(itens,mes,nome)),'Desfazer',()=>{ids.forEach(id=>{const x=db.lanc.find(y=>y.id==id);if(x&&x.div){x.div.acertado=false;x.t=0}});save();render()},12000)}
+/* Editar/excluir direto do Acerto, sem caçar o lançamento na lista. */
+function acertoMenu(id){const l=db.lanc.find(x=>x.id==id);if(!l||!l.div)return;
+ const btn=(fn,txt,cor)=>`<button class="b s" style="width:100%;text-align:left;margin-top:8px;min-height:44px${cor?';color:var(--r)':''}" onclick="${fn}">${txt}</button>`;
+ mdShow(`<b>Opções do acerto</b><p class="m" style="margin:8px 0 2px"><span data-noi18n>${E(descOk(l.desc))}</span> · ${dmy(l.data)} · ${fm(l.valor)}</p>`
+ +btn(`mdClose();edit('${id}')`,'✎ Editar lançamento')
+ +btn(`acertoRmDiv('${id}')`,'👥 Remover divisão')
+ +btn(`acertoDel('${id}')`,'🗑 Excluir lançamento',1)
+ +btn('mdClose()','Cancelar'))}
+function acertoRmDiv(id){const l=db.lanc.find(x=>x.id==id);if(!l||!l.div)return;
+ askConfirm('Remover divisão','O lançamento continua no app — só a divisão com a outra pessoa é removida e o acerto recalcula na hora.','Remover divisão',()=>{
+  const x=db.lanc.find(y=>y.id==id);if(!x||!x.div)return;const snap=JSON.parse(JSON.stringify(x.div));
+  delete x.div;x.t=0;save();render();
+  toast('Divisão removida.','Desfazer',()=>{const y=db.lanc.find(z=>z.id==id);if(y){y.div=snap;y.t=0;save();render();toast('Exclusão desfeita ✓')}})})}
+function acertoDel(id){const l=db.lanc.find(x=>x.id==id);if(!l)return;
+ if(sibs(l).length<=1)return del(id);
+ const parc=kind(l)=='P',rot=parc?['Somente esta parcela','Esta e as próximas parcelas','Todas as parcelas']:['Somente esta ocorrência','Esta e as próximas ocorrências','Todas as ocorrências'];
+ const btn=(m,txt)=>`<button class="b s" style="width:100%;text-align:left;margin-top:8px;min-height:44px;color:var(--r)" onclick="acertoDelGo('${id}',${m})">🗑 ${txt}</button>`;
+ mdShow(`<b>Excluir lançamento</b><p class="m" style="margin:8px 0 2px">${parc?'Este gasto é parcelado. O que você quer excluir?':'Este lançamento se repete todo mês. O que você quer excluir?'}</p>`
+ +btn(1,rot[0])+btn(2,rot[1])+btn(3,rot[2])
+ +`<button class="b s" style="width:100%;text-align:left;margin-top:8px;min-height:44px" onclick="mdClose()">Cancelar</button>`)}
+function acertoDelGo(id,mode){const l=db.lanc.find(x=>x.id==id);if(!l)return mdClose();
+ const all=sibs(l).slice().sort((a,b)=>a.data<b.data?-1:1),i0=all.findIndex(x=>x.id==id);
+ const T=mode==1?[l]:mode==2?all.slice(i0):all,ids=T.map(x=>x.id);
+ const snaps=T.map(x=>JSON.parse(JSON.stringify(x))),refsNovo=T.filter(x=>x.ref&&!db.skip.includes(x.ref)).map(x=>x.ref);
+ const agora=Date.now();refsNovo.forEach(r=>db.skip.push(r));
+ ids.forEach(i=>db.del[i]=agora);db.lanc=db.lanc.filter(x=>!ids.includes(x.id));
+ mdClose();save();render();
+ toast(ids.length>1?'Lançamentos excluídos.':'Lançamento excluído.','Desfazer',()=>{
+  snaps.forEach(s=>{if(!db.lanc.some(x=>x.id==s.id)){s.t=0;db.lanc.push(s)}});
+  if(refsNovo.length)db.skip=db.skip.filter(r=>!refsNovo.includes(r));
+  save();render();toast('Exclusão desfeita ✓')})}
 /* WhatsApp: no celular usa o esquema do app (whatsapp://) — o wa.me sem número
    abre tela branca no navegador embutido do PWA no iPhone. No computador, WhatsApp Web.
    Se o app não abrir (não instalado), oferece copiar a mensagem em vez de tela branca. */
@@ -1168,7 +1199,7 @@ function manualHtml(){
   <li><b>⚖️ Saldo disponível real</b>: (contas + cofrinhos) − pendentes do mês − faturas de cartão <i>fechada</i> e <i>aberta</i> ainda não pagas (reserva). Faturas futuras não entram. Já o <b>A pagar no mês</b> mostra só o que <i>vence</i> naquele mês: a fatura ainda aberta (que vence no mês que vem) aparece separada como "próxima fatura", sem inflar o total do mês. <b>Saldo do mês</b> = receitas − despesas (pagas e pendentes). Pagar uma fatura não altera o saldo disponível, pois o valor já estava reservado.</li>
   <li><b>👆 Deslizar nas linhas</b>: arraste um lançamento para a direita para pagar/receber (no cartão, pagar a fatura) e para a esquerda para excluir — com botão Desfazer. Os botões continuam na linha para quem preferir tocar.</li>
   <li><b>📷 Ler boleto/cupom</b>: em Lançar (ou no botão do Início), aponte a câmera para o código de barras do boleto/guia — inclusive carnê de IPTU no modo “ler vários” — ou para o QR Code do cupom fiscal. O app preenche valor e vencimento e você só confere e salva. No iPhone também funciona: o leitor vem embutido no app. Se preferir, dá para enviar foto do código ou colar a linha digitável/URL do QR. A leitura é feita no aparelho.</li>
-  <li><b>👥 Dividir gasto e avisar no WhatsApp</b>: ao lançar uma despesa, escolha <b>👥 Dividir com alguém</b>, preencha o nome da pessoa e metade/metade, percentual ou valor fixo da parte dela — e quem pagou. Ao salvar, o botão <b>💬 Avisar no WhatsApp</b> aparece na hora. Também por voz: “dividi o mercado de 300 com a Taty”. Em <b>Mais › Acerto</b> (e no Início, quando houver divisões no mês) você vê total dividido, parte dela, já pago e o valor pendente a pagar ou a receber. Quando a pessoa pagar, toque em <b>✅ Confirmar pagamento</b> (com Desfazer) e avise no WhatsApp com a confirmação pronta. O botão <b>💬 Avisar no WhatsApp</b> abre o seu WhatsApp com a mensagem pronta — você escolhe o contato, confere e envia; nada é enviado automaticamente e nenhum dado sai do aparelho/Drive sem você mandar.</li>
+  <li><b>👥 Dividir gasto e avisar no WhatsApp</b>: ao lançar uma despesa, escolha <b>👥 Dividir com alguém</b>, preencha o nome da pessoa e metade/metade, percentual ou valor fixo da parte dela — e quem pagou. Ao salvar, o botão <b>💬 Avisar no WhatsApp</b> aparece na hora. Também por voz: “dividi o mercado de 300 com a Taty”. Em <b>Mais › Acerto</b> (e no Início, quando houver divisões no mês) você vê total dividido, parte dela, já pago e o valor pendente a pagar ou a receber. Quando a pessoa pagar, toque em <b>✅ Confirmar pagamento</b> (com Desfazer) e avise no WhatsApp com a confirmação pronta. No próprio Acerto, o <b>✎</b> edita o lançamento (valor, data, divisão) e o <b>⋯</b> permite <b>remover só a divisão</b> (o lançamento continua) ou <b>excluir o lançamento</b> — tudo com Desfazer, sem precisar procurar na lista. O botão <b>💬 Avisar no WhatsApp</b> abre o seu WhatsApp com a mensagem pronta — você escolhe o contato, confere e envia; nada é enviado automaticamente e nenhum dado sai do aparelho/Drive sem você mandar.</li>
   <li><b>📥 Importar OFX</b>: em Mais › Importar, envie o extrato .ofx do banco/cartão. O app mostra a prévia, marca duplicados, deixa escolher conta de destino e categoria, e permite desfazer a importação.</li>
   <li><b>💳 Pagar fatura</b>: ao pagar, escolha a conta de origem. Cria uma saída "Pagamento de Fatura" nessa conta (abate o saldo) e libera o limite. Ela não conta como despesa no Dashboard, pois as compras já entraram pelo cartão. Excluir essa saída reabre a fatura. Estornos no cartão reduzem a fatura e nunca viram receita na conta.</li>
  </ul></div>`+installManual()+fbCard();

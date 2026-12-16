@@ -2,6 +2,13 @@
 
 ## 1.9.1 (beta) — melhoria sem nova versão (2026-12-16)
 
+- **Editar/excluir direto do Acerto (melhoria sem nova versão):** cada
+  item do Acerto ganhou ✎ para editar o lançamento (valor, data,
+  divisão) e menu ⋯ com “Remover divisão” (o lançamento continua) e
+  “Excluir lançamento” (com escopo somente esta/próximas/todas quando
+  parcelado ou recorrente) — confirmação e Desfazer, em português,
+  inglês e espanhol.
+
 - **Mensagem de acerto mais legível (melhoria sem nova versão):** cada
   informação em sua linha, com respiro entre blocos, data completa
   (dd/mm/aaaa) e parcela no formato 01/12 quando o gasto dividido é
