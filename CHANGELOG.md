@@ -2,6 +2,13 @@
 
 ## 1.9.1 (beta) — melhoria sem nova versão (2026-12-16)
 
+- **Avisar no WhatsApp sem tela branca (melhoria sem nova versão):** no
+  celular o aviso abre direto o app do WhatsApp (`whatsapp://send`),
+  por cima do app instalado — sem aba em branco embutida e sem perder a
+  tela onde a pessoa estava (Acerto/formulário). No computador abre o
+  WhatsApp Web. Se o WhatsApp não abrir, o app oferece copiar a
+  mensagem pronta em vez de deixar tela branca.
+
 - **Linguagem direta na divisão:** sai o confuso “saldo do mês comigo”;
   a mensagem do WhatsApp e o Acerto agora dizem “valor pendente a
   pagar” / “pendente a receber” (e “valor pendente que eu te devo”
