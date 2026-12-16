@@ -340,11 +340,39 @@ button.b{white-space:normal;line-height:1.25;text-align:center}
  .row.tx>.d{flex:none}
  .row.tx .acts .x{min-width:36px}
 }
+
+/* ===== v1.8.3: sininho/modais nunca prendem a tela (standalone + safe-area) ===== */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+body{padding:0}
+#top{padding-top:var(--sat);background:var(--p)}
+header{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar))}
+#bpBack{display:none;position:fixed;inset:0;background:#0007;z-index:17}
+#bpBack.on{display:block}
+#bp{display:none;position:fixed;top:calc(var(--sat) + 58px);right:calc(8px + var(--sar));width:min(380px,calc(100vw - 16px - var(--sal) - var(--sar)));max-height:min(85dvh,calc(100dvh - var(--sat) - var(--sab) - 140px));overflow:hidden;background:var(--p);border:1px solid var(--b);border-radius:14px;padding:0;box-shadow:0 10px 30px #0006;z-index:18}
+#bp.on{display:flex;flex-direction:column}
+.bp-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--b);background:var(--p);border-radius:14px 14px 0 0}
+.bp-head b{flex:1;font-size:15px}
+.bp-x{flex:none;width:40px;height:40px;border:1px solid var(--b);border-radius:10px;background:var(--n);color:var(--t);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.bp-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:12px}
+#md{padding:calc(10px + var(--sat)) calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal));align-items:center}
+#md .card.md-card{display:flex;flex-direction:column;width:min(540px,100%);max-height:min(92dvh,calc(100dvh - var(--sat) - var(--sab) - 20px));overflow:hidden;padding:0;margin:0}
+.md-x{flex:none;align-self:flex-end;width:40px;height:40px;margin:8px 8px 0;border:1px solid var(--b);border-radius:10px;background:var(--n);color:var(--t);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;z-index:1}
+.md-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:2px 14px 14px}
+#submenu{bottom:calc(76px + var(--sab));right:calc(10px + var(--sar));max-height:min(70dvh,calc(100dvh - var(--sat) - var(--sab) - 150px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#toast{bottom:calc(84px + var(--sab))}
+@media(max-width:700px){
+ #bp{top:calc(var(--sat) + 56px);max-height:min(85dvh,calc(100dvh - var(--sat) - var(--sab) - 132px))}
+ #md{align-items:flex-start}
+ #md .card.md-card{max-height:calc(100dvh - var(--sat) - var(--sab) - 20px)}
+ main{padding-bottom:calc(164px + var(--sab))}
+}
+@media(min-width:701px){#submenu{top:calc(var(--sat) + 58px);bottom:auto}}
+@media print{body{padding:0}#bp,#bpBack{display:none!important}}
 </style></head><body>
 <div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button onclick="toggleBell()" title="Avisos: vencimentos e novidades" aria-label="Avisos: vencimentos e novidades">🔔<i id="bn" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌓</button></header>
-<nav id="nav"></nav></div><div id="bp"></div><div id="submenu"></div><main id="app"></main><button id="fbBtn" class="off" onclick="fbOpen()" title="Feedback e sugestões" aria-label="Enviar feedback ou sugestão">💬</button><div id="pr"></div><div id="md" role="dialog" aria-modal="true" aria-label="Janela de diálogo" onclick="if(event.target==this)mdClose()"></div><div id="toast" role="status" aria-live="polite"></div>
+<nav id="nav"></nav></div><div id="bpBack" onclick="closeBell()"></div><div id="bp" role="dialog" aria-label="Avisos: vencimentos e novidades"></div><div id="submenu"></div><main id="app"></main><button id="fbBtn" class="off" onclick="fbOpen()" title="Feedback e sugestões" aria-label="Enviar feedback ou sugestão">💬</button><div id="pr"></div><div id="md" role="dialog" aria-modal="true" aria-label="Janela de diálogo" onclick="if(event.target==this)mdClose()"></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
-const APP_VERSION='1.8.2 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const APP_VERSION='1.8.3 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ===== i18n (v1.8.0): PT/EN/ES, extensível via i18n.js =====
    Dicionários em i18n.js: window.I18N={en:{'texto PT':'English'},es:{...}}.
@@ -479,6 +507,7 @@ const fm=v=>{try{return(+v||0).toLocaleString(CURR_LOCALE(),{style:'currency',cu
 const ordDesc=(a,b)=>a.data<b.data?1:a.data>b.data?-1:((b.t||0)-(a.t||0))||String(b.id).localeCompare(String(a.id));
 /* Novidades por versão (sininho): para anunciar uma versão nova, basta adicionar uma entrada no TOPO desta lista. */
 const NEWS=[
+{v:'1.8.3',d:'15/12/2026',t:'Sininho sem prender a tela 🔔',b:['Corrigido: no app instalado na tela inicial, o painel do sininho agora tem botão ✕ sempre visível, rola por dentro e fecha tocando fora.','Modais e menus também respeitam a área segura do aparelho — nada fica escondido atrás do relógio.']},
 {v:'1.8.2',d:'15/12/2026',t:'Lançamento por voz do seu jeito 🎤',b:['Fale ou escreva como você fala, em português, inglês ou espanhol: “mercado ontem 45 reais”, “paguei a luz, 245,12, vence dia 20”, “comprei uma TV de 900 em 3x no cartão”, “todo dia 5 pago 199 da academia”.','O app mostra um cartão “Entendi ✓” com tudo preenchido para você salvar, ajustar ou falar de novo — e se faltar o valor, ele pergunta só isso.','Entende valores por extenso, datas como ontem/yesterday/ayer, parcelas, transferências entre contas e até dois gastos na mesma frase.']},
 {v:'1.8.1',d:'15/12/2026',t:'Moeda da sua região + idiomas completos 💱',b:['Os valores agora usam a moeda detectada pela região do aparelho (real, dólar, euro e outras) — e dá para trocar em Ajustes › Moeda. Trocar a moeda só muda o símbolo: os valores lançados não são convertidos.','Corrigidas traduções que faltavam no menu Mais, no botão Sincronizar e na saudação do Início.','A política de privacidade e os termos de uso agora também estão em português, inglês e espanhol, seguindo o idioma escolhido no app.']},
 {v:'1.8.0',d:'15/12/2026',t:'Agora em inglês e espanhol 🌐',b:['O app todo agora fala português, inglês e espanhol: troque quando quiser em Ajustes › Idioma.','Datas e números seguem o idioma escolhido; a sua moeda continua a mesma.']},
@@ -498,13 +527,15 @@ const NEWS=[
 let newsNew=[];
 const newsRead=()=>{try{return JSON.parse(localStorage.getItem('fin_news'))}catch(e){return null}};
 const newsUnread=()=>{const r=newsRead();return r?NEWS.filter(n=>!r.includes(n.v)):[NEWS[0]]};
-function toggleBell(){bo=!bo;if(bo){newsNew=newsUnread().map(n=>n.v);try{localStorage.setItem('fin_news',JSON.stringify(NEWS.map(n=>n.v)))}catch(e){}}render()}
+function openBell(){if(bo)return;newsNew=newsUnread().map(n=>n.v);try{localStorage.setItem('fin_news',JSON.stringify(NEWS.map(n=>n.v)))}catch(e){}bo=true;bell();$('bp').className='on';$('bpBack').className='on';const b=$('bp').querySelector('.bp-body');if(b)b.scrollTop=0;fbVis()}
+function closeBell(){if(!bo)return;bo=false;$('bp').className='';$('bpBack').className='';fbVis()}
+function toggleBell(){bo?closeBell():openBell()}
 /* ===== Feedback e redes sociais (v1.7.2) ===== */
 const SOC={dm:'https://ig.me/m/usemeucontrole',ig:'https://instagram.com/usemeucontrole',fb:'https://www.facebook.com/profile.php?id=61597768134283'};
 const socLinks=()=>`<div class="socl"><a class="main" href="${SOC.dm}" target="_blank" rel="noopener noreferrer">💬 Feedback no Instagram (DM)</a><a href="${SOC.ig}" target="_blank" rel="noopener noreferrer">📷 Seguir @usemeucontrole</a><a href="${SOC.fb}" target="_blank" rel="noopener noreferrer">👍 Facebook — Meu Controle Financeiro</a></div>`;
 const fbCard=()=>`<div class="card"><b>💬 Feedback e redes sociais</b><p class="m">O app está em beta e melhora com a sua opinião: sugestões, dúvidas e o que não funcionou, conte pra gente — de preferência na DM do Instagram. E siga as contas para acompanhar as novidades.</p>${socLinks()}</div>`;
 function fbOpen(){mdShow(`<b>💬 Feedback e sugestões</b><p class="m" style="margin:10px 0 0">Achou um problema, sentiu falta de algo ou teve uma ideia? Conta pra gente na DM do Instagram — respondemos por lá. Seguir as contas também ajuda o app a crescer. 🙏</p>${socLinks()}<div class="wn"><button class="b s" onclick="mdClose()">Fechar</button></div>`)}
-const fbVis=()=>{const b=$('fbBtn');if(b)b.classList.toggle('off',locked||(!user&&!localStorage.getItem('fin_local'))||$('md').className=='on')};
+const fbVis=()=>{const b=$('fbBtn');if(b)b.classList.toggle('off',locked||(!user&&!localStorage.getItem('fin_local'))||$('md').className=='on'||(typeof bo!=='undefined'&&bo))};
 /* ===== Instalar na tela inicial (v1.7.6) ===== */
 let _instPrompt=null;
 const platDetect=(ua,touch)=>{ua=ua??(navigator.userAgent||'');touch=touch??(navigator.maxTouchPoints||0);
@@ -719,7 +750,7 @@ function insightsHtml(X){const hoje=new Date(),diasMes=new Date(hoje.getFullYear
  bc={};db.lanc.filter(l=>l.data.startsWith(CUR)&&l.tipo=='D'&&!l.ignorarNoDashboard).forEach(l=>bc[l.cat]=(bc[l.cat]||0)+l.valor);
  const estouros=Object.entries(db.orc||{}).filter(([c,lim])=>lim>0&&(bc[c]||0)>=lim*0.8).map(([c,lim])=>({c,p:Math.round((bc[c]||0)/lim*100)}));
  let h=`<div class="insights"><button onclick="go('dash')"><small>💡 Pode gastar por dia até o fim do mês</small><b class="${porDia<0?'r':'g'}">${mv(porDia)}</b><small>saldo disponível ÷ ${restam} dia(s)</small></button>`;
- h+=`<button class="${dv7.some(x=>x.d<0)?'bad':dv7.length?'warn2':''}" onclick="bo=true;render();window.scrollTo(0,0)"><small>🔔 Vencendo em até 7 dias</small><b>${dv7.length?mv(tot7):'Nada 🎉'}</b><small>${dv7.length?dv7.length+' conta(s) — toque para ver e pagar':'sem vencimentos próximos'}</small></button>`;
+ h+=`<button class="${dv7.some(x=>x.d<0)?'bad':dv7.length?'warn2':''}" onclick="openBell()"><small>🔔 Vencendo em até 7 dias</small><b>${dv7.length?mv(tot7):'Nada 🎉'}</b><small>${dv7.length?dv7.length+' conta(s) — toque para ver e pagar':'sem vencimentos próximos'}</small></button>`;
  estouros.forEach(e=>{h+=`<button class="${e.p>=100?'bad':'warn2'}" onclick="setOrc('${E(e.c)}')"><small>${e.p>=100?'🚨 Orçamento estourado':'⚠️ Orçamento quase no limite'}</small><b>${E(e.c)} · ${e.p}%</b><small>toque para ajustar o limite</small></button>`});
  return h+'</div>'}
 function openCard(id,k){cf=id;if(k)ym=k;tab='cart';subOn=false;$('submenu').className='';render();window.scrollTo(0,0)}
@@ -750,8 +781,8 @@ function resumoHtml(L,R,D,pend,X){
  <div class="card"><b>Gastos por categoria${onlyPend?' (pendentes)':''}</b> <span class="m">(toque abre o extrato da categoria · ⚙ define limite)</span>${Object.entries(bc).sort((a,b)=>b[1]-a[1]).map(([c,v])=>{const lim=db.orc[c],p=lim?v/lim*100:v/mx*100;return`<div class="catrow" role="button" tabindex="0" aria-label="Ver extrato de ${E(c)}" onclick="goExtCat('${E(c)}')" onkeydown="if(event.key=='Enter')goExtCat('${E(c)}')"><div style="display:flex;justify-content:space-between;align-items:center"><span>${E(c)} <span class="m">›</span> <button class="x" style="color:var(--m);font-size:13px" title="Definir limite" aria-label="Definir limite de ${E(c)}" onclick="event.stopPropagation();setOrc('${E(c)}')">⚙</button></span><span class="${lim&&v>lim?'r':''}">${mv(v)}${lim?' / '+mv(lim)+' · '+Math.round(p)+'%':''}${lim&&v>lim?' 🚨':lim&&p>=80?' ⚠️':''}</span></div><div class="bar"><i style="width:${Math.min(100,p)}%;${lim&&v>lim?'background:var(--r)':lim&&p>=80?'background:#f97316':''}"></i></div></div>`}).join('')||'<p class="m">Sem despesas neste filtro.</p>'}</div>`+(db.metas.length?`<div class="sec"><b>Minhas metas</b><a onclick="goSub('meta')">Ver metas</a></div><div class="card click" role="button" tabindex="0" aria-label="Abrir Metas" onclick="goSub('meta')" onkeydown="if(event.key=='Enter')goSub('meta')">${db.metas.slice(0,3).map(m=>{const p=Math.min(100,m.atual/m.alvo*100);return`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>🎯 ${E(m.nome)}</span><span class="m">${mv(m.atual)} de ${mv(m.alvo)} · ${p.toFixed(0)}%</span></div><div class="bar"><i style="width:${p}%;background:var(--g)"></i></div></div>`}).join('')}</div>`:'')+projCard()}
 
 function render(){
- if(locked){$('nav').innerHTML='';$('bp').className='';$('bn').hidden=true;$('hs').hidden=true;$('app').innerHTML=lockScr();fbVis();return}
- if(!user&&!localStorage.getItem('fin_local')){$('nav').innerHTML='';$('app').innerHTML=loginScr();fbVis();return}
+ if(locked){bo=false;$('nav').innerHTML='';$('bp').className='';$('bpBack').className='';$('bn').hidden=true;$('hs').hidden=true;$('app').innerHTML=lockScr();fbVis();return}
+ if(!user&&!localStorage.getItem('fin_local')){bo=false;$('bp').className='';$('bpBack').className='';$('nav').innerHTML='';$('app').innerHTML=loginScr();fbVis();return}
  $('nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab||(t[0]=='mais'&&SUBTABS.some(s=>s[0]==tab))?'on':''}" onclick="go('${t[0]}')">${t[2]}<small>${t[1]}</small></button>`).join('');
  renderSubmenu();genHorizon();
  const L=db.lanc.filter(l=>l.data.startsWith(ym)).sort((a,b)=>a.data<b.data?-1:1),X=fin(ym,L),R=X.R,D=X.D,pend=X.pend;let h='';
@@ -774,7 +805,7 @@ function render(){
  if(tab=='manual')h=manualHtml();
  if(tab=='ajustes')h=ajustesHtml();
  if(tab=='bkp')h=`<div class="card"><b>Backup e dados</b><p class="m">Os dados ficam salvos neste aparelho. Use o backup JSON para levar tudo do Windows para o Android (e vice-versa).</p><p><button class="b" onclick="expJ()">Baixar backup (.json)</button> <button class="b s" onclick="expC()">Exportar CSV</button></p><label>Restaurar backup</label><input type="file" accept=".json" onchange="impJ(this)"><p><button class="b" style="background:var(--r)" onclick="resetAll()">🗑️ Resetar / excluir todos os dados</button></p></div>`;
- $('app').innerHTML=h;if(tab=='rec')limVis('ra','wl_r');bell();$('bp').className=bo?'on':'';$('hs').hidden=!user;$('hs').textContent='☁ '+tr(syncSt);fbVis()}
+ $('app').innerHTML=h;if(tab=='rec')limVis('ra','wl_r');bell();$('bp').className=bo?'on':'';$('bpBack').className=bo?'on':'';$('hs').hidden=!user;$('hs').textContent='☁ '+tr(syncSt);fbVis()}
 let impCatDef='',impStatus='p';
 function impHtml(){
  const sel=imp.filter(x=>x.inc),dup=imp.filter(x=>x.dup).length,
@@ -1205,7 +1236,7 @@ function due(){const t=new Date(),td=ds(t);gen(td.slice(0,7));gen(addM(td.slice(
 function bell(){const a=due(),un=newsUnread(),w=d=>d<0?'Atrasado há '+(-d)+' dia(s)':d==0?'Vence hoje':'Em '+d+' dia(s)',tot=a.length+un.length;$('bn').textContent=tot;$('bn').hidden=!tot;
  const dueH='<b>⏰ Vence nos próximos 7 dias</b>'+(a.some(x=>x.d<0)?' <span class="m">(atrasados primeiro)</span>':'')+(a.map(x=>x.inv?`<div class="row tx nost"><div class="d"><b>💳 Fatura ${E(x.c.nome)}</b><span class="${x.d<0?'r':'m'}">${w(x.d)} · vence ${dmy(x.dd)}</span></div><div class="rt"><b class="v">${fm(x.v)}</b><div class="acts"><button class="b s" onclick="payInv('${x.c.id}','${x.k}')">Pagar</button></div></div></div>`:`<div class="row tx nost"><div class="d"><b>${E(descOk(x.l.desc))}</b><span class="${x.d<0?'r':'m'}">${w(x.d)} · ${dmy(x.l.data)}</span></div><div class="rt"><b class="v">${fm(x.l.valor)}</b><div class="acts"><button class="b s" onclick="tog('${x.l.id}')">Pagar</button></div></div></div>`).join('')||'<p class="m">Nada vencendo nos próximos 7 dias. 🎉</p>');
  const newsH='<div style="margin-top:14px"><b>✨ Novas atualizações</b></div>'+NEWS.map(n=>{const novo=newsNew.includes(n.v)||un.some(u=>u.v==n.v);return `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--b);border-radius:10px;${n.v==NEWS[0].v?'border-color:var(--a)':''}"><b>v${n.v}</b> <span class="m">${n.d}</span>${novo?' <span class="badge in">não lida</span>':' <span class="m">· lida</span>'}<div><b>${E(n.t)}</b></div><ul style="margin:4px 0 0;padding-left:18px">${n.b.map(x=>`<li class="m">${E(x)}</li>`).join('')}</ul></div>`}).join('');
- $('bp').innerHTML=dueH+newsH}
+ $('bp').innerHTML='<div class="bp-head"><b>🔔 Avisos</b><button class="bp-x" onclick="closeBell()" title="Fechar" aria-label="Fechar">✕</button></div><div class="bp-body">'+dueH+newsH+'</div>'}
 function notify(){const a=due(),td=new Date().toDateString();if('Notification'in window&&Notification.permission=='granted'&&a.length&&localStorage.getItem('fin_n')!=td){try{new Notification('💰 Vencimentos próximos',{body:a.length+' conta(s) pendentes ou atrasadas.',icon:'icon-192.png'});localStorage.setItem('fin_n',td)}catch(e){}}}
 const PAL=['#3b82f6','#22c55e','#f59e0b','#ef4444','#a855f7','#14b8a6','#ec4899','#84cc16','#f97316','#64748b'];
 
@@ -1513,14 +1544,14 @@ const okCid=s=>/^\d+-[\w-]+\.apps\.googleusercontent\.com$/i.test(s);
 const isEst=l=>l.tipo=='R'&&(isCardL(l)||l.cat=='Estorno'||/estorno|reembols|devolu/i.test(l.desc));
 const base=d=>semSufixo(d),kind=l=>/\(\d+\/\d+\)\s*$/.test(l.desc)?'P':l.rec?'F':'A';
 function sibs(l){if(l.grp)return db.lanc.filter(x=>x.grp==l.grp);if(l.rec)return db.lanc.filter(x=>x.rec==l.rec);const m=l.desc.match(/\(\d+\/(\d+)\)\s*$/);return m?db.lanc.filter(x=>x.conta==l.conta&&base(x.desc)==base(l.desc)&&((x.desc.match(/\(\d+\/(\d+)\)\s*$/)||[])[1]==m[1])):[l]}
-const mdShow=h=>{$('md').innerHTML='<div class="card">'+h+'</div>';$('md').className='on';fbVis();const f=$('md').querySelector('input,button.b,button');if(f)setTimeout(()=>f.focus(),30)},mdClose=()=>{if(typeof stopScan=='function')stopScan();$('md').className='';fbVis()};
+const mdShow=h=>{closeBell();$('md').innerHTML='<div class="card md-card"><button class="md-x" onclick="mdClose()" title="Fechar" aria-label="Fechar">✕</button><div class="md-body">'+h+'</div></div>';$('md').className='on';fbVis();const f=$('md').querySelector('.md-body input,.md-body button.b,.md-body button')||$('md').querySelector('.md-x');if(f)setTimeout(()=>f.focus(),30)},mdClose=()=>{if(typeof stopScan=='function')stopScan();$('md').className='';fbVis()};
 let _askFn=null,_txtFn=null;
 function askConfirm(titulo,msg,okLabel,fn){_askFn=fn;mdShow(`<b>${E(titulo)}</b><p class="m" style="margin:10px 0">${E(msg)}</p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="b s" onclick="mdClose()">Cancelar</button><button class="b" style="background:var(--r)" onclick="mdClose();if(_askFn)_askFn()">${E(okLabel||'Excluir')}</button></div>`)}
 function askText(titulo,label,valor,fn,opts){opts=opts||{};_txtFn=fn;mdShow(`<b>${E(titulo)}</b><div style="margin:10px 0"><label>${E(label)}</label><input id="ask_v" type="${opts.type||'text'}" inputmode="${opts.inputmode||'text'}" value="${E(valor||'')}" placeholder="${E(opts.ph||'')}" onkeydown="if(event.key=='Enter')askTextOk()"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="b s" onclick="mdClose()">Cancelar</button><button class="b" onclick="askTextOk()">${E(opts.ok||'Salvar')}</button></div>`)}
 function askTextOk(){const v=$('ask_v')?$('ask_v').value:'';mdClose();if(_txtFn)_txtFn(v)}
 let _toastTm,_toastFn=null;function toast(msg,acao,fn,ms){const t=$('toast');if(!t)return;_toastFn=fn||null;t.innerHTML='<span>'+E(msg)+'</span>'+(acao?'<button onclick="toastAct()">'+E(acao)+'</button>':'');t.className='on';clearTimeout(_toastTm);_toastTm=setTimeout(()=>t.className='',ms||(acao?6000:2600))}
 function toastAct(){const f=_toastFn;_toastFn=null;$('toast').className='';if(f)f()}
-document.addEventListener('keydown',e=>{if(e.key=='Escape')mdClose();
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){mdClose();closeBell();if(typeof subOn!=='undefined'&&subOn){subOn=false;$('submenu').className=''}}
  if((e.key=='n'||e.key=='N')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)&&!locked&&(user||localStorage.getItem('fin_local'))&&$('md').className!='on')go('lanc')});
 function saveEdit(id){const l=db.lanc.find(x=>x.id==id),v=num($('ev').value),d=$('ed').value,s=$('es').value.trim();if(!(v>0)||!d||!s)return alert('Preencha valor, data e descrição.');
  const mode=$('eg')?+$('eg').value:1,all=sibs(l).sort((a,b)=>a.data<b.data?-1:1),i0=all.findIndex(x=>x.id==id),T=mode==1?[l]:mode==2?all.slice(i0):all,chg=d!=l.data,dm=diff(l.data.slice(0,7),d.slice(0,7)),day=+d.slice(8);
