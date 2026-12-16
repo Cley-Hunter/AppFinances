@@ -1,5 +1,19 @@
 # Histórico de versões
 
+## 1.9.1 (beta) — 2026-12-16
+
+- **Dividir gasto mais fácil:** no lançamento, seletor “Só eu |
+  👥 Dividir com alguém” no mesmo padrão de “À vista | Parcelado” —
+  ao dividir, abrem nome, divisão (metade/percentual/valor) e quem
+  pagou, com prévia ao vivo da parte da pessoa. Vale também na edição.
+- **Avisar na hora:** ao salvar um gasto dividido (formulário ou voz),
+  aparece “Lançamento salvo ✓” com botão “💬 Avisar no WhatsApp” e
+  Desfazer — sem procurar o lançamento na lista.
+- **Mensagem padronizada:** o WhatsApp recebe texto estruturado com
+  quebras de linha e negrito (item, parte, saldo do mês e link
+  completo), no resumo do acerto com a lista de itens, no idioma e
+  na moeda do app.
+
 ## 1.9.0 (beta) — 2026-12-15
 
 - **Dividir gasto + avisar no WhatsApp:** no lançamento de despesa,
