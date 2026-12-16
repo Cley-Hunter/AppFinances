@@ -10,39 +10,88 @@ html,body{max-width:100%;overflow-x:hidden}img{max-width:100%}
 @media(max-width:560px){main{padding:20px 16px 48px}h1{font-size:clamp(26px,7.5vw,34px)}.sub{font-size:16px}.cta{display:block;margin:12px auto 0;max-width:340px;text-align:center}.grid{grid-template-columns:1fr}}
 </style>
 </head><body><main>
+<div style="text-align:right"><span style="display:inline-flex;border:1px solid #334155;border-radius:10px;overflow:hidden">
+<button data-lang="pt" onclick="setLang('pt')" style="background:#172033;color:#e5e7eb;border:0;padding:7px 12px;cursor:pointer;font:inherit">Português</button>
+<button data-lang="en" onclick="setLang('en')" style="background:#172033;color:#e5e7eb;border:0;padding:7px 12px;cursor:pointer;font:inherit">English</button>
+<button data-lang="es" onclick="setLang('es')" style="background:#172033;color:#e5e7eb;border:0;padding:7px 12px;cursor:pointer;font:inherit">Español</button></span></div>
 <h1>Termos de uso</h1>
 <p class="m">Última atualização: 15 de dezembro de 2026 · Versão beta</p>
 
 <h2>1. O que é o app</h2>
-<p>O Meu Controle Financeiro é uma ferramenta de organização financeira pessoal.
-Ele registra e projeta os valores que <b>você</b> cadastra. Ele não é banco, não
-movimenta dinheiro, não paga contas e não oferece consultoria financeira.</p>
+<p>O Meu Controle Financeiro é uma ferramenta de organização financeira pessoal. Ele registra e projeta os valores que <b>você</b> cadastra. Ele não é banco, não movimenta dinheiro, não paga contas e não oferece consultoria financeira.</p>
 
 <h2>2. Fase beta</h2>
-<p>O app está em fase beta gratuita. Recursos podem mudar, e podem ocorrer falhas.
-Recomendamos baixar backups periódicos (Mais › Backup). Ao usar o beta, você aceita
-esse estágio de evolução.</p>
+<p>O app está em fase beta gratuita. Recursos podem mudar, e podem ocorrer falhas. Recomendamos baixar backups periódicos (Mais › Backup). Ao usar o beta, você aceita esse estágio de evolução.</p>
 
 <h2>3. Seus dados e sua responsabilidade</h2>
-<p>Os dados ficam no seu aparelho e, se você conectar, no seu Google Drive
-(veja a <a href="privacidade.html">política de privacidade</a>). Confira sempre os
-valores antes de tomar decisões: projeções dependem do que foi cadastrado e podem
-diferir da realidade (juros, reajustes, tarifas etc.).</p>
+<p>Os dados ficam no seu aparelho e, se você conectar, no seu Google Drive (veja a <a href="privacidade.html">política de privacidade</a>). Confira sempre os valores antes de tomar decisões: projeções dependem do que foi cadastrado e podem diferir da realidade (juros, reajustes, tarifas etc.).</p>
 
 <h2>4. Uso adequado</h2>
-<p>Use o app para fins pessoais e lícitos. Não tente prejudicar o serviço nem
-acessar dados de outras pessoas.</p>
+<p>Use o app para fins pessoais e lícitos. Não tente prejudicar o serviço nem acessar dados de outras pessoas.</p>
 
 <h2>5. Limitação de responsabilidade</h2>
-<p>Na medida permitida pela lei, o desenvolvedor não responde por decisões
-financeiras tomadas com base no app, nem por perda de dados decorrente de
-falha do aparelho, do navegador ou de serviços de terceiros. Mantenha backups.</p>
+<p>Na medida permitida pela lei, o desenvolvedor não responde por decisões financeiras tomadas com base no app, nem por perda de dados decorrente de falha do aparelho, do navegador ou de serviços de terceiros. Mantenha backups.</p>
 
 <h2>6. Mudanças e contato</h2>
-<p>Estes termos podem ser atualizados; a data acima indica a versão vigente.
-Dúvidas e suporte:
-<a href="https://ig.me/m/usemeucontrole" target="_blank" rel="noopener noreferrer">DM do Instagram @usemeucontrole</a>.</p>
+<p>Estes termos podem ser atualizados; a data acima indica a versão vigente. Dúvidas e suporte: <a href="https://ig.me/m/usemeucontrole" target="_blank" rel="noopener noreferrer">DM do Instagram @usemeucontrole</a>.</p>
 
-<footer><a href="./">App</a> · <a href="apresentacao.html">Sobre</a> ·
-<a href="privacidade.html">Privacidade</a></footer>
-</main></body></html>
+<footer><a href="./">App</a> · <a href="apresentacao.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></footer>
+</main>
+<script>
+const I18N={en:{
+"Termos de uso":"Terms of use",
+"Última atualização: 15 de dezembro de 2026 · Versão beta":"Last updated: December 15, 2026 · Beta version",
+"1. O que é o app":"1. What the app is",
+"O Meu Controle Financeiro é uma ferramenta de organização financeira pessoal. Ele registra e projeta os valores que":"Meu Controle Financeiro is a personal finance organization tool. It records and projects the amounts",
+"você":"you",
+"cadastra. Ele não é banco, não movimenta dinheiro, não paga contas e não oferece consultoria financeira.":"enter. It is not a bank, does not move money, does not pay bills and does not offer financial advice.",
+"2. Fase beta":"2. Beta phase",
+"O app está em fase beta gratuita. Recursos podem mudar, e podem ocorrer falhas. Recomendamos baixar backups periódicos (Mais › Backup). Ao usar o beta, você aceita esse estágio de evolução.":"The app is in a free beta phase. Features may change, and issues may occur. We recommend downloading periodic backups (More › Backup). By using the beta, you accept this stage of development.",
+"3. Seus dados e sua responsabilidade":"3. Your data and your responsibility",
+"Os dados ficam no seu aparelho e, se você conectar, no seu Google Drive (veja a":"Your data stays on your device and, if you connect, on your Google Drive (see the",
+"política de privacidade":"privacy policy",
+"). Confira sempre os valores antes de tomar decisões: projeções dependem do que foi cadastrado e podem diferir da realidade (juros, reajustes, tarifas etc.).":"). Always check the amounts before making decisions: projections depend on what was entered and may differ from reality (interest, adjustments, fees, etc.).",
+"4. Uso adequado":"4. Appropriate use",
+"Use o app para fins pessoais e lícitos. Não tente prejudicar o serviço nem acessar dados de outras pessoas.":"Use the app for personal and lawful purposes. Do not try to harm the service or access other people's data.",
+"5. Limitação de responsabilidade":"5. Limitation of liability",
+"Na medida permitida pela lei, o desenvolvedor não responde por decisões financeiras tomadas com base no app, nem por perda de dados decorrente de falha do aparelho, do navegador ou de serviços de terceiros. Mantenha backups.":"To the extent permitted by law, the developer is not liable for financial decisions made based on the app, nor for data loss resulting from failure of the device, browser or third-party services. Keep backups.",
+"6. Mudanças e contato":"6. Changes and contact",
+"Estes termos podem ser atualizados; a data acima indica a versão vigente. Dúvidas e suporte:":"These terms may be updated; the date above indicates the current version. Questions and support:",
+"DM do Instagram @usemeucontrole":"Instagram DM @usemeucontrole",
+"Sobre":"About",
+"Privacidade":"Privacy"},
+es:{
+"Termos de uso":"Términos de uso",
+"Última atualização: 15 de dezembro de 2026 · Versão beta":"Última actualización: 15 de diciembre de 2026 · Versión beta",
+"1. O que é o app":"1. Qué es la app",
+"O Meu Controle Financeiro é uma ferramenta de organização financeira pessoal. Ele registra e projeta os valores que":"Meu Controle Financeiro es una herramienta de organización financiera personal. Registra y proyecta los importes que",
+"você":"tú",
+"cadastra. Ele não é banco, não movimenta dinheiro, não paga contas e não oferece consultoria financeira.":"registras. No es un banco, no mueve dinero, no paga cuentas y no ofrece asesoramiento financiero.",
+"2. Fase beta":"2. Fase beta",
+"O app está em fase beta gratuita. Recursos podem mudar, e podem ocorrer falhas. Recomendamos baixar backups periódicos (Mais › Backup). Ao usar o beta, você aceita esse estágio de evolução.":"La app está en fase beta gratuita. Las funciones pueden cambiar y pueden ocurrir fallos. Recomendamos descargar copias de seguridad periódicas (Más › Backup). Al usar la beta, aceptas esta etapa de evolución.",
+"3. Seus dados e sua responsabilidade":"3. Tus datos y tu responsabilidad",
+"Os dados ficam no seu aparelho e, se você conectar, no seu Google Drive (veja a":"Los datos quedan en tu dispositivo y, si te conectas, en tu Google Drive (ver la",
+"política de privacidade":"política de privacidad",
+"). Confira sempre os valores antes de tomar decisões: projeções dependem do que foi cadastrado e podem diferir da realidade (juros, reajustes, tarifas etc.).":"). Revisa siempre los importes antes de tomar decisiones: las proyecciones dependen de lo registrado y pueden diferir de la realidad (intereses, ajustes, tarifas, etc.).",
+"4. Uso adequado":"4. Uso adecuado",
+"Use o app para fins pessoais e lícitos. Não tente prejudicar o serviço nem acessar dados de outras pessoas.":"Usa la app para fines personales y lícitos. No intentes perjudicar el servicio ni acceder a datos de otras personas.",
+"5. Limitação de responsabilidade":"5. Limitación de responsabilidad",
+"Na medida permitida pela lei, o desenvolvedor não responde por decisões financeiras tomadas com base no app, nem por perda de dados decorrente de falha do aparelho, do navegador ou de serviços de terceiros. Mantenha backups.":"En la medida permitida por la ley, el desarrollador no responde por decisiones financieras tomadas con base en la app, ni por pérdida de datos derivada de fallos del dispositivo, del navegador o de servicios de terceros. Mantén copias de seguridad.",
+"6. Mudanças e contato":"6. Cambios y contacto",
+"Estes termos podem ser atualizados; a data acima indica a versão vigente. Dúvidas e suporte:":"Estos términos pueden actualizarse; la fecha anterior indica la versión vigente. Dudas y soporte:",
+"DM do Instagram @usemeucontrole":"DM de Instagram @usemeucontrole",
+"Sobre":"Acerca de",
+"Privacidade":"Privacidad"}};
+const TITLE={pt:'Termos de uso — Meu Controle Financeiro',en:'Terms of use — Meu Controle Financeiro',es:'Términos de uso — Meu Controle Financeiro'};
+const ORIG=new Map();
+function setLang(l){try{localStorage.setItem('fin_lang',l)}catch(e){}
+ document.documentElement.lang=l=='en'?'en':l=='es'?'es':'pt-BR';
+ document.title=TITLE[l]||TITLE.pt;
+ document.querySelectorAll('[data-lang]').forEach(b=>b.style.background=b.dataset.lang==l?'#2563eb':'#172033');
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ ns.forEach(n=>{if(!ORIG.has(n))ORIG.set(n,n.nodeValue);const src=ORIG.get(n),trim=src.trim();
+  if(l=='pt'){n.nodeValue=src;return}const d=I18N[l]||{};if(d[trim])n.nodeValue=src.replace(trim,d[trim])})}
+(function(){const s=localStorage.getItem('fin_lang');const nav=(navigator.language||'pt').toLowerCase();
+ setLang(s||(nav.startsWith('en')?'en':nav.startsWith('es')?'es':'pt'))})();
+</script>
+</body></html>

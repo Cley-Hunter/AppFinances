@@ -1,5 +1,23 @@
 # Histórico de versões
 
+## 1.8.1 (beta) — 2026-12-15
+
+- **Privacidade e termos em três idiomas:** as páginas de política de
+  privacidade e termos de uso ganharam seletor Português/English/Español,
+  seguindo o idioma salvo do app (`fin_lang`) ou o do navegador. Texto
+  jurídico traduzido fielmente, sem mudar o conteúdo (LGPD, permissão
+  `drive.appdata` e contato por DM mantidos).
+- **Moeda por região:** os valores usam a moeda detectada pela região do
+  aparelho (`navigator.language`: pt-BR→BRL, en-US→USD, Europa→EUR,
+  en-GB→GBP, es-MX→MXN, es-AR→ARS, es-CO→COP, es-CL→CLP, es-PE→PEN;
+  fallback BRL), em telas, PDFs e CSV. Seletor manual em Ajustes ›
+  Moeda (preferência salva no aparelho); trocar a moeda só muda símbolo
+  e formato — valores já lançados não são convertidos.
+- **Traduções faltantes corrigidas:** menu “Mais” (Fixas, Metas,
+  Importar, Manual, Ajustes), botão “Sincronizar” do cabeçalho e
+  saudação do Início agora traduzem em inglês e espanhol (o tradutor
+  passou a lidar com prefixo de emoji/símbolo e saudações dinâmicas).
+
 ## 1.8.0 (beta) — 2026-12-15
 
 - **App em três idiomas:** português, inglês e espanhol em toda a

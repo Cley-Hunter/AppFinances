@@ -10,22 +10,21 @@ html,body{max-width:100%;overflow-x:hidden}img{max-width:100%}
 @media(max-width:560px){main{padding:20px 16px 48px}h1{font-size:clamp(26px,7.5vw,34px)}.sub{font-size:16px}.cta{display:block;margin:12px auto 0;max-width:340px;text-align:center}.grid{grid-template-columns:1fr}}
 </style>
 </head><body><main>
+<div style="text-align:right"><span style="display:inline-flex;border:1px solid #334155;border-radius:10px;overflow:hidden">
+<button data-lang="pt" onclick="setLang('pt')" style="background:#172033;color:#e5e7eb;border:0;padding:7px 12px;cursor:pointer;font:inherit">Português</button>
+<button data-lang="en" onclick="setLang('en')" style="background:#172033;color:#e5e7eb;border:0;padding:7px 12px;cursor:pointer;font:inherit">English</button>
+<button data-lang="es" onclick="setLang('es')" style="background:#172033;color:#e5e7eb;border:0;padding:7px 12px;cursor:pointer;font:inherit">Español</button></span></div>
 <h1>Privacidade</h1>
 <p class="m">Última atualização: 15 de dezembro de 2026 · Versão beta</p>
 
 <h2>O resumo</h2>
-<p>Seus dados financeiros ficam <b>com você</b>: no seu aparelho e, se você conectar sua
-conta Google, numa cópia privada no seu Google Drive. O desenvolvedor não recebe,
-não vende e não compartilha seus lançamentos.</p>
+<p>Seus dados financeiros ficam <b>com você</b>: no seu aparelho e, se você conectar sua conta Google, numa cópia privada no seu Google Drive. O desenvolvedor não recebe, não vende e não compartilha seus lançamentos.</p>
 
 <h2>O que o app guarda</h2>
 <ul>
 <li>Lançamentos, contas, cartões, recorrências, metas e preferências que você cadastra.</li>
 <li>Esses dados ficam no armazenamento local do seu navegador/aparelho.</li>
-<li>Se você entrar com o Google, uma cópia é guardada na área privada de dados do
-aplicativo no <b>seu</b> Google Drive (permissão <i>drive.appdata</i>), usada só para
-sincronizar entre os seus aparelhos. Essa permissão não dá acesso aos seus outros
-arquivos do Drive.</li>
+<li>Se você entrar com o Google, uma cópia é guardada na área privada de dados do aplicativo no <b>seu</b> Google Drive (permissão <i>drive.appdata</i>), usada só para sincronizar entre os seus aparelhos. Essa permissão não dá acesso aos seus outros arquivos do Drive.</li>
 <li>Nome e e-mail da conta Google, apenas para mostrar quem está conectado.</li>
 </ul>
 
@@ -39,16 +38,88 @@ arquivos do Drive.</li>
 <h2>Seus controles (LGPD)</h2>
 <ul>
 <li><b>Exportar:</b> baixe tudo quando quiser em Mais › Backup (JSON e CSV).</li>
-<li><b>Apagar:</b> exclua todos os dados do aparelho e da nuvem em
-Mais › Ajustes › Zona de perigo.</li>
-<li><b>Desconectar:</b> saia da conta Google em Mais › Ajustes e revogue o acesso
-quando quiser nas permissões da sua Conta Google.</li>
+<li><b>Apagar:</b> exclua todos os dados do aparelho e da nuvem em Mais › Ajustes › Zona de perigo.</li>
+<li><b>Desconectar:</b> saia da conta Google em Mais › Ajustes e revogue o acesso quando quiser nas permissões da sua Conta Google.</li>
 </ul>
 
 <h2>Contato</h2>
-<p>Dúvidas sobre privacidade ou sobre o app:
-<a href="https://ig.me/m/usemeucontrole" target="_blank" rel="noopener noreferrer">DM do Instagram @usemeucontrole</a>.</p>
+<p>Dúvidas sobre privacidade ou sobre o app: <a href="https://ig.me/m/usemeucontrole" target="_blank" rel="noopener noreferrer">DM do Instagram @usemeucontrole</a>.</p>
 
-<footer><a href="./">App</a> · <a href="apresentacao.html">Sobre</a> ·
-<a href="termos.html">Termos de uso</a></footer>
-</main></body></html>
+<footer><a href="./">App</a> · <a href="apresentacao.html">Sobre</a> · <a href="termos.html">Termos de uso</a></footer>
+</main>
+<script>
+const I18N={en:{
+"Privacidade":"Privacy",
+"Última atualização: 15 de dezembro de 2026 · Versão beta":"Last updated: December 15, 2026 · Beta version",
+"O resumo":"The short version",
+"Seus dados financeiros ficam":"Your financial data stays",
+"com você":"with you",
+": no seu aparelho e, se você conectar sua conta Google, numa cópia privada no seu Google Drive. O desenvolvedor não recebe, não vende e não compartilha seus lançamentos.":": on your device and, if you connect your Google account, in a private copy on your Google Drive. The developer does not receive, sell or share your entries.",
+"O que o app guarda":"What the app stores",
+"Lançamentos, contas, cartões, recorrências, metas e preferências que você cadastra.":"Entries, accounts, cards, recurring items, goals and preferences you create.",
+"Esses dados ficam no armazenamento local do seu navegador/aparelho.":"This data stays in the local storage of your browser/device.",
+"Se você entrar com o Google, uma cópia é guardada na área privada de dados do aplicativo no":"If you sign in with Google, a copy is kept in the app's private data area on",
+"seu":"your",
+"Google Drive (permissão":"Google Drive (the",
+"), usada só para sincronizar entre os seus aparelhos. Essa permissão não dá acesso aos seus outros arquivos do Drive.":" permission), used only to sync between your devices. This permission does not grant access to your other Drive files.",
+"Nome e e-mail da conta Google, apenas para mostrar quem está conectado.":"Name and email of the Google account, only to show who is signed in.",
+"O que o app não faz":"What the app does not do",
+"Não envia seus lançamentos para servidores do desenvolvedor.":"It does not send your entries to the developer's servers.",
+"Não acessa sua conta bancária nem movimenta dinheiro.":"It does not access your bank account or move money.",
+"Não usa seus dados para publicidade.":"It does not use your data for advertising.",
+"Seus controles (LGPD)":"Your controls (LGPD)",
+"Exportar:":"Export:",
+"baixe tudo quando quiser em Mais › Backup (JSON e CSV).":"download everything whenever you want in More › Backup (JSON and CSV).",
+"Apagar:":"Delete:",
+"exclua todos os dados do aparelho e da nuvem em Mais › Ajustes › Zona de perigo.":"delete all data from the device and the cloud in More › Settings › Danger zone.",
+"Desconectar:":"Disconnect:",
+"saia da conta Google em Mais › Ajustes e revogue o acesso quando quiser nas permissões da sua Conta Google.":"sign out of your Google account in More › Settings and revoke access whenever you want in your Google Account permissions.",
+"Contato":"Contact",
+"Dúvidas sobre privacidade ou sobre o app:":"Questions about privacy or about the app:",
+"DM do Instagram @usemeucontrole":"Instagram DM @usemeucontrole",
+"Sobre":"About",
+"Termos de uso":"Terms of use"},
+es:{
+"Privacidade":"Privacidad",
+"Última atualização: 15 de dezembro de 2026 · Versão beta":"Última actualización: 15 de diciembre de 2026 · Versión beta",
+"O resumo":"El resumen",
+"Seus dados financeiros ficam":"Tus datos financieros quedan",
+"com você":"contigo",
+": no seu aparelho e, se você conectar sua conta Google, numa cópia privada no seu Google Drive. O desenvolvedor não recebe, não vende e não compartilha seus lançamentos.":": en tu dispositivo y, si conectas tu cuenta de Google, en una copia privada en tu Google Drive. El desarrollador no recibe, no vende ni comparte tus registros.",
+"O que o app guarda":"Qué guarda la app",
+"Lançamentos, contas, cartões, recorrências, metas e preferências que você cadastra.":"Registros, cuentas, tarjetas, recurrentes, metas y preferencias que registras.",
+"Esses dados ficam no armazenamento local do seu navegador/aparelho.":"Estos datos quedan en el almacenamiento local de tu navegador/dispositivo.",
+"Se você entrar com o Google, uma cópia é guardada na área privada de dados do aplicativo no":"Si inicias sesión con Google, una copia se guarda en el área privada de datos de la aplicación en",
+"seu":"tu",
+"Google Drive (permissão":"Google Drive (permiso",
+"), usada só para sincronizar entre os seus aparelhos. Essa permissão não dá acesso aos seus outros arquivos do Drive.":"), usado solo para sincronizar entre tus dispositivos. Este permiso no da acceso a tus otros archivos de Drive.",
+"Nome e e-mail da conta Google, apenas para mostrar quem está conectado.":"Nombre y correo de la cuenta de Google, solo para mostrar quién está conectado.",
+"O que o app não faz":"Qué no hace la app",
+"Não envia seus lançamentos para servidores do desenvolvedor.":"No envía tus registros a servidores del desarrollador.",
+"Não acessa sua conta bancária nem movimenta dinheiro.":"No accede a tu cuenta bancaria ni mueve dinero.",
+"Não usa seus dados para publicidade.":"No usa tus datos para publicidad.",
+"Seus controles (LGPD)":"Tus controles (LGPD)",
+"Exportar:":"Exportar:",
+"baixe tudo quando quiser em Mais › Backup (JSON e CSV).":"descarga todo cuando quieras en Más › Backup (JSON y CSV).",
+"Apagar:":"Borrar:",
+"exclua todos os dados do aparelho e da nuvem em Mais › Ajustes › Zona de perigo.":"elimina todos los datos del dispositivo y de la nube en Más › Ajustes › Zona de peligro.",
+"Desconectar:":"Desconectar:",
+"saia da conta Google em Mais › Ajustes e revogue o acesso quando quiser nas permissões da sua Conta Google.":"sal de la cuenta de Google en Más › Ajustes y revoca el acceso cuando quieras en los permisos de tu Cuenta de Google.",
+"Contato":"Contacto",
+"Dúvidas sobre privacidade ou sobre o app:":"Dudas sobre privacidad o sobre la app:",
+"DM do Instagram @usemeucontrole":"DM de Instagram @usemeucontrole",
+"Sobre":"Acerca de",
+"Termos de uso":"Términos de uso"}};
+const TITLE={pt:'Privacidade — Meu Controle Financeiro',en:'Privacy — Meu Controle Financeiro',es:'Privacidad — Meu Controle Financeiro'};
+const ORIG=new Map();
+function setLang(l){try{localStorage.setItem('fin_lang',l)}catch(e){}
+ document.documentElement.lang=l=='en'?'en':l=='es'?'es':'pt-BR';
+ document.title=TITLE[l]||TITLE.pt;
+ document.querySelectorAll('[data-lang]').forEach(b=>b.style.background=b.dataset.lang==l?'#2563eb':'#172033');
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ ns.forEach(n=>{if(!ORIG.has(n))ORIG.set(n,n.nodeValue);const src=ORIG.get(n),trim=src.trim();
+  if(l=='pt'){n.nodeValue=src;return}const d=I18N[l]||{};if(d[trim])n.nodeValue=src.replace(trim,d[trim])})}
+(function(){const s=localStorage.getItem('fin_lang');const nav=(navigator.language||'pt').toLowerCase();
+ setLang(s||(nav.startsWith('en')?'en':nav.startsWith('es')?'es':'pt'))})();
+</script>
+</body></html>
