@@ -341,7 +341,7 @@ button.b{white-space:normal;line-height:1.25;text-align:center}
  .row.tx .acts .x{min-width:36px}
 }
 
-/* ===== v1.8.3: sininho/modais nunca prendem a tela (standalone + safe-area) ===== */
+/* ===== Correção (sem nova versão): sininho/modais nunca prendem a tela (standalone + safe-area) ===== */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 body{padding:0}
 #top{padding-top:var(--sat);background:var(--p)}
@@ -372,7 +372,7 @@ header{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar)
 <div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button onclick="toggleBell()" title="Avisos: vencimentos e novidades" aria-label="Avisos: vencimentos e novidades">🔔<i id="bn" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌓</button></header>
 <nav id="nav"></nav></div><div id="bpBack" onclick="closeBell()"></div><div id="bp" role="dialog" aria-label="Avisos: vencimentos e novidades"></div><div id="submenu"></div><main id="app"></main><button id="fbBtn" class="off" onclick="fbOpen()" title="Feedback e sugestões" aria-label="Enviar feedback ou sugestão">💬</button><div id="pr"></div><div id="md" role="dialog" aria-modal="true" aria-label="Janela de diálogo" onclick="if(event.target==this)mdClose()"></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
-const APP_VERSION='1.8.3 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const APP_VERSION='1.8.2 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ===== i18n (v1.8.0): PT/EN/ES, extensível via i18n.js =====
    Dicionários em i18n.js: window.I18N={en:{'texto PT':'English'},es:{...}}.
@@ -507,7 +507,6 @@ const fm=v=>{try{return(+v||0).toLocaleString(CURR_LOCALE(),{style:'currency',cu
 const ordDesc=(a,b)=>a.data<b.data?1:a.data>b.data?-1:((b.t||0)-(a.t||0))||String(b.id).localeCompare(String(a.id));
 /* Novidades por versão (sininho): para anunciar uma versão nova, basta adicionar uma entrada no TOPO desta lista. */
 const NEWS=[
-{v:'1.8.3',d:'15/12/2026',t:'Sininho sem prender a tela 🔔',b:['Corrigido: no app instalado na tela inicial, o painel do sininho agora tem botão ✕ sempre visível, rola por dentro e fecha tocando fora.','Modais e menus também respeitam a área segura do aparelho — nada fica escondido atrás do relógio.']},
 {v:'1.8.2',d:'15/12/2026',t:'Lançamento por voz do seu jeito 🎤',b:['Fale ou escreva como você fala, em português, inglês ou espanhol: “mercado ontem 45 reais”, “paguei a luz, 245,12, vence dia 20”, “comprei uma TV de 900 em 3x no cartão”, “todo dia 5 pago 199 da academia”.','O app mostra um cartão “Entendi ✓” com tudo preenchido para você salvar, ajustar ou falar de novo — e se faltar o valor, ele pergunta só isso.','Entende valores por extenso, datas como ontem/yesterday/ayer, parcelas, transferências entre contas e até dois gastos na mesma frase.']},
 {v:'1.8.1',d:'15/12/2026',t:'Moeda da sua região + idiomas completos 💱',b:['Os valores agora usam a moeda detectada pela região do aparelho (real, dólar, euro e outras) — e dá para trocar em Ajustes › Moeda. Trocar a moeda só muda o símbolo: os valores lançados não são convertidos.','Corrigidas traduções que faltavam no menu Mais, no botão Sincronizar e na saudação do Início.','A política de privacidade e os termos de uso agora também estão em português, inglês e espanhol, seguindo o idioma escolhido no app.']},
 {v:'1.8.0',d:'15/12/2026',t:'Agora em inglês e espanhol 🌐',b:['O app todo agora fala português, inglês e espanhol: troque quando quiser em Ajustes › Idioma.','Datas e números seguem o idioma escolhido; a sua moeda continua a mesma.']},

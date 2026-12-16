@@ -1,17 +1,11 @@
 # Histórico de versões
 
-## 1.8.3 (beta) — 2026-12-15
-
-- **Sininho sem prender a tela:** corrigido o painel de avisos no app
-  instalado na tela inicial (standalone/iPhone): botão ✕ sempre visível
-  no topo do painel, rolagem interna suave, altura máxima com `dvh` e
-  fechamento tocando fora ou com Escape. Cabeçalho, painel, modais
-  (feedback, instalação, scanner, confirmações), submenu e toast agora
-  respeitam `env(safe-area-inset-*)` — nada fica atrás do relógio/notch
-  nem da barra inferior. Todo modal ganhou ✕ visível e corpo rolável.
-
 ## 1.8.2 (beta) — 2026-12-15
 
+- **Correção (sem nova versão):** painel do sininho no app instalado
+  na tela inicial ganhou botão ✕ sempre visível, rolagem interna,
+  fechamento tocando fora/Escape e respeito à área segura do aparelho
+  (cabeçalho, modais, submenu e toast idem) — sem prender a tela.
 - **Lançamento por voz/texto livre em português, inglês e espanhol:**
   o microfone (`SpeechRecognition`) escuta no idioma escolhido
   (Ajustes › Idioma) e o interpretador local entende os três idiomas —
