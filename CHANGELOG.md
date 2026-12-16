@@ -1,5 +1,40 @@
 # Histórico de versões
 
+## 1.8.2 (beta) — 2026-12-15
+
+- **Lançamento por voz/texto livre em português, inglês e espanhol:**
+  o microfone (`SpeechRecognition`) escuta no idioma escolhido
+  (Ajustes › Idioma) e o interpretador local entende os três idiomas —
+  ex.: “spent 45 at the market yesterday”, “gasté 45 en el mercado
+  ayer”. Valores por extenso (one hundred, mil quinientos, cuarenta y
+  cinco), datas relativas e dias da semana (yesterday/ayer,
+  tomorrow/mañana, “on the 5th”, “el día 5”), parcelas (“em 3x”, “in 3
+  installments”, “3 payments”, “en 3 cuotas”), moedas (dollars/euros/
+  pounds/pesos + cents, dólares/euros/pesos + centavos), verbos de
+  receita/despesa e palavras de cartão/conta nos três idiomas.
+- **Categoria sugerida multilíngue:** palavras-chave em inglês e
+  espanhol (groceries/supermarket, restaurant/coffee, pharmacy,
+  gas station, rent, subscription; supermercado, restaurante,
+  farmacia, alquiler, suscripción etc.) apontam para as categorias
+  internas existentes, sem renomear dados salvos.
+- Fecha a última pendência da internacionalização da v1.8.0.
+- **Interpretação fluida, do jeito que a pessoa fala:** ordem livre
+  (“mercado ontem 45 reais”), valores por extenso e gírias (“cinquenta
+  conto”, “45 e 90”), datas naturais (semana passada, dia 20 de
+  dezembro, daqui a 3 dias, sexta que vem), pago × pendente pelo verbo
+  (“paguei” × “tenho que pagar/vence”), parcelas com total ou valor da
+  parcela (“3 parcelas de 300” = 900), transferência entre contas
+  (“transferi 500 do Itaú pro Mercado Pago”), recorrência mensal
+  (“todo dia 5 pago 199 da academia”), conta/cartão por nome ou apelido
+  (credcard, picpay black, ml card) e até vários itens na mesma frase
+  (“gastei 32 no lanche e 4 no café”). Tudo local, sem API externa.
+- **Cartão de confirmação “Entendi ✓”:** mostra o que foi interpretado
+  (tipo, descrição, valor, data, categoria, conta, pago/pendente,
+  parcelas/recorrência) com Salvar (com Desfazer), Ajustar (formulário
+  preenchido) e Falar de novo. Se faltar o valor ou a descrição,
+  pergunta só aquilo. Microfone com transcrição ao vivo, tolerando
+  pausas, e exemplos curtos na tela nos três idiomas.
+
 ## 1.8.1 (beta) — 2026-12-15
 
 - **Privacidade e termos em três idiomas:** as páginas de política de
