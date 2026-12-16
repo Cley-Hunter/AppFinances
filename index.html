@@ -330,6 +330,8 @@ button.b{white-space:normal;line-height:1.25;text-align:center}
 .row.tx .acts{display:flex;align-items:center;gap:0;margin-right:-6px}
 .row.tx .acts .x{flex:none;min-width:36px;min-height:36px;padding:2px;font-size:15px;display:flex;align-items:center;justify-content:center}
 .row.tx .acts .b.s{min-height:36px;padding:6px 12px;margin-top:2px}
+/* Acerto: descrição legível e meta completa (data/valor/parte) quebrando linha em telas estreitas */
+.row.tx.acerto-item .d .m{white-space:normal;overflow:visible;text-overflow:clip}
 #fbBtn{width:42px;height:42px;font-size:19px}
 @media(max-width:700px){
  main{padding-bottom:164px}
@@ -705,7 +707,7 @@ function acertoCard(mes,full){
    ${x.saldo?`<button class="b s" onclick="waPessoa('${encodeURIComponent(x.key)}','${mes}')">💬 Avisar no WhatsApp</button>
    <button class="b s" onclick="acertoMarcar('${encodeURIComponent(x.key)}','${mes}')">✅ Confirmar pagamento</button>`:''}
   </div>
-  ${full?x.itens.map(l=>`<div class="row tx"><div class="d"><b data-noi18n>${E(descOk(l.desc))}</b><span class="m">${dmy(l.data)} · ${fm(l.valor)} · parte dela ${fm(divParte(l))}${l.div.acertado?' · '+t('div.settled'):''}</span></div><div class="rt"><b class="v ${divDevido(l)>=0?'g':'r'}">${divDevido(l)>=0?'+':'-'}${fm(Math.abs(divDevido(l)))}</b><div class="acts"><button class="x" style="color:var(--m)" title="Avisar no WhatsApp" aria-label="Avisar no WhatsApp" onclick="waLanc('${l.id}')">💬</button><button class="x" style="color:var(--m)" title="${l.div.acertado?'Desmarcar pagamento':'Confirmar pagamento'}" aria-label="${l.div.acertado?'Desmarcar pagamento':'Confirmar pagamento'}" onclick="acertoTog('${l.id}')">${l.div.acertado?'↩':'✅'}</button></div></div></div>`).join(''):''}
+  ${full?x.itens.map(l=>`<div class="row tx nost acerto-item"><div class="d"><b data-noi18n>${E(descOk(l.desc))}</b><span class="m">${dmy(l.data)} · ${fm(l.valor)} · parte dela ${fm(divParte(l))}${l.div.acertado?' · '+t('div.settled'):''}</span></div><div class="rt"><b class="v ${divDevido(l)>=0?'g':'r'}">${divDevido(l)>=0?'+':'-'}${fm(Math.abs(divDevido(l)))}</b><div class="acts"><button class="x" style="color:var(--m)" title="Avisar no WhatsApp" aria-label="Avisar no WhatsApp" onclick="waLanc('${l.id}')">💬</button><button class="x" style="color:var(--m)" title="${l.div.acertado?'Desmarcar pagamento':'Confirmar pagamento'}" aria-label="${l.div.acertado?'Desmarcar pagamento':'Confirmar pagamento'}" onclick="acertoTog('${l.id}')">${l.div.acertado?'↩':'✅'}</button></div></div></div>`).join(''):''}
  </div>`).join('')}</div>`}
 function waConfTxt(itens,mes,nome){const x=acertoData(mes).find(y=>y.key==n1(nome));const rest=x?x.saldo:0;
  const restTxt=t(rest<0?'wa.restMe':'wa.restYou',{valor:fm(Math.abs(rest))});
