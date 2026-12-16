@@ -35,3 +35,14 @@
 
 Retenção de 30 dias saudável nos convidados, suporte sob controle e
 backup/restauração testados por usuários reais.
+
+## Roadmap — ideias aprovadas pelo Cleyton
+
+- [ ] **Dividir gasto e avisar pelo WhatsApp** (ideia dele, 2026-12-15):
+      marcar "dividir com" num lançamento, calcular a parte de cada um,
+      mostrar quem deve pra quem no mês e botão "Avisar no WhatsApp" que
+      abre o WhatsApp do próprio usuário com a mensagem pronta (sem número
+      do app, sem servidor, sem custo — mantém a promessa de privacidade).
+      Etapas futuras, só com receita/estrutura: notificação push no app
+      instalado e, por último, WhatsApp oficial do app (exige número, API
+      oficial da Meta, modelos aprovados e custo por conversa).
