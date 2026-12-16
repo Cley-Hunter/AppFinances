@@ -1,5 +1,19 @@
 # Histórico de versões
 
+## 1.9.2 (beta) — 2026-12-16
+
+- **Chave Pix opcional nas despesas divididas:** em Ajustes, campo
+  opcional “Minha chave Pix” (outras moedas: dados genéricos para
+  receber pagamento), salvo junto dos dados do usuário e sincronizado
+  como o resto. Ao avisar no WhatsApp (item dividido ou resumo do
+  Acerto) quando a outra pessoa deve ao usuário, opção “Incluir minha
+  chave Pix” liga/desliga por mensagem, lembrando a última escolha,
+  com prévia da mensagem; se a chave estiver vazia, o app pede ali
+  mesmo e salva para as próximas. A chave nunca entra quando o usuário
+  é quem deve, nem na confirmação de pagamento, e nada é enviado
+  automaticamente. Português, inglês e espanhol; Manual e apresentação
+  atualizados.
+
 ## 1.9.1 (beta) — melhoria sem nova versão (2026-12-16)
 
 - **Editar/excluir direto do Acerto (melhoria sem nova versão):** cada
