@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 1.9.2 (beta) — 2026-12-16
+
+- **Linguagem direta na divisão:** sai o confuso “saldo do mês comigo”;
+  a mensagem do WhatsApp e o Acerto agora dizem “valor pendente a
+  pagar” / “pendente a receber” (e “valor pendente que eu te devo”
+  quando é o usuário quem deve), em português, inglês e espanhol.
+- **Confirmar pagamento:** no Acerto, botão “✅ Confirmar pagamento”
+  por lançamento ou do total da pessoa. Ao confirmar, marca como pago
+  e oferece na hora “💬 Avisar no WhatsApp” com a confirmação pronta
+  (item, parte paga e quanto ainda ficou pendente), com Desfazer.
+
 ## 1.9.1 (beta) — 2026-12-16
 
 - **Dividir gasto mais fácil:** no lançamento, seletor “Só eu |
