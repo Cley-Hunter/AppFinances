@@ -19,7 +19,9 @@
   iOS, o relatório (geral, fatura, conta ou cartão) abre numa view
   própria com **Gerar e compartilhar PDF** — o arquivo é gerado no
   aparelho (html2canvas + jsPDF locais, MIT) e sai pela folha de
-  compartilhar/baixar — além de **Imprimir**. Desktop/Android seguem na
+  compartilhar/baixar — sem botão Imprimir no app instalado (não fazia nada ali) e com a
+  view do relatório legível no celular (resumo 2×2, valores inteiros;
+  o PDF gerado mantém o layout A4). Desktop/Android seguem na
   impressão direta. Fatura continua completa, somas idênticas.
 
 ## 1.9.1 (beta) — melhoria sem nova versão (2026-12-16)
