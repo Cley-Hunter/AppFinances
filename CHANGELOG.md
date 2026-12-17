@@ -14,6 +14,17 @@
   automaticamente. Português, inglês e espanhol; Manual e apresentação
   atualizados.
 
+- **Melhoria (sem nova versão, 2026-12-17): Metas e investimentos
+  vivos.** Cada meta mostra quanto falta e, com prazo, quanto guardar
+  por mês pra chegar lá; barrinha com marcos 25/50/75/100% e previsão
+  de atingir no ritmo atual (ou quantos meses passa do prazo). Botão
+  **+ Guardar** aporta na hora com atalhos 10/20/50/100 somando a cada
+  toque e Desfazer. Campo "E se eu guardar a mais por mês?" mostra a
+  nova data prevista ao vivo. Cofrinhos ganham taxa mensal opcional e
+  simulação de 6/12 meses (rotulada como simulação, sem promessa de
+  rendimento). Meta atingida ganha comemoração discreta e botão para
+  criar a próxima. Português, inglês e espanhol; Manual atualizado.
+
 - **Melhoria (sem nova versão, 2026-12-17): botões rápidos de valor
   somam.** Na tela Lançar, os atalhos ficam só até 100 (10/20/50/100,
   sem o 200) e cada toque soma ao valor já digitado em vez de
