@@ -24,6 +24,13 @@
   o PDF gerado mantém o layout A4). Desktop/Android seguem na
   impressão direta. Fatura continua completa, somas idênticas.
 
+- **Correção (sem nova versão, 2026-12-17): tela inicial no celular.**
+  O rótulo “Boleto/cupom” vazava do botão de ação rápida (agora quebra
+  em duas linhas limpas) e os cards de insights eram uma fileira
+  rolável sem indicação, com o card de vencimentos parecendo cortado
+  (agora grade 2 colunas que cabe na tela; alerta de orçamento ímpar
+  ocupa a largura toda, e o card de taxa de economia também).
+
 ## 1.9.1 (beta) — melhoria sem nova versão (2026-12-16)
 
 - **Editar/excluir direto do Acerto (melhoria sem nova versão):** cada
