@@ -233,6 +233,7 @@ main{padding:12px 10px}
 .hd>button,.hd>a,.hd>div{flex:none}
 .hd select{max-width:38vw}
 .sec{gap:10px}.sec b{min-width:0;overflow-wrap:break-word}.sec a{flex:none;white-space:nowrap;padding:6px 0}
+.cta{min-width:0}.cta .big{font-size:clamp(14px,4.6vw,20px)}.cta>.m:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row{gap:6px}
 .row>.d{min-width:0}
 .row .d .m{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -484,6 +485,7 @@ en:[[/^Fatura (\d{2}\/\d{2}) · (paga|fechada|em aberto|futura)$/,(m,a,b)=>'Stat
 ,[/^🔔 (\d+) vencendo em até 48h · próxima fatura (.+) vence no mês que vem$/,'🔔 $1 due within 48h · next statement $2 due next month'],
 [/^⏳ Ver A Pagar do Mês \((.+)\)$/,'⏳ View To Pay this Month ($1)'],
 [/^Fatura aberta · vence (.+)$/,'Open statement · due $1'],
+[/^Fatura fechada · vence (.+)$/,'Closed statement · due $1'],[/^Aberta (.+) · vence (.+)$/,'Open $1 · due $2'],[/^Total em conta (.+)$/,'Total in accounts $1'],[/^Faturas a pagar (.+)$/,'Statements to pay $1'],
 [/^(.+) disponível de (.+)$/,'$1 available of $2'],
 [/^Editar (.+)$/,'Edit $1'],[/^Ver extrato de (.+)$/,(m,a)=>'View statement for '+tr(a)],
 [/^disponível · limite (.+)$/,'available · limit $1'],
@@ -515,6 +517,7 @@ es:[[/^Fatura (\d{2}\/\d{2}) · (paga|fechada|em aberto|futura)$/,(m,a,b)=>'Fact
 ,[/^🔔 (\d+) vencendo em até 48h · próxima fatura (.+) vence no mês que vem$/,'🔔 $1 vencen en hasta 48h · próxima factura $2 vence el mes que viene'],
 [/^⏳ Ver A Pagar do Mês \((.+)\)$/,'⏳ Ver A Pagar del Mes ($1)'],
 [/^Fatura aberta · vence (.+)$/,'Factura abierta · vence el $1'],
+[/^Fatura fechada · vence (.+)$/,'Factura cerrada · vence el $1'],[/^Aberta (.+) · vence (.+)$/,'Abierta $1 · vence el $2'],[/^Total em conta (.+)$/,'Total en cuentas $1'],[/^Faturas a pagar (.+)$/,'Facturas a pagar $1'],
 [/^(.+) disponível de (.+)$/,'$1 disponible de $2'],
 [/^Editar (.+)$/,'Editar $1'],[/^Ver extrato de (.+)$/,(m,a)=>'Ver extracto de '+tr(a)],
 [/^disponível · limite (.+)$/,'disponible · límite $1'],
@@ -1054,7 +1057,7 @@ function render(){
   let LL=(cfg?db.lanc.filter(l=>l.conta==c0.id&&invKey(l)==ym):L.filter(l=>l.conta==c0.id||l.dest==c0.id)).sort(ordDesc);
   if(cardFiltro=='pend')LL=LL.filter(l=>!l.pago);else if(cardFiltro=='pago')LL=LL.filter(l=>l.pago);
   const pendCard=LL.filter(l=>!l.pago);
-  h=monthBar()+`<div class="card"><div class="f"><div><label>Nome</label><input id="cnm" placeholder="Ex.: Nubank"></div><div><label>Tipo</label><select id="cty"><option value="Cartão">Cartão</option><option value="Conta">Conta</option><option value="Investimento">Cofrinho / Investimento</option></select></div><div><label>Limite</label><input id="cl" inputmode="decimal"></div><div><label>Fechamento (dia)</label><input id="cf2" type="number" min="1" max="31"></div><div><label>Vencimento (dia)</label><input id="cv" type="number" min="1" max="31"></div><button class="b" onclick="addConta()">Adicionar</button></div></div><div class="grid">${db.contas.map(c=>ctaCard(c,sel)).join('')}</div>
+  h=monthBar()+`<div class="card"><div class="f"><div><label>Nome</label><input id="cnm" placeholder="Ex.: Nubank"></div><div><label>Tipo</label><select id="cty"><option value="Cartão">Cartão</option><option value="Conta">Conta</option><option value="Investimento">Cofrinho / Investimento</option></select></div><div><label>Limite</label><input id="cl" inputmode="decimal"></div><div><label>Fechamento (dia)</label><input id="cf2" type="number" min="1" max="31"></div><div><label>Vencimento (dia)</label><input id="cv" type="number" min="1" max="31"></div><button class="b" onclick="addConta()">Adicionar</button></div></div>${contasSecoes(sel)}
   ${cfg?cardBox(c0):accBox(c0)}<div class="card"><div class="hd"><b>${E(c0.nome)}</b><div style="display:flex;gap:6px"><select onchange="cardFiltro=this.value;render()" style="width:140px"><option value="todos"${sl('todos',cardFiltro)}>Todos os lançamentos</option><option value="pend"${sl('pend',cardFiltro)}>A pagar</option><option value="pago"${sl('pago',cardFiltro)}>Pagos</option></select><button class="b s" onclick="contaEd('${c0.id}')">✎ Editar</button></div></div>${cfg?invLine(c0,ym):''} ${LL.map(l=>item(l,0,cfg?'':c0.id)).join('')||'<p class="m">Sem movimentos neste filtro.</p>'}</div>`}
  if(tab=='imp')h=impHtml();
  if(tab=='manual')h=manualHtml();
@@ -1308,6 +1311,7 @@ function manualHtml(){
   <li><b>📷 Ler boleto/cupom</b>: em Lançar (ou no botão do Início), aponte a câmera para o código de barras do boleto/guia — inclusive carnê de IPTU no modo “ler vários” — ou para o QR Code do cupom fiscal. O app preenche valor e vencimento e você só confere e salva. No iPhone também funciona: o leitor vem embutido no app. Se preferir, dá para enviar foto do código ou colar a linha digitável/URL do QR. A leitura é feita no aparelho.</li>
   <li><b>👥 Dividir gasto e avisar no WhatsApp</b>: ao lançar uma despesa, escolha <b>👥 Dividir com alguém</b>, preencha o nome da pessoa e metade/metade, percentual ou valor fixo da parte dela — e quem pagou. Ao salvar, o botão <b>💬 Avisar no WhatsApp</b> aparece na hora. Também por voz: “dividi o mercado de 300 com a Taty”. Em <b>Mais › Acerto</b> (e no Início, quando houver divisões no mês) você vê total dividido, parte dela, já pago e o valor pendente a pagar ou a receber. Quando a pessoa pagar, toque em <b>✅ Confirmar pagamento</b> (com Desfazer) e avise no WhatsApp com a confirmação pronta. No próprio Acerto, o <b>✎</b> edita o lançamento (valor, data, divisão) e o <b>⋯</b> permite <b>remover só a divisão</b> (o lançamento continua) ou <b>excluir o lançamento</b> — tudo com Desfazer, sem precisar procurar na lista. Se você salvar sua <b>chave Pix</b> em <b>Mais › Ajustes</b> (opcional; fora do Brasil, dados genéricos para receber pagamento), ao avisar alguém que deve para você dá para ligar <b>“Incluir minha chave Pix”</b> na hora — a chave entra na mensagem e a pessoa já transfere a parte dela. Você escolhe em cada mensagem, a escolha fica lembrada, e a chave nunca entra quando é você quem deve nem na confirmação de pagamento. O botão <b>💬 Avisar no WhatsApp</b> abre o seu WhatsApp com a mensagem pronta — você escolhe o contato, confere e envia; nada é enviado automaticamente e nenhum dado sai do aparelho/Drive sem você mandar.</li>
   <li><b>📥 Importar OFX</b>: em Mais › Importar, envie o extrato .ofx do banco/cartão. O app mostra a prévia, marca duplicados, deixa escolher conta de destino e categoria, e permite desfazer a importação.</li>
+  <li><b>🏦 Contas e cartões organizados</b>: na aba Cartões, primeiro as <b>Contas</b> (com o total em conta) e depois os <b>Cartões de crédito</b> (com o total das faturas a pagar). No card de cada cartão, o destaque é a <b>fatura</b> — a fechada a pagar, quando houver, e a aberta — com o vencimento; a barrinha mostra o uso do limite e o limite disponível fica menor, embaixo. Contas zeradas ficam mais discretas e quem tem saldo ou fatura maior aparece primeiro. Toque num card para ver os movimentos ou a fatura dele.</li>
   <li><b>💳 Pagar fatura</b>: ao pagar, escolha a conta de origem. Cria uma saída "Pagamento de Fatura" nessa conta (abate o saldo) e libera o limite. Ela não conta como despesa no Dashboard, pois as compras já entraram pelo cartão. Excluir essa saída reabre a fatura. Estornos no cartão reduzem a fatura e nunca viram receita na conta.</li>
  </ul></div>`+installManual()+fbCard();
 }
@@ -1865,7 +1869,19 @@ function confirmPay(cid,k){const c=db.contas.find(x=>x.id==cid),it=(invs(c)[k]||
  it.forEach(l=>{l.pago=true;l.payConta=pc;l.payData=d;l.payId=tid;l.t=0});db.pag.push({id:pid,cid,k,valor:v,data:d,conta:pc,lanc:tid});localStorage.setItem('fin_pc',pc);
  save();mdClose();render()}
 
-const ctaCard=(c,sel)=>{const isC=c.tipo=='Cartão',u=usado(c),lim=c.limite||0;return`<div class="card" style="cursor:pointer;${c.id==sel?'border-color:var(--a)':''}" onclick="cf='${c.id}';render()"><div class="m">${cico(c)} ${E(c.nome)}</div>${isC&&lim?`<div class="big">${fm(lim-u)}</div><div class="m">disponível · limite ${fm(lim)}</div><div class="bar"><i style="width:${Math.min(100,Math.max(0,u/lim*100))}%;${u>lim?'background:var(--r)':''}"></i></div>`:isC?`<div class="big">${fm(tot(db.lanc.filter(l=>l.conta==c.id&&l.data.startsWith(ym))))}</div><div class="m">gastos no mês</div>`:`<div class="big ${saldoConta(c)<0?'r':''}">${mv(saldoConta(c))}</div><div class="m">saldo atual</div>`}</div>`};
+const ctaCard=(c,sel)=>{const isC=c.tipo=='Cartão',selSt=c.id==sel?'border-color:var(--a)':'';
+ if(!isC){const v=saldoConta(c),z=Math.abs(v)<0.005;return`<div class="card cta" style="cursor:pointer;${z?'opacity:.55;':''}${selSt}" onclick="cf='${c.id}';render()"><div class="m">${cico(c)} ${E(c.nome)}</div><div class="big ${v<0?'r':''}">${mv(v)}</div><div class="m">saldo atual</div></div>`}
+ const d=cardData(c),u=d.u,lim=d.lim,ab=d.o?d.o.v:Math.max(0,u),fe=d.f?d.f.v:0;
+ const head=fe>0?`<div class="m r">Fatura fechada · vence ${dmy(d.f.due)}</div><div class="big r">${mv(fe)}</div><div class="m">Aberta ${mv(ab)}${d.o?' · vence '+dmy(d.o.due):''}</div>`
+  :`<div class="m">Fatura aberta${d.o?' · vence '+dmy(d.o.due):''}</div><div class="big">${mv(ab)}</div>`;
+ const limH=lim?`<div class="bar"><i style="width:${Math.min(100,Math.max(0,u/lim*100))}%;${u>lim?'background:var(--r)':''}"></i></div><div class="m" style="font-size:12px">${mv(lim-u)} disponível de ${mv(lim)}</div>`
+  :`<div class="m">gastos no mês ${mv(tot(db.lanc.filter(l=>l.conta==c.id&&l.data.startsWith(ym))))}</div>`;
+ return`<div class="card cta" style="cursor:pointer;${selSt}" onclick="cf='${c.id}';render()"><div class="m">${cico(c)} ${E(c.nome)}</div>${head}${limH}</div>`};
+const contasSecoes=sel=>{const acc=db.contas.filter(c=>c.tipo!='Cartão').map(c=>[c,saldoConta(c)]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])||a[0].nome.localeCompare(b[0].nome));
+ const cards=db.contas.filter(c=>c.tipo=='Cartão').map(c=>{const d=cardData(c);return[c,(d.f?d.f.v:0)+(d.o?d.o.v:Math.max(0,d.u)),d.u]}).sort((a,b)=>b[1]-a[1]||b[2]-a[2]||a[0].nome.localeCompare(b[0].nome));
+ const totAcc=acc.reduce((t,x)=>t+x[1],0),totFat=cards.reduce((t,x)=>t+x[1],0);
+ return(acc.length?`<div class="sec"><b>🏦 Contas</b><span class="m">Total em conta ${mv(totAcc)}</span></div><div class="grid">${acc.map(x=>ctaCard(x[0],sel)).join('')}</div>`:'')
+ +(cards.length?`<div class="sec"><b>💳 Cartões de crédito</b><span class="m">Faturas a pagar ${mv(totFat)}</span></div><div class="grid">${cards.map(x=>ctaCard(x[0],sel)).join('')}</div>`:'')};
 function contaEd(id){const c=db.contas.find(x=>x.id==id);mdShow(`<b>Editar conta / cartão</b><div class="f" style="margin:10px 0"><div><label>Nome</label><input id="xn" value="${E(c.nome)}"></div><div><label>Tipo</label><select id="xt"><option value="Cartão"${c.tipo=='Cartão'?' selected':''}>Cartão</option><option value="Conta"${c.tipo=='Conta'?' selected':''}>Conta</option><option value="Investimento"${c.tipo=='Investimento'?' selected':''}>Cofrinho / Investimento</option></select></div><div><label>Limite</label><input id="xl" inputmode="decimal" value="${c.limite?nf(c.limite):''}"></div><div><label>Fechamento (dia)</label><input id="xf" type="number" min="1" max="31" value="${c.fech||''}"></div><div><label>Vencimento (dia)</label><input id="xv" type="number" min="1" max="31" value="${c.venc||''}"></div></div><button class="b" onclick="saveConta('${id}')">Salvar</button> <button class="b s" onclick="mdClose()">Cancelar</button>`)}
 function saveConta(id){const c=db.contas.find(x=>x.id==id);Object.assign(c,{nome:$('xn').value.trim()||c.nome,tipo:$('xt').value,limite:num($('xl').value)||0,fech:+$('xf').value||0,venc:+$('xv').value||0,t:0});save();mdClose();render()}
 function addConta(){const n=$('cnm').value.trim();if(!n)return;db.contas.push({id:uid(),nome:n,tipo:$('cty').value,limite:num($('cl').value)||0,fech:+$('cf2').value||0,venc:+$('cv').value||0,saldoInicial:0});save();render()}

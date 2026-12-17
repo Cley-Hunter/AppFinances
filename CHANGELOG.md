@@ -14,6 +14,15 @@
   automaticamente. Português, inglês e espanhol; Manual e apresentação
   atualizados.
 
+- **Melhoria (sem nova versão, 2026-12-17): tela Cartões organizada
+  em seções.** Primeiro **🏦 Contas** (com o total em conta) e depois
+  **💳 Cartões de crédito** (com o total das faturas a pagar). No card
+  de cada cartão, o destaque passa a ser a fatura — a fechada a pagar,
+  quando houver, e a aberta — com o vencimento; a barrinha mostra o
+  uso do limite e o limite disponível fica menor, embaixo. Contas
+  zeradas ficam mais discretas e quem tem saldo ou fatura maior aparece
+  primeiro. Toque no card continua abrindo movimentos/fatura.
+
 - **Correção (sem nova versão, 2026-12-17): PDF do extrato no iPhone
   instalado.** O `print()` é ignorado no app da tela inicial; agora, no
   iOS, o relatório (geral, fatura, conta ou cartão) abre numa view
