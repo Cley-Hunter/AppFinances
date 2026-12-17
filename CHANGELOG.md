@@ -14,6 +14,11 @@
   automaticamente. Português, inglês e espanhol; Manual e apresentação
   atualizados.
 
+- **Melhoria (sem nova versão, 2026-12-17): botões rápidos de valor
+  somam.** Na tela Lançar, os atalhos ficam só até 100 (10/20/50/100,
+  sem o 200) e cada toque soma ao valor já digitado em vez de
+  substituir — tocar 50 depois 20 dá 70; 100 duas vezes dá 200.
+
 - **Melhoria (sem nova versão, 2026-12-17): tela Cartões organizada
   em seções.** Primeiro **🏦 Contas** (com o total em conta) e depois
   **💳 Cartões de crédito** (com o total das faturas a pagar). No card
