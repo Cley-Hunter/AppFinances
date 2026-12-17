@@ -370,9 +370,29 @@ header{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar)
 }
 @media(min-width:701px){#submenu{top:calc(var(--sat) + 58px);bottom:auto}}
 @media print{body{padding:0}#bp,#bpBack{display:none!important}}
+/* ===== Correção (sem nova versão): PDF no app instalado (iOS standalone) =====
+   window.print() é ignorado no standalone do iPhone: o relatório abre numa
+   view própria e o PDF é gerado como arquivo para compartilhar/baixar. */
+#pdfv{display:none;position:fixed;inset:0;z-index:45;background:#e2e8f0;flex-direction:column}
+#pdfv.on{display:flex}
+.pdfv-head{flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + var(--sat)) calc(10px + var(--sar)) 10px calc(10px + var(--sal));background:var(--p);border-bottom:1px solid var(--b);flex-wrap:wrap}
+.pdfv-head b{flex:1;min-width:120px;font-size:15px}
+.pdfv-head .b{min-height:44px}
+.pdfv-x{flex:none;width:44px;height:44px;border:1px solid var(--b);border-radius:10px;background:var(--n);color:var(--t);font-size:17px;cursor:pointer}
+#pdfvBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff;margin:10px calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal));border-radius:10px;padding:16px 14px;box-shadow:0 8px 24px #0003}
+.pdfrep .st table{width:100%;border-collapse:collapse}
+.pdfrep .st th{background:none;text-align:left;font-size:9px;text-transform:uppercase;color:#64748b;border-bottom:1.5px solid #94a3b8;padding:4px}
+.pdfrep .st td{padding:4px;border-bottom:1px solid #e2e8f0;font-size:10.5px;color:#0f172a}
+.pdfrep .st .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.pdfrep .st td.in{color:#15803d}.pdfrep .st td.out{color:#b91c1c}
+.pdfrep .st tr.pnd td{color:#94a3b8}.pdfrep .st tfoot td{color:#0f172a}
+.pdfrep .st table.itens{table-layout:fixed}
+.pdfrep .st table.itens td{overflow-wrap:break-word;vertical-align:top}
+.pdfrep .st table.itens td.v{white-space:nowrap}
+@media print{#pdfv{display:none!important}}
 </style></head><body>
 <div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button onclick="toggleBell()" title="Avisos: vencimentos e novidades" aria-label="Avisos: vencimentos e novidades">🔔<i id="bn" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌓</button></header>
-<nav id="nav"></nav></div><div id="bpBack" onclick="closeBell()"></div><div id="bp" role="dialog" aria-label="Avisos: vencimentos e novidades"></div><div id="submenu"></div><main id="app"></main><button id="fbBtn" class="off" onclick="fbOpen()" title="Feedback e sugestões" aria-label="Enviar feedback ou sugestão">💬</button><div id="pr"></div><div id="md" role="dialog" aria-modal="true" aria-label="Janela de diálogo" onclick="if(event.target==this)mdClose()"></div><div id="toast" role="status" aria-live="polite"></div>
+<nav id="nav"></nav></div><div id="bpBack" onclick="closeBell()"></div><div id="bp" role="dialog" aria-label="Avisos: vencimentos e novidades"></div><div id="submenu"></div><main id="app"></main><button id="fbBtn" class="off" onclick="fbOpen()" title="Feedback e sugestões" aria-label="Enviar feedback ou sugestão">💬</button><div id="pr"></div><div id="pdfv" role="dialog" aria-modal="true" aria-label="Relatório do extrato"><div class="pdfv-head"><b>📄 Relatório pronto</b><button class="b" id="pdfvShare" onclick="pdfShare()">📤 Gerar e compartilhar PDF</button><button class="b s" onclick="pdfPrintNow()">🖨 Imprimir</button><button class="pdfv-x" aria-label="Fechar" onclick="pdfClose()">✕</button></div><div id="pdfvBody" class="pdfrep"></div></div><div id="md" role="dialog" aria-modal="true" aria-label="Janela de diálogo" onclick="if(event.target==this)mdClose()"></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
 const APP_VERSION='1.9.2 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
@@ -1908,10 +1928,46 @@ function pdfExt(){
  foot={geral:'Relatório consolidado. Patrimônio líquido real = contas e cofrinhos − faturas pendentes (aberta e fechada). Saldo disponível real = patrimônio − contas a pagar pendentes do mês. Transferências internas não são receita nem despesa.',
   conta:'Saldo final = saldo inicial + entradas − saídas, considerando apenas movimentações efetivadas. Transferências enviadas contam como saída e recebidas como entrada. Pendências ficam fora do saldo.',
   cartao:'Valor total = compras − estornos da fatura. Estornos aparecem como valor negativo e reduzem a fatura. Ao pagar a fatura, a saída é registrada na conta de origem e o limite é liberado.'}[lay];
- $('pr').innerHTML=`<div class="st st-${lay}">${body}<div class="st-foot">Documento gerado automaticamente pelo app. ${foot}</div></div>`;
- const t0=document.title;document.title=({geral:'Relatorio-executivo',conta:'Extrato-'+(cSel?cSel.nome:''),cartao:'Fatura-'+(cSel?cSel.nome:'')}[lay]).replace(/[^\w-]+/g,'-')+'-'+ds(new Date());
+ const rep=`<div class="st st-${lay}">${body}<div class="st-foot">Documento gerado automaticamente pelo app. ${foot}</div></div>`,
+ fname=({geral:'Relatorio-executivo',conta:'Extrato-'+(cSel?cSel.nome:''),cartao:'Fatura-'+(cSel?cSel.nome:'')}[lay]).replace(/[^\w-]+/g,'-')+'-'+ds(new Date());
+ $('pr').innerHTML=rep;_pdfName=fname;
+ /* No iPhone (principalmente instalado na tela inicial) o print() é ignorado
+    ou abre em branco: mostra o relatório numa view própria, de onde o PDF
+    sai como arquivo (compartilhar/baixar). Desktop/Android: impressão direta. */
+ if(platDetect()=='ios'){pdfOpen(rep);return}
+ const t0=document.title;document.title=fname;
  addEventListener('afterprint',()=>{document.title=t0},{once:true});
  setTimeout(()=>print(),150)}
+/* ===== PDF como arquivo (iOS/standalone): view própria + compartilhar ===== */
+let _pdfName='Extrato',_pdfLib=null;
+function pdfOpen(rep){$('pdfvBody').innerHTML=rep;$('pdfvBody').scrollTop=0;$('pdfv').className='on';fbVis()}
+function pdfClose(){$('pdfv').className='';fbVis()}
+function pdfPrintNow(){const t0=document.title;document.title=_pdfName;addEventListener('afterprint',()=>{document.title=t0},{once:true});print()}
+const pdfLibs=()=>_pdfLib||(_pdfLib=Promise.all(['vendor/html2canvas.min.js','vendor/jspdf.umd.min.js'].map(src=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error(src));document.head.appendChild(sc)}))));
+async function pdfBlob(){
+ await pdfLibs();
+ /* captura numa largura de página (A4) fora da tela, com os mesmos estilos */
+ const box=document.createElement('div');box.className='pdfrep';
+ box.style.cssText='position:absolute;left:-9999px;top:0;width:760px;background:#fff;padding:28px;box-sizing:border-box';
+ box.innerHTML=$('pdfvBody').innerHTML;document.body.appendChild(box);
+ try{
+  const cv=await html2canvas(box,{scale:1.6,backgroundColor:'#ffffff',logging:false});
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'}),
+  pw=210,ph=297,iw=pw,ih=cv.height*iw/cv.width;let left=ih,pos=0;
+  doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,pos,iw,ih);left-=ph;
+  while(left>0){pos-=ph;doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,pos,iw,ih);left-=ph}
+  return doc.output('blob');
+ }finally{box.remove()}}
+async function pdfShare(){
+ const btn=$('pdfvShare'),t0=btn.textContent;btn.disabled=true;btn.textContent='⏳ Gerando PDF…';
+ try{
+  const blob=await pdfBlob(),file=new File([blob],_pdfName+'.pdf',{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:_pdfName});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=_pdfName+'.pdf';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ }catch(e){if(e&&e.name=='AbortError')return;
+  toast('Não consegui gerar o PDF aqui. Use Imprimir ou tente de novo.')}
+ finally{btn.disabled=false;btn.textContent=t0}}
 let dfl={conta:'',nat:'',cat:''};
 const kf=v=>v>=1000?(v/1000).toFixed(1).replace('.',',')+'k':String(Math.round(v));
 const flt=l=>!l.ignorarNoDashboard&&(!dfl.conta||l.conta==dfl.conta)&&(!dfl.nat||kind(l)==dfl.nat)&&(!dfl.cat||l.cat==dfl.cat);

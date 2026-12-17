@@ -14,6 +14,14 @@
   automaticamente. Português, inglês e espanhol; Manual e apresentação
   atualizados.
 
+- **Correção (sem nova versão, 2026-12-17): PDF do extrato no iPhone
+  instalado.** O `print()` é ignorado no app da tela inicial; agora, no
+  iOS, o relatório (geral, fatura, conta ou cartão) abre numa view
+  própria com **Gerar e compartilhar PDF** — o arquivo é gerado no
+  aparelho (html2canvas + jsPDF locais, MIT) e sai pela folha de
+  compartilhar/baixar — além de **Imprimir**. Desktop/Android seguem na
+  impressão direta. Fatura continua completa, somas idênticas.
+
 ## 1.9.1 (beta) — melhoria sem nova versão (2026-12-16)
 
 - **Editar/excluir direto do Acerto (melhoria sem nova versão):** cada

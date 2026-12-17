@@ -3,9 +3,10 @@
    (skipWaiting + clients.claim) e limpa os caches antigos. O app pede a
    verificação ao abrir/voltar (registration.update) e oferece
    "Atualizar agora". Nada aqui apaga localStorage/dados do usuário. */
-const C = 'fin-v41';
+const C = 'fin-v42';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png',
-              './icon-512.png', './vendor/zxing.min.js', './i18n.js'];
+              './icon-512.png', './vendor/zxing.min.js', './vendor/html2canvas.min.js',
+              './vendor/jspdf.umd.min.js', './i18n.js'];
 
 self.addEventListener('install', e => {
   /* cache:'reload' fura o cache HTTP: o precache guarda os arquivos novos */
