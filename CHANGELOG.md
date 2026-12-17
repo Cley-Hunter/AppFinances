@@ -38,6 +38,15 @@
   (filtros do Dashboard incluídos) para o total bater; tocar num item
   abre a edição dele e fechar volta ao Dashboard sem perder a rolagem.
 
+- **Melhoria (sem nova versão, 2026-12-17): barras de Receitas x
+  despesas clicáveis.** No Dashboard, tocar numa barra do gráfico de
+  6 meses (verde = receitas, vermelha = despesas) abre os lançamentos
+  daquele tipo naquele mês, mais recentes primeiro, com o mesmo
+  critério do gráfico (filtros do Dashboard, ignorados fora, receitas
+  sem estornos e despesas já descontando estornos — o estorno aparece
+  positivo na lista) para o total bater com a barra; tocar num item
+  abre a edição dele.
+
 ## 1.9.1 (beta) — melhoria sem nova versão (2026-12-16)
 
 - **Editar/excluir direto do Acerto (melhoria sem nova versão):** cada
