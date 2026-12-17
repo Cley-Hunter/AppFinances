@@ -31,6 +31,13 @@
   (agora grade 2 colunas que cabe na tela; alerta de orçamento ímpar
   ocupa a largura toda, e o card de taxa de economia também).
 
+- **Melhoria (sem nova versão, 2026-12-17): categoria do Dashboard
+  clicável.** Tocar numa categoria de “Despesas por categoria” (lista
+  ou fatia do gráfico) abre as despesas daquela categoria no mês
+  exibido, mais recentes primeiro, com o mesmo critério do gráfico
+  (filtros do Dashboard incluídos) para o total bater; tocar num item
+  abre a edição dele e fechar volta ao Dashboard sem perder a rolagem.
+
 ## 1.9.1 (beta) — melhoria sem nova versão (2026-12-16)
 
 - **Editar/excluir direto do Acerto (melhoria sem nova versão):** cada
