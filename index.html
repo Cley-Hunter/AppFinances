@@ -216,7 +216,7 @@ html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
 img,svg,video{max-width:100%}
 header{gap:6px;padding:8px 10px}
 header img{flex:none}
-header b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+header b{flex:1;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.15;font-size:15px}
 header button{flex:none;min-width:40px;min-height:40px;padding:8px}
 #hs{font-size:12px;font-weight:700;white-space:nowrap;min-width:0}
 main{padding:12px 10px}
@@ -448,6 +448,7 @@ header{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar)
  header b{min-width:0}
  #hs{max-width:34vw;overflow:hidden;text-overflow:ellipsis}
 }
+@media(max-width:360px){header{gap:4px;padding-left:8px;padding-right:8px}header b{font-size:14px}#hs{font-size:11px;padding:8px 6px}}
 
 /* ===== Pacote 3: acessibilidade (toque >=44px, fonte >=12px, foco visivel) ===== */
 button.b{min-height:44px}
@@ -1256,6 +1257,7 @@ const SUBTABS=[['dash','Dashboard','📊'],['acerto','Acerto','👥'],['rec','Fi
 function go(t){
  if(t==='mais'){subOn=false;$('submenu').className='';tab='mais';render();window.scrollTo(0,0);return}
  subOn=false;$('submenu').className='';tab=t;render();
+ if(t=='resumo')window.scrollTo({top:0,behavior:'smooth'});
  if(t=='lanc'&&matchMedia('(hover:hover)').matches)setTimeout(()=>$('lv')&&$('lv').focus(),50);
 }
 function renderSubmenu(){if(1){const _s=$('submenu');if(_s)_s.className='';return}
