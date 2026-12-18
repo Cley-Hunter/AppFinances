@@ -234,7 +234,7 @@ main{padding:12px 10px}
 .hero .sub small{font-size:10.5px;line-height:1.25;overflow-wrap:break-word}
 .hero .sub b{font-size:clamp(11.5px,3.5vw,15px);white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
 .qa{gap:6px}
-.qa button{min-width:0;padding:10px 2px;font-size:11px;line-height:1.2;overflow-wrap:break-word;min-height:64px}
+.qa button{min-width:0;padding:10px 2px;font-size:11px;line-height:1.2;overflow-wrap:anywhere;word-break:break-word;text-align:center;min-height:64px}
 .qa button span{font-size:20px}
 .insights button{max-width:80vw;min-height:64px}
 .insights button b{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -974,7 +974,7 @@ function ix(){const d=new Date(),hoje=d.getFullYear()+'-'+String(d.getMonth()+1)
    if(!byInv.has(kk))invKeys.get(l.conta).push(k);push(byInv,kk,l)}
   else if(l.tipo=='D'&&!l.pago&&!l.ignorarNoDashboard){dueNC.push(l);if(o.tipo!='Cartão')pendNC.push(l)}
   if(l.tipo=='T'){if(l.data.slice(0,7)>=ini&&l.data<=hoje){if(saldo.has(l.dest))saldo.set(l.dest,saldo.get(l.dest)+l.valor);saldo.set(l.conta,saldo.get(l.conta)-l.valor)}}
-  else if(l.pago&&o.tipo!='Cartão'&&l.data.slice(0,7)>=ini&&l.data<=hoje)saldo.set(l.conta,saldo.get(l.conta)+(l.tipo=='R'?l.valor:-l.valor))}
+  else if(l.pago&&o.tipo!='Cartão'&&l.data.slice(0,7)>=ini)saldo.set(l.conta,saldo.get(l.conta)+(l.tipo=='R'?l.valor:-l.valor))}
  saldo.forEach((v,k)=>saldo.set(k,Math.round(v*100)/100));
  invKeys.forEach(a=>a.sort());
  _ix={conta,byConta,byMonth,byInv,byRef,invKeys,saldo,pendNC,dueNC,skipSet:new Set(db.skip||[]),memo:new Map(),hoje};_ixKey=key;return _ix}
@@ -1032,7 +1032,7 @@ const isCardL=l=>{const c=ix().conta.get(l.conta);return !!c&&c.tipo=='Cartão'}
    + transferências recebidas - enviadas - faturas de cartão pagas por esta conta. */
 function efeito(l,id,hoje){hoje=hoje||ds(new Date());const ini=db.inicio||'0000-00',o=ix().conta.get(l.conta);if(!o)return 0;
  if(l.tipo=='T'){if(l.data.slice(0,7)<ini||l.data>hoje)return 0;return(l.dest==id?l.valor:0)-(l.conta==id?l.valor:0)}
- if(l.conta!=id||!l.pago||o.tipo=='Cartão')return 0;const k=l.data.slice(0,7);if(k<ini||l.data>hoje)return 0;return l.tipo=='R'?l.valor:-l.valor}
+ if(l.conta!=id||!l.pago||o.tipo=='Cartão')return 0;const k=l.data.slice(0,7);if(k<ini)return 0;return l.tipo=='R'?l.valor:-l.valor}
 function saldoConta(c){const X=ix();if(X.saldo.has(c.id))return X.saldo.get(c.id);const hoje=ds(new Date());let v=c.saldoInicial||0;db.lanc.forEach(l=>{v+=efeito(l,c.id,hoje)});return Math.round(v*100)/100}
 const sumSaldo=A=>Math.round(A.reduce((t,c)=>t+saldoConta(c),0)*100)/100;
 /* ===== MATEMÁTICA UNIFICADA (regra v1.5) =====
@@ -1043,7 +1043,8 @@ const sumSaldo=A=>Math.round(A.reduce((t,c)=>t+saldoConta(c),0)*100)/100;
      A fatura ainda ABERTA (fecha neste mês, vence no próximo) NÃO entra no
      "a pagar" deste mês: ela aparece separada como "próxima fatura" (fatNext).
    Saldo disponível (disp) é outra conta, de RESERVA: (contas + cofrinhos)
-   − pNC (pendentes do mês atual + atrasados) − pFT (faturas fechada + aberta
+   − pNC (pendentes NÃO pagos do mês atual + atrasados; pago adiantado já saiu
+   do saldo da conta, mesmo com vencimento futuro) − pFT (faturas fechada + aberta
    não pagas, mesmo vencendo no mês que vem). Faturas futuras ficam de fora.
    Assim, pagar a fatura fechada não muda o disp (o dinheiro já estava reservado)
    e não há dupla contagem entre "a pagar no mês" e a reserva.
@@ -1066,8 +1067,7 @@ function reservaFat(){return memo('reserva',()=>{let t=0;db.contas.filter(c=>c.t
 function fin(m,F){m=m||CUR;if(!F)return memo('fin|'+m,()=>finCalc(m));return finCalc(m,F)}
 function finCalc(m,F){const L=F||byMonth(m),T=totais(L),PM=pendMes(m),PH=m==CUR?PM:pendMes(CUR),
  cofre=sumSaldo(ncontas().filter(c=>c.tipo=='Investimento')),emContas=sumSaldo(ncontas().filter(c=>c.tipo!='Investimento')),real=r2(emContas+cofre),
- hojeS=ds(new Date()),fut=byMonth(CUR).filter(l=>l.tipo=='D'&&l.pago&&!isCardL(l)&&!l.ignorarNoDashboard&&l.data>hojeS),
- pNC=r2(sum(PH.nc)+sum(fut)),pFT=reservaFat();
+ fut=[],pNC=r2(sum(PH.nc)),pFT=reservaFat();
  return{m,L,T,R:T.R,Dg:T.Dg,Es:T.Es,D:T.D,saldoMes:r2(T.R-T.D),PM,PH,cofre,emContas,real,pNC,pFT,fut,disp:r2(real-pNC-pFT),pend:PM.total}}
 const fatRow=x=>{const b={fechada:['no','Fechada'],aberta:['in','Aberta'],futura:['in','Futura']}[x.st]||['in','Aberta'];return`<div class="row tx clickable" role="button" tabindex="0" aria-label="Ver o que compõe a fatura ${E(x.c.nome)}" onclick="verFatura(${Q(x.c.id)},${Q(x.k)})" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();verFatura(${Q(x.c.id)},${Q(x.k)})}"><div class="st"><div class="fi">💳</div></div><div class="d"><b>Fatura ${E(x.c.nome)}</b><span class="m"><span class="badge ${b[0]}">${b[1]}</span> vence ${dmy(x.due)} (${mname(x.due.slice(0,7))}) · fecha ${dmy(x.close)}</span></div><div class="rt"><b class="v r">${mv(x.v)} <span class="chev">›</span></b><div class="acts"><button class="b s" onclick="event.stopPropagation();payInv(${Q(x.c.id)},${Q(x.k)})">Pagar</button></div></div></div>`};
 const accBox=c=>{if(!c||c.tipo=='Cartão')return'';const v=saldoConta(c);return`<div class="card" style="border-color:var(--at)"><div class="hd"><b>${cico(c)} ${E(c.nome)}</b><span>${c.tipo=='Investimento'?`<button class="b s" onclick="rendim(${Q(c.id)})">📈 Atualizar rendimento</button> `:''}<button class="b s" onclick="ajusteSaldo(${Q(c.id)})">⚖️ Ajustar saldo</button> <button class="b s" onclick="goTransf(${Q(c.id)})">⇅ Transferir</button></span></div><div class="m">Saldo atual</div><div class="big ${v<0?'r':'g'}">${mv(v)}</div></div>`};
@@ -1453,7 +1453,7 @@ function resumoHtml(L,R,D,pend,X){
   return`<div class="fc" onclick="this.classList.toggle('flip')"><div><div class="ff"><div class="fd"><b>💳 ${E(c.nome)}</b><small>toque p/ virar</small></div><div><small>Fatura aberta${d.o?' · vence '+dmy(d.o.due):''}${ab<0?' · '+t('p1.creditoCurto'):''}${isCard(c)?'':' · '+t('p1.semDiasCurto')}</small><div style="font-size:20px;font-weight:800">${mv(ab)}</div></div><div>${lim?`<div class="bar"><i style="width:${Math.min(100,Math.max(0,u/lim*100))}%"></i></div><small>${mv(lim-u)} disponível de ${mv(lim)}</small>`:'<small>Defina o limite em Cartões</small>'}</div></div>
   <div class="fb"><b>💳 ${E(c.nome)}</b><div class="fd"><span>Fechamento</span><b>${d.o?dmy(d.o.close):(c.fech?'dia '+c.fech:'–')}</b></div><div class="fd"><span>Vencimento</span><b>${d.o?dmy(d.o.due):(c.venc?'dia '+c.venc:'–')}</b></div>${d.f?`<div class="fd"><span>Fechada (vence ${dmy(d.f.due)})</span><b>${mv(d.f.v)}</b></div>`:'<small>Sem fatura fechada pendente</small>'}<button class="b s" style="margin-top:6px" onclick="event.stopPropagation();verCartao(${Q(c.id)})">${t('card.view')}</button></div></div></div>`}).join(''):`<div class="card m" style="flex:1">Nenhum cartão cadastrado. <a style="color:var(--at);cursor:pointer;font-weight:700" onclick="go('cart')">Cadastrar agora</a></div>`;
  return greet()+setupCard()+`<div class="hero"><div class="top"><span>Saldo disponível · ${mname(CUR)}</span><button class="eye" onclick="togHide()" title="${hide?'Exibir':'Ocultar'} valores">${hide?'🙈':'👁️'}</button></div><div class="val">${mv(consol)}</div><div class="fml">= contas e cofrinhos − pendentes do mês − faturas fechada e aberta não pagas (reserva; a aberta vence no mês que vem e não entra no “a pagar” deste mês)</div><div class="sub"><button onclick="go('cart')" aria-label="Ver contas e cofrinhos"><small>🏦 Contas e cofrinhos (+) ›</small><b>${mv(real)}</b>${cofre?`<small>🐖 ${mv(cofre)} no cofrinho</small>`:''}</button><button onclick="verPend()" aria-label="Ver despesas pendentes do mês"><small>⏳ ${t('p1.agendados')} (−) ›</small><b>${mv(pNC)}</b></button><button onclick="go('cart')" aria-label="Ver faturas dos cartões"><small>💳 Faturas fechada+aberta (−) ›</small><b>${mv(pFT)}</b></button></div></div>
- <div class="qa"><button class="main" onclick="go('lanc')"><span>＋</span>Lançar</button><button onclick="openScan()"><span>📷</span>Boleto/cupom/carnê</button><button onclick="goTransf()"><span>⇅</span>Transferir</button><button onclick="go('ext')"><span>📄</span>Extrato</button><button onclick="go('cart')"><span>💳</span>Cartões</button></div>`+(novo?'':insightsHtml(X))
+ <div class="qa"><button class="main" onclick="go('lanc')"><span>＋</span>Lançar</button><button onclick="openScan()"><span>📷</span>Boleto/cupom/<wbr>carnê</button><button onclick="goTransf()"><span>⇅</span>Transferir</button><button onclick="go('ext')"><span>📄</span>Extrato</button><button onclick="go('cart')"><span>💳</span>Cartões</button></div>`+(novo?'':insightsHtml(X))
  +acertoCard(ym)+(novo?'':monthBar()+`<div class="kpis">
  <div class="card kpi click" role="button" tabindex="0" aria-label="Abrir Dashboard do mês" onclick="goSub('dash')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();goSub('dash')}"><div class="m">Saldo do mês <span class="chev">›</span></div><div class="big ${saldoM<0?'r':'g'}">${mv(saldoM)}</div><div class="th"><i style="width:${pctD}%;background:${saldoM<0?'var(--r)':'var(--g)'}"></i></div><div class="m">${mv(D)} gastos de ${mv(R)}</div></div>
  <div class="card kpi click${prox.length?' warn':''}" role="button" tabindex="0" aria-label="Ver o que vence neste mês" onclick="verPend()" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();verPend()}"><div class="m">A pagar em <span >${mname(ym)}</span> <span class="chev">›</span></div><div class="big">${mv(pend)}</div><div class="m">${prox.length?'🔔 '+prox.length+' vencendo em até 48h':'Só vencimentos deste mês'}${PM.nextTotal?' · próxima fatura '+mv(PM.nextTotal)+' vence no mês que vem':''}</div></div>
