@@ -1,5 +1,22 @@
 # Histórico de versões
 
+## 1.10.0 (beta) — 2026-12-17
+
+- **Grande pacote de melhorias** (aplicado em etapas silenciosas ao
+  longo de 2026-12-17 e anunciado nesta versão): cartão com detalhe
+  em abas por mês e lançamentos tocáveis, filtros "A pagar" (só a
+  próxima fatura a fechar) e "Pagos" (fatura paga do mês de
+  referência); botão único "Ler boleto/cupom/carnê" (um ou vários
+  seguidos); sincronização automática ao abrir/voltar/online com selo
+  de pendente, merge mais seguro e troca de conta Google sem misturar
+  dados; backup/restauração validados; tour de boas-vindas mais curto
+  e checklist enxuto; Extrato geral sem futuro escondido e cálculos
+  revisados; PDF com prévia/compartilhar em qualquer aparelho e texto
+  buscável; pagamento parcial de fatura; meta vinculada a cofrinho;
+  tags e foto do comprovante no lançamento (foto só no aparelho);
+  IndexedDB e índices — app mais rápido com muitos lançamentos.
+  Português, inglês e espanhol.
+
 ## 1.9.2 (beta) — 2026-12-16
 
 - **Chave Pix opcional nas despesas divididas:** em Ajustes, campo
