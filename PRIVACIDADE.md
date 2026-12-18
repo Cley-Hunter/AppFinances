@@ -18,11 +18,19 @@
 - Não vende nem compartilha seus dados financeiros.
 - Não acessa sua conta bancária.
 
+## Contador anônimo de uso
+
+- Para saber quantas pessoas usam o beta, o app incrementa um contador
+  agregado num serviço público de contadores: +1 ao começar a usar e +1 por
+  semana de retorno. Sem nome, e-mail, valores, lançamentos ou identificador.
+- Desligável em Mais › Ajustes › Privacidade e seus dados.
+
 ## Seus direitos e controles
 
 - Exportar tudo a qualquer momento (Mais › Backup: JSON e CSV).
 - Apagar tudo do aparelho e da nuvem (Mais › Ajustes › Zona de perigo).
 - Desconectar o Google quando quiser (Mais › Ajustes).
+- Desligar o contador anônimo (Mais › Ajustes › Privacidade e seus dados).
 
 ## Contato
 
