@@ -1,5 +1,25 @@
 # Histórico de versões
 
+## 1.11.0 (beta) — 2026-12-19
+
+- **Cofrinho no Início com rendimento %CDI por dia útil:** card próprio
+  fora do saldo disponível, rendimento acumulado em destaque, detalhe
+  com movimentações e rendimentos dia a dia, Guardar/Retirar.
+- **Foto do cupom + QR da nota:** leitura do texto da foto no aparelho
+  e busca na página oficial da nota quando o QR permite, sempre com
+  confirmação editável antes de salvar.
+- **Fatura com limite:** barra do limite usado e quanto ainda pode
+  gastar; movimentações agrupadas por dia; olhinho para esconder
+  valores.
+- **Campos de valor formatados** na moeda escolhida enquanto digita,
+  sem converter valores.
+- **Visual:** paleta escura grafite, fonte do sistema com números
+  tabulares; no computador, menus abertos na barra lateral
+  auto-ocultável e grade densa de caixas.
+- **Relatório executivo em 1 página** e fatura sempre completa no
+  Extrato/PDF/CSV, com a soma batendo com o total.
+  Português, inglês e espanhol.
+
 ## 1.10.0 (beta) — 2026-12-17
 
 - **Grande pacote de melhorias** (aplicado em etapas silenciosas ao
