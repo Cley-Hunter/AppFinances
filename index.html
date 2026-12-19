@@ -99,6 +99,14 @@ details.tb summary{cursor:pointer;color:var(--at);font-size:13px;font-weight:700
 .lg{display:flex;gap:14px;font-size:12px;color:var(--m);margin-top:4px;flex-wrap:wrap}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 .chips button.on{background:var(--a);color:#fff;border-color:var(--at)}
 /* Ideias dos bancos: chips de contas/cartoes, dias agrupados, limite */
+.acctChipsWrap{display:flex;align-items:stretch;gap:6px;max-width:100%;box-sizing:border-box}
+.acctChipsWrap .acctChips{flex:1 1 auto;min-width:0}
+.chipsNav{display:none;flex:0 0 auto;align-self:center;width:38px;height:48px;border-radius:999px;border:1px solid var(--b);background:var(--p);color:var(--t);font:inherit;font-size:24px;line-height:1;cursor:pointer;padding:0 0 3px;box-shadow:0 2px 8px #0002}
+.acctChipsWrap.hasNav .chipsNav{display:block}
+.chipsNav:hover:not(:disabled){border-color:var(--at);color:var(--at)}
+.chipsNav:disabled{opacity:.32;cursor:default;box-shadow:none}
+.acctChips.dragging{cursor:grabbing;scroll-behavior:auto}
+.acctChips{cursor:grab}
 .acctChips{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 4px 12px;margin:0;max-width:100%;box-sizing:border-box;scroll-behavior:smooth;scroll-padding-inline:4px;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .acctChips::-webkit-scrollbar{display:none}
 .acctChips button{flex:0 0 auto;text-align:left;background:var(--p);color:var(--t);border:1px solid var(--b);border-radius:999px;padding:9px 15px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;min-height:48px;font-variant-numeric:tabular-nums}
@@ -563,7 +571,7 @@ main{padding-bottom:110px}
  main{max-width:1240px}
  body[data-tab=resumo] main,body[data-tab=mais] main,body[data-tab=ajustes] main,body[data-tab=meta] main,body[data-tab=lanc] main,body[data-tab=dash] main,body[data-tab=ext] main{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
  body[data-tab] main>*{min-width:0}
- main>.hello,main>.hero,main>.qa,main>.insights,main>.hd,main>.kpis,main>.sec,main>.car,main>.chips,main>.acctChips,main>.lancbar,main>.full2{grid-column:1/-1}
+ main>.hello,main>.hero,main>.qa,main>.insights,main>.hd,main>.kpis,main>.sec,main>.car,main>.chips,main>.acctChips,main>.acctChipsWrap,main>.lancbar,main>.full2{grid-column:1/-1}
  body[data-tab=lanc] main>.card:first-of-type{position:sticky;top:118px}
 }
 
@@ -1821,10 +1829,19 @@ function diaLabel(data){const hoje=ds(new Date()),ontem=ds(new Date(Date.now()-8
 function groupDias(list,fn){let last='',h='';list.forEach(l=>{if(l.data!=last){last=l.data;h+=`<div class="diaHead">${E(diaLabel(l.data))}</div>`}h+=fn(l)});return h}
 function acctChipsHtml(consol){const cs=db.contas;if(cs.length<2)return'';
  const chip=(id,nome,sub)=>`<button data-chip="${E(id)}" class="${homeSel==id?'on':''}" aria-pressed="${homeSel==id}" onclick="setHomeSel(${Q(id)})">${nome}<small>${sub}</small></button>`;
- return`<div class="acctChips" role="group" aria-label="Contas e cartões">${chip('','🏦 Todas as contas','disponível '+mv(consol))}${cs.map(c=>{
+ return`<div class="acctChipsWrap"><button type="button" class="chipsNav prev" aria-label="Rolar contas para a esquerda" title="Rolar contas para a esquerda" onclick="chipsScroll(-1)">‹</button><div class="acctChips" role="group" aria-label="Contas e cartões">${chip('','🏦 Todas as contas','disponível '+mv(consol))}${cs.map(c=>{
   if(c.tipo=='Cartão'){const d=cardData(c),ab=d.o?d.o.v:d.u;return chip(c.id,'💳 '+E(c.nome),'fatura aberta '+mv(ab))}
   if(c.tipo=='Investimento')return chip(c.id,'🐖 '+E(c.nome),'guardado '+mv(saldoConta(c))+(+c.cdiPct>0?' · '+String(c.cdiPct).replace('.',',')+'% do CDI':''));
-  return chip(c.id,cico(c)+' '+E(c.nome),'saldo '+mv(saldoConta(c)))}).join('')}</div>`}
+  return chip(c.id,cico(c)+' '+E(c.nome),'saldo '+mv(saldoConta(c)))}).join('')}</div><button type="button" class="chipsNav next" aria-label="Rolar contas para a direita" title="Rolar contas para a direita" onclick="chipsScroll(1)">›</button></div>`}
+function chipsNav(){const p=document.querySelector('.acctChips');if(!p)return;const w=p.parentElement;if(!w||!w.classList)return;const max=p.scrollWidth-p.clientWidth,has=max>2;w.classList.toggle('hasNav',has);const pv=w.querySelector('.chipsNav.prev'),nx=w.querySelector('.chipsNav.next');if(pv)pv.disabled=!has||p.scrollLeft<=2;if(nx)nx.disabled=!has||p.scrollLeft>=max-2}
+function chipsScroll(dir){const p=document.querySelector('.acctChips');if(p)p.scrollBy({left:dir*Math.max(180,p.clientWidth*.8),behavior:'smooth'})}
+function chipsInit(){const p=document.querySelector('.acctChips');if(!p||!p.addEventListener)return;chipsNav();p.addEventListener('scroll',chipsNav,{passive:true});
+ p.addEventListener('wheel',e=>{const max=p.scrollWidth-p.clientWidth;if(max<=2)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;const px=d*(e.deltaMode==1?16:e.deltaMode==2?p.clientWidth:1);if((px<0&&p.scrollLeft>0)||(px>0&&p.scrollLeft<max-1)){e.preventDefault();p.scrollLeft+=px}},{passive:false});
+ let drag=null;p.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse'||e.button!=0)return;drag={x:e.clientX,left:p.scrollLeft,moved:0};p.setPointerCapture(e.pointerId)});
+ p.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.moved=Math.max(drag.moved,Math.abs(dx));if(drag.moved>4){p.classList.add('dragging');p.scrollLeft=drag.left-dx}});
+ const end=()=>{if(!drag)return;const moved=drag.moved;drag=null;p.classList.remove('dragging');if(moved>4){const stop=ev=>{ev.preventDefault();ev.stopPropagation()};p.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>p.removeEventListener('click',stop,true),350)}};
+ p.addEventListener('pointerup',end);p.addEventListener('pointercancel',end)}
+window.addEventListener('resize',()=>chipsNav());
 function heroHtml(X,consol,emContas,pNC,pFT,cofre){const eye=`<button class="eye" onclick="togHide()" title="${hide?'Exibir':'Ocultar'} valores" aria-label="${hide?'Exibir':'Ocultar'} valores">${hide?'🙈':'👁️'}</button>`;
  const c=db.contas.find(x=>x.id==homeSel);
  if(c&&c.tipo=='Cartão'){const d=cardData(c),ab=d.o?d.o.v:d.u;
@@ -1924,7 +1941,7 @@ function render(){
  if(tab=='ajustes')h=ajustesHtml();
  if(tab=='bkp')h=bkpHtml();
   if(tab=='mais')h=maisHtml();
- $('app').innerHTML=h;const _ch=document.querySelector('.acctChips button.on');if(_ch&&_ch.parentElement){const _p=_ch.parentElement,_pr=_p.getBoundingClientRect(),_cr=_ch.getBoundingClientRect();let _t=_p.scrollLeft;if(_cr.left<_pr.left+4)_t+=_cr.left-_pr.left-4;else if(_cr.right>_pr.right-4)_t+=Math.min(_cr.right-_pr.right+4,Math.max(0,_cr.left-_pr.left-4));_p.scrollTo({left:Math.max(0,_t),behavior:'smooth'})}if(tab=='rec')limVis('ra','wl_r');bell();$('bp').className=bo?'on':'';$('bpBack').className=bo?'on':'';updSyncBtn();fbVis();tourMaybe();anonMaybe()}
+ $('app').innerHTML=h;const _ch=document.querySelector('.acctChips button.on');if(_ch&&_ch.parentElement){const _p=_ch.parentElement,_pr=_p.getBoundingClientRect(),_cr=_ch.getBoundingClientRect();let _t=_p.scrollLeft;if(_cr.left<_pr.left+4)_t+=_cr.left-_pr.left-4;else if(_cr.right>_pr.right-4)_t+=Math.min(_cr.right-_pr.right+4,Math.max(0,_cr.left-_pr.left-4));_p.scrollTo({left:Math.max(0,_t),behavior:'smooth'})}chipsInit();setTimeout(chipsNav,380);if(tab=='rec')limVis('ra','wl_r');bell();$('bp').className=bo?'on':'';$('bpBack').className=bo?'on':'';updSyncBtn();fbVis();tourMaybe();anonMaybe()}
 let impCatDef='',impStatus='p';
 function impHtml(){
  const sel=imp.filter(x=>x.inc),dup=imp.filter(x=>x.dup).length,
