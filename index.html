@@ -650,6 +650,28 @@ th{font-weight:700;letter-spacing:.01em}
  #toast{left:calc(50% + 112px)}
 }
 @media print{main{margin:0;width:auto;padding:0}}
+
+/* ===== Correção desktop (2026-12-19): overlays e rótulo do valor =====
+   Print do notebook: caixa branca larga sobre o Início com o Avisos
+   aberto e rótulo "Valor (total)" sobreposto à borda do campo.
+   Camadas fechadas: conteúdo isolado embaixo, sininho/modal acima de
+   tudo (sidebar inclusive); rótulo de formulário sempre em bloco. */
+main{position:relative;z-index:0;isolation:isolate}
+.kpi{backdrop-filter:none;-webkit-backdrop-filter:none}
+#bpBack{z-index:60}
+#bp{z-index:61}
+#md{z-index:70}
+#pdfv{z-index:80}
+#toast{z-index:90}
+#submenu{z-index:62}
+.f{align-items:start}
+.f label{display:block;margin-bottom:5px}
+.f label:has(>input[type=checkbox]){display:flex;align-items:center;gap:8px}
+@media(min-width:1024px){
+ #bp{max-height:calc(100dvh - 36px)}
+ #md .card.md-card{max-height:calc(100dvh - 48px)}
+ .kpis{background:transparent}
+}
 </style></head><body>
 <div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button onclick="toggleBell()" title="Avisos: vencimentos e novidades" aria-label="Avisos: vencimentos e novidades">🔔<i id="bn" hidden></i><i id="bnd" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌓</button></header>
 <nav id="nav"></nav></div><div id="bpBack" onclick="closeBell()"></div><div id="bp" role="dialog" aria-label="Avisos: vencimentos e novidades"></div><div id="submenu"></div><main id="app"></main><button id="fbBtn" class="off" onclick="fbOpen()" title="Feedback e sugestões" aria-label="Enviar feedback ou sugestão">💬</button><div id="pr"></div><div id="pdfv" role="dialog" aria-modal="true" aria-label="Relatório do extrato"><div class="pdfv-head"><b>📄 Relatório pronto</b><button class="b" id="pdfvShare" onclick="pdfShare()">📤 Gerar e compartilhar PDF</button><button class="b s" id="pdfvPrint" onclick="pdfPrintNow()">🖨 Imprimir</button><button class="pdfv-x" aria-label="Fechar" onclick="pdfClose()">✕</button></div><div id="pdfvBody" class="pdfrep"></div></div><div id="md" role="dialog" aria-modal="true" aria-label="Janela de diálogo" onclick="if(event.target==this)mdClose()"></div><div id="toast" role="status" aria-live="polite"></div>
