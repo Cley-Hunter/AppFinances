@@ -422,18 +422,30 @@ header{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar)
  #pdfvBody .st-k.c4,#pdfvBody .st-k.c3,#pdfvBody .st-tot,#pdfvBody .st-sum{grid-template-columns:repeat(2,minmax(0,1fr))}
  #pdfvBody .st-k b,#pdfvBody .st-sum b{font-size:15px}
  #pdfvBody .st-tot b{font-size:12.5px;white-space:nowrap}
- #pdfvBody .st table.itens{table-layout:auto}
- #pdfvBody .st td,#pdfvBody .st th{padding:5px 3px}
- #pdfvBody .st td:first-child{white-space:nowrap;font-size:10px}
- #pdfvBody .st table.itens td{overflow-wrap:normal;word-break:normal}
  #pdfvBody .st-h2{flex-wrap:wrap;gap:2px 8px}
- #pdfvBody .st table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
- #pdfvBody .st thead,#pdfvBody .st tbody,#pdfvBody .st tfoot{display:table;width:100%;border-collapse:collapse}
+ /* Tabelas largas (contas/cartões/itens) viram cartões empilhados na
+    prévia: nada corta na direita nem precisa rolar de lado. Cada célula
+    mostra o nome da coluna (data-l, anotado no pdfOpen) acima do valor.
+    Só vale para a tela: o PDF captura em caixa de página e mantém a tabela. */
+ #pdfvBody .st table{display:block;width:100%;max-width:100%}
+ #pdfvBody .st thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ #pdfvBody .st tbody,#pdfvBody .st tfoot{display:block}
+ #pdfvBody .st tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 14px;padding:8px 2px;border-bottom:1px solid #e2e8f0}
+ #pdfvBody .st tfoot tr{border-bottom:0;border-top:2px solid #94a3b8;background:#f1f5f9;padding:8px 6px}
+ #pdfvBody .st td{display:flex;flex-direction:column;gap:0;min-width:0;padding:1px 0;border:0;font-size:11.5px;overflow-wrap:anywhere}
+ #pdfvBody .st td::before{content:attr(data-l);font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#64748b}
+ #pdfvBody .st td.main{grid-column:1/-1;order:-1;font-weight:700;font-size:13px;color:#0f172a}
+ #pdfvBody .st td.main::before{display:none}
+ #pdfvBody .st td[colspan]{grid-column:1/-1}
+ #pdfvBody .st td.none{font-weight:400;font-size:11.5px}
+ #pdfvBody .st td.v{text-align:left;white-space:normal}
+ #pdfvBody .st td .pill{align-self:flex-start}
+ #pdfvBody .st table.itens td{overflow-wrap:anywhere;word-break:normal}
 }
 @media(max-width:360px){
  #pdfvBody .st-k b,#pdfvBody .st-sum b{font-size:13.5px}
- #pdfvBody .st td{font-size:10px}
- #pdfvBody .st td:first-child{font-size:9.5px}
+ #pdfvBody .st td{font-size:11px}
+ #pdfvBody .st td.main{font-size:12.5px}
 }
 /* Correção (sem nova versão): tela inicial sem vazamento no celular.
    "Boleto/cupom" é uma palavra só e vazava do botão; os insights eram uma
@@ -2842,7 +2854,16 @@ function pdfExt(){
  pdfOpen(rep)}
 /* ===== PDF como arquivo (iOS/standalone): view própria + compartilhar ===== */
 let _pdfName='Extrato',_pdfLib=null;
-function pdfOpen(rep){$('pdfvPrint').style.display=isStandalone()?'none':'';const _h=document.querySelector('.pdfv-head b');if(_h)_h.textContent='📄 Relatório pronto — confira e compartilhe';$('pdfvBody').innerHTML=rep;$('pdfvBody').scrollTop=0;$('pdfv').className='on';fbVis()}
+function pdfOpen(rep){$('pdfvPrint').style.display=isStandalone()?'none':'';const _h=document.querySelector('.pdfv-head b');if(_h)_h.textContent='📄 Relatório pronto — confira e compartilhe';$('pdfvBody').innerHTML=rep;
+ /* Prévia no celular: anota cada célula com o nome da coluna para a tabela
+    virar cartão empilhado (CSS) sem cortar valor. Não muda o PDF, que
+    captura o mesmo HTML em largura de página sem essas regras de tela. */
+ document.querySelectorAll('#pdfvBody table').forEach(tb=>{const hs=[...tb.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+  tb.querySelectorAll('tbody tr,tfoot tr').forEach(tr=>{const tds=[...tr.children];let col=0;
+   tds.forEach(td=>{td.dataset.l=td.colSpan>1?'':(hs[col]||'');col+=td.colSpan||1});
+   const main=tds.length>1&&/^\d{2}\/\d{2}\/\d{4}$/.test(tds[0].textContent.trim())?tds[1]:tds[0];
+   if(main&&!main.classList.contains('none'))main.classList.add('main')})});
+ $('pdfvBody').scrollTop=0;$('pdfv').className='on';fbVis()}
 function pdfClose(){$('pdfv').className='';fbVis()}
 function pdfPrintNow(){const t0=document.title;document.title=_pdfName;addEventListener('afterprint',()=>{document.title=t0},{once:true});print()}
 const pdfLibs=()=>_pdfLib||(_pdfLib=Promise.all(['vendor/html2canvas.min.js','vendor/jspdf.umd.min.js'].map(src=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error(src));document.head.appendChild(sc)}))));
