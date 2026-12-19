@@ -1904,9 +1904,11 @@ function parseNFCE(raw){const s=String(raw||'').trim();let chave='',valor=null,d
  if(chave.length!=44)return{erro:'QR não reconhecido como cupom fiscal (NFC-e). Cole a URL completa do QR do cupom.'};
  const _r=_mod11(chave.slice(0,43));if((_r<2?0:11-_r)!=+chave[43])return{erro:'Chave do cupom com dígito verificador inválido.'};
  const uf=UF_NFCE[chave.slice(0,2)]||'',aamm=chave.slice(2,4)+'-'+chave.slice(4,6),cnpj=chave.slice(6,20);
- const data=dia?('20'+aamm+'-'+String(Math.min(dia,28)).padStart(2,'0')):null;
- return{kind:'cupom',desc:'Cupom fiscal'+(uf?' '+uf:''),cat:'Compras',valor,data,pago:true,codigo:chave,uf,url:/^https?:\/\//i.test(s)?s:'',
-  info:'NFC-e'+(uf?' '+uf:'')+' · emitente CNPJ '+cnpj.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5')+' · emissão '+aamm.split('-').reverse().join('/')+(valor?' · '+fm(valor):' · valor não vem neste QR — informe o total do cupom')}}
+ const emissao=aamm.slice(3)+'/20'+aamm.slice(0,2);
+ /* sem dia na chave: sugere hoje (editável), rotulando a emissão MM/AAAA */
+ const data=dia?('20'+aamm+'-'+String(Math.min(dia,28)).padStart(2,'0')):ds(new Date());
+ return{kind:'cupom',desc:'Cupom fiscal'+(uf?' '+uf:''),cat:'Compras',valor,data,dataSugerida:!dia,cnpj,emissao,pago:true,codigo:chave,uf,url:/^https?:\/\//i.test(s)?s:'',
+  info:'NFC-e'+(uf?' '+uf:'')+' · emitente CNPJ '+cnpj.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5')+' · emissão '+emissao+(dia?'':' · data de hoje sugerida, confira')+(valor?' · '+fm(valor):' · valor não vem neste QR — informe o total do cupom ou fotografe o cupom')}}
 function parseScan(raw,hoje){const s=String(raw||'').trim();if(!s)return{erro:'Nada para interpretar.'};
  if(/https?:\/\//i.test(s)||/[?&]p=/i.test(s))return parseNFCE(s);
  const dg=s.replace(/\D/g,'');
@@ -1920,7 +1922,7 @@ let scanQ=[],scanStream=null,scanOn=false,scanCarne=false,scanLast='',scanLastT=
 function scanStatus(m){const e=$('scan_st');if(e)e.textContent=m}
 function openScan(carne){scanCarne=!!carne;scanQ=[];scanLast='';
  mdShow(`<b>📷 Boleto / Cupom</b>
- <p class="m" style="margin:8px 0">Aponte a câmera para o código de barras do boleto/guia (IPTU, luz, água…), para o QR Code do cupom fiscal ou envie a <b>foto do cupom</b> que eu leio o texto (loja, data, total e itens). A foto é lida <b>neste aparelho</b> e não é enviada a servidor nenhum. No QR do cupom, tento buscar os dados na <b>SEFAZ do estado</b> (só a chave do cupom vai para lá); se o estado bloquear, mostro o link oficial e você usa a foto.</p>
+ <p class="m" style="margin:8px 0">Aponte a câmera para o código de barras do boleto/guia (IPTU, luz, água…), para o QR Code do cupom fiscal ou envie a <b>foto do cupom</b> que eu leio o texto (loja, data, total e itens). A foto é lida <b>neste aparelho</b> e não é enviada a servidor nenhum. No QR do cupom, tento buscar os dados na <b>SEFAZ do estado</b> (só a chave do cupom vai para lá); se o estado bloquear, o cartão ganha o botão <b>Fotografar este cupom</b> e a foto preenche o mesmo item. Pelo CNPJ do emitente, busco o nome da loja numa base pública (só o CNPJ sai do aparelho).</p>
  <video id="scan_v" class="scanvid" playsinline muted hidden aria-label="Câmera para ler código"></video>
  <p id="scan_st" class="m" role="status" aria-live="polite" style="margin:8px 0"></p>
  <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2094,11 +2096,11 @@ function parseCupomOCR(texto){const raw=String(texto||'');
  const desc=estab||'Cupom fiscal';
  let cat=guess(desc);if(cat=='Outros')cat=guess(itens.map(i=>i.desc).join(' '));
  const faltam=[!valor&&'valor',!data&&'data',!estab&&'loja'].filter(Boolean);
- return{kind:'cupom',desc,cat:cat||'Compras',valor,data:data||null,pago:true,ocr:true,pagamento,itens,
+ return{kind:'cupom',desc,cat:cat||'Compras',valor,data:data||null,pago:true,ocr:true,pagamento,itens,cnpj:cnpj||'',
   codigo:'ocr-'+(cnpj||desc.toLowerCase().replace(/\W+/g,''))+'-'+(data||'')+'-'+(valor||''),
   info:'Foto do cupom'+(pagamento?' · pago no '+pagamento:'')+(itens.length?' · '+itens.length+' item(ns) lido(s)':'')+
    (faltam.length?' · ⚠️ não li '+faltam.join(', ')+' — complete abaixo':' · confira antes de salvar')}}
-async function scanCupomPhoto(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+async function scanCupomPhoto(inp,idx){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
  scanStatus('Preparando a leitura do cupom… (na primeira vez baixa o leitor, uns segundos)');
  try{const url=URL.createObjectURL(f),img=new Image();
   await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
@@ -2115,7 +2117,20 @@ async function scanCupomPhoto(inp){const f=inp.files&&inp.files[0];inp.value='';
   const texto=(r&&r.data&&r.data.text)||'';
   if(texto.replace(/\W/g,'').length<15){scanStatus('⚠️ Não consegui ler o texto dessa foto. Tire outra com o cupom inteiro no quadro, boa luz, sem sombra e bem de frente — ou aponte para o QR do cupom.');return}
   const it=parseCupomOCR(texto);
-  scanAdd(it);
+  if(idx!=null&&scanQ[idx]){const x=scanQ[idx];
+   /* mescla no mesmo item da fila (QR bloqueado), sem duplicar */
+   if(it.valor&&!x.valor)x.valor=it.valor;
+   if(it.data&&(x.dataSugerida||!x.data)){x.data=it.data;x.dataSugerida=false}
+   if(it.desc&&!/^Cupom fiscal/.test(it.desc)&&/^Cupom fiscal/.test(x.desc))x.desc=it.desc;
+   if(it.itens&&it.itens.length)x.itens=it.itens;
+   if(it.pagamento)x.pagamento=it.pagamento;
+   if(it.cnpj&&!x.cnpj)x.cnpj=it.cnpj;
+   if(x.cat=='Compras'&&it.cat)x.cat=it.cat;
+   x.sefazBloqueado=false;x.dup=scanDupExist(x);
+   x.info+=' · 📸 foto lida e mesclada neste item'+(it.itens&&it.itens.length?' ('+it.itens.length+' itens)':'')+' — confira antes de salvar';
+   scanStatus('✅ Foto mesclada: '+x.desc+(x.valor?' · '+fm(x.valor):'')+'. Confira e salve.');scanRenderQ();
+   if(x.cnpj&&/^Cupom fiscal/.test(x.desc))scanCnpj(x);
+  }else scanAdd(it);
   /* pré-seleciona conta/cartão pela forma de pagamento lida */
   const sel=$('scan_conta');
   if(sel&&it.pagamento){const alvo=it.pagamento.includes('crédito')?db.contas.find(k=>k.tipo=='Cartão'):db.contas.find(k=>k.tipo!='Cartão');
@@ -2151,7 +2166,7 @@ function parseSefazHTML(html){
 async function scanSefaz(it){
  if(!it.url)return;
  let host='';try{host=new URL(it.url).hostname}catch(e){}
- if(!/\.gov\.br$/i.test(host)){it.info+=' · link do QR não é de domínio oficial (.gov.br), não busquei — confira e use a foto do cupom';scanRenderQ();return}
+ if(!/\.gov\.br$/i.test(host)){it.sefazBloqueado=true;it.info+=' · link do QR não é de domínio oficial (.gov.br), não busquei — confira e use a foto do cupom';scanRenderQ();return}
  it.sefazUrl=it.url;it.info+=' · buscando na SEFAZ'+(it.uf?' '+it.uf:'')+'…';scanRenderQ();
  try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
   const r=await fetch(it.url,{credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});clearTimeout(to);
@@ -2165,10 +2180,25 @@ async function scanSefaz(it){
   it.dup=scanDupExist(it);
   it.info=it.info.replace(/ · buscando na SEFAZ[^…]*…/,'')+' · dados trazidos da SEFAZ'+(it.uf?' '+it.uf:'')+(it.itens&&it.itens.length?' ('+it.itens.length+' itens)':'')+' — confira antes de salvar';
   scanStatus('✅ SEFAZ respondeu: '+it.desc+(it.valor?' · '+fm(it.valor):'')+'. Confira e salve.');
- }catch(e){
+ }catch(e){it.sefazBloqueado=true;
   it.info=it.info.replace(/ · buscando na SEFAZ[^…]*…/,'')+' · a SEFAZ'+(it.uf?' '+it.uf:'')+' não deixou ler daqui (bloqueio/captcha do estado) — abra o link oficial abaixo ou use a foto do cupom';
-  scanStatus('A SEFAZ não deixou ler automaticamente. Abra o link oficial no cartão ou envie a foto do cupom.')}
+  scanStatus('A SEFAZ não deixou ler automaticamente. Toque em “Fotografar este cupom” no cartão que eu leio e preencho.')}
  scanRenderQ()}
+/* --- Nome da loja pelo CNPJ do emitente (BrasilAPI, gratuita, sem chave) ---
+   Só o CNPJ (dado público da loja) sai do aparelho; offline/bloqueio mantém
+   o nome genérico. Preenche descrição só se ainda estiver genérica. */
+async function scanCnpj(it){
+ if(!it.cnpj||it.cnpj.length!=14)return;
+ try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
+  const r=await fetch('https://brasilapi.com.br/api/cnpj/v1/'+it.cnpj,{credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});clearTimeout(to);
+  if(!r.ok)return;const d=await r.json();
+  let nome=String(d.nome_fantasia||d.razao_social||'').trim();
+  if(!nome)return;
+  if(nome==nome.toUpperCase())nome=nome.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\b(S\/?a|Ltda|Me|Eireli)\b/gi,m=>m.toUpperCase());
+  if(/^Cupom fiscal/.test(it.desc)){it.desc=nome;
+   let cat=guess(nome+' '+(d.cnae_fiscal_descricao||''));if(cat&&cat!='Outros')it.cat=cat;
+   it.info+=' · loja identificada pelo CNPJ';it.dup=scanDupExist(it);scanRenderQ()}
+ }catch(e){}}
 function scanManual(){const v=$('scan_manual').value,r=parseScan(v);
  if(r.erro){scanStatus('⚠️ '+r.erro);return}$('scan_manual').value='';scanAdd(r)}
 const scanDupExist=it=>db.lanc.some(l=>(l.cod&&l.cod==it.codigo)||(it.data&&l.data==it.data&&it.valor&&Math.abs(l.valor-it.valor)<0.005&&base(l.desc).toLowerCase()==it.desc.toLowerCase()));
@@ -2176,7 +2206,7 @@ function scanAdd(it){if(scanQ.some(x=>x.codigo==it.codigo)){scanStatus('Esse có
  it.dup=scanDupExist(it);scanQ.push(it);
  if(navigator.vibrate)navigator.vibrate(60);
  scanStatus('✅ Lido: '+it.info+(it.dup?' ⚠️ Já existe lançamento igual — confira antes de salvar.':'')+(scanCarne?' Leia o próximo ou salve a fila.':' Confira e salve.'));
- scanRenderQ();if(it.kind=='cupom'&&it.url)scanSefaz(it);
+ scanRenderQ();if(it.kind=='cupom'&&it.url)scanSefaz(it);if(it.kind=='cupom'&&it.cnpj)scanCnpj(it);
  setTimeout(()=>{const q=$('scan_q');if(!q)return;const inp=q.querySelector('input[data-falta]');if(inp)inp.focus()},60)}
 function scanRenderQ(){const q=$('scan_q');if(!q)return;
  q.innerHTML=scanQ.length?`<b>Na fila (${scanQ.length}) · total ${fm(scanQ.reduce((t,x)=>t+(x.valor||0),0))}</b>`+scanQ.map((x,i)=>`
@@ -2186,10 +2216,10 @@ function scanRenderQ(){const q=$('scan_q');if(!q)return;
   <div class="f" style="margin-top:8px">
    <div><label>Descrição</label><input value="${E(x.desc)}" onchange="scanQ[${i}].desc=this.value"></div>
    <div><label>Valor</label><input inputmode="decimal" data-money="1" ${x.valor?'':'data-falta="1"'} value="${x.valor?nf(x.valor):''}" placeholder="0,00" onchange="scanQ[${i}].valor=num(this.value)||null;scanRenderQ()"></div>
-   <div><label>${x.kind=='cupom'?'Data da compra':'Vencimento'}</label><input type="date" ${x.data?'':'data-falta="1"'} value="${x.data||''}" onchange="scanQ[${i}].data=this.value||null"></div>
+   <div><label>${x.kind=='cupom'?'Data da compra':'Vencimento'}${x.dataSugerida?' (hoje sugerido · emissão '+E(x.emissao||'')+')':''}</label><input type="date" ${x.data?'':'data-falta="1"'} value="${x.data||''}" onchange="scanQ[${i}].data=this.value||null;scanQ[${i}].dataSugerida=false"></div>
    <div><label>Status</label><select onchange="scanQ[${i}].pago=this.value=='1'"><option value="0"${x.pago?'':' selected'}>Pendente</option><option value="1"${x.pago?' selected':''}>Já pago</option></select></div>
    <div><label>Categoria</label><select onchange="scanQ[${i}].cat=this.value">${opt(cats(),x.cat)}</select></div>
-  </div>${x.sefazUrl?`<p class="m" style="margin:8px 0 0"><a href="${E(x.sefazUrl)}" target="_blank" rel="noopener noreferrer">🔗 Abrir esta nota na SEFAZ${x.uf?' '+E(x.uf):''} (site oficial)</a></p>`:''}${x.itens&&x.itens.length?`<p class="m" style="margin:8px 0 0">Itens lidos: ${x.itens.map(it=>E(it.desc)+' '+fm(it.valor)).join(' · ')}</p>`:''}</div>`).join('')
+  </div>${x.kind=='cupom'&&(x.sefazBloqueado||!x.valor)?`<div style="margin-top:8px"><label class="b" style="cursor:pointer;display:inline-block">📸 Fotografar este cupom<input type="file" accept="image/*" capture="environment" hidden onchange="scanCupomPhoto(this,${i})"></label> <span class="m">leio valor, data, loja e itens e preencho este cartão</span></div>`:''}${x.sefazUrl?`<p class="m" style="margin:8px 0 0"><a href="${E(x.sefazUrl)}" target="_blank" rel="noopener noreferrer">🔗 Abrir esta nota na SEFAZ${x.uf?' '+E(x.uf):''} (site oficial)</a></p>`:''}${x.itens&&x.itens.length?`<p class="m" style="margin:8px 0 0">Itens lidos: ${x.itens.map(it=>E(it.desc)+' '+fm(it.valor)).join(' · ')}</p>`:''}</div>`).join('')
  :'<p class="m">Nenhum código lido ainda.</p>'}
 function scanSave(){if(!scanQ.length){scanStatus('Leia ou cole um código primeiro.');return}
  const falta=scanQ.find(x=>!(x.valor>0)||!x.data||!String(x.desc||'').trim());
@@ -2224,7 +2254,7 @@ function manualHtml(){
   <li><b>🐖 Cofrinho / Investimento</b>: cadastre em Ajustes como "Novo cofrinho". Para registrar o rendimento, use <b>Atualizar rendimento</b> e informe o saldo que aparece no banco; a diferença vira uma receita da categoria Rendimentos. Em Mais › Metas, informe <b>quantos % do CDI</b> o banco paga (ex.: 120) e o app busca a <b>taxa diária oficial do Banco Central</b> e soma o rendimento em <b>cada dia útil</b> sobre o guardado, a partir do próximo dia útil — fim de semana e feriado não rendem. O rendimento acumulado aparece <b>separado do guardado</b>, entra no total do cofrinho, na meta vinculada e no patrimônio, e continua <b>fora do saldo disponível</b>. Sem internet, vale a última taxa oficial salva (com a data dela) e os dias que faltam são somados quando a conexão voltar — o app nunca inventa taxa. É estimativa bruta, sem IR/IOF: use <b>Atualizar rendimento</b> para reconciliar com o saldo do banco sem contar duas vezes. A <b>taxa mensal opcional</b> continua valendo como simulação de 6 e 12 meses.</li>
   <li><b>⚖️ Saldo disponível real</b>: contas − pendentes do mês − faturas de cartão <i>fechada</i> e <i>aberta</i> ainda não pagas (reserva). Faturas futuras não entram, e o <b>cofrinho guardado também não</b> — ele é reserva de meta, aparece separado como guardado e só entra no patrimônio do relatório executivo. Já o <b>A pagar no mês</b> mostra só o que <i>vence</i> naquele mês: a fatura ainda aberta (que vence no mês que vem) aparece separada como "próxima fatura", sem inflar o total do mês. <b>Saldo do mês</b> = receitas − despesas (pagas e pendentes). Pagar uma fatura não altera o saldo disponível, pois o valor já estava reservado.</li>
   <li><b>👆 Deslizar nas linhas</b>: arraste um lançamento para a direita para pagar/receber (no cartão, pagar a fatura) e para a esquerda para excluir — com botão Desfazer. Os botões continuam na linha para quem preferir tocar.</li>
-  <li><b>📷 Boleto / Cupom</b>: em Lançar (ou no botão do Início), aponte a câmera para o código de barras do boleto/guia — inclusive carnê de IPTU no modo “ler vários” — ou para o QR Code do cupom fiscal. O app preenche valor e vencimento e você só confere e salva. No iPhone também funciona: o leitor vem embutido no app. Se preferir, dá para enviar foto do código, <b>foto do cupom para ler o texto</b> (loja, data, total, forma de pagamento e itens quando legíveis, com cartão de confirmação editável) ou colar a linha digitável/URL do QR. No QR do cupom, o app tenta buscar loja, data, total e itens na <b>SEFAZ do estado</b> seguindo o link oficial do QR (só a chave do cupom vai para lá); alguns estados bloqueiam leitura automática com captcha — aí o app mostra o link oficial para você abrir e você usa a foto do cupom. A foto é lida no aparelho e não é enviada a servidor. Cupom apagado ou torto pode ler errado: confira sempre antes de salvar.</li>
+  <li><b>📷 Boleto / Cupom</b>: em Lançar (ou no botão do Início), aponte a câmera para o código de barras do boleto/guia — inclusive carnê de IPTU no modo “ler vários” — ou para o QR Code do cupom fiscal. O app preenche valor e vencimento e você só confere e salva. No iPhone também funciona: o leitor vem embutido no app. Se preferir, dá para enviar foto do código, <b>foto do cupom para ler o texto</b> (loja, data, total, forma de pagamento e itens quando legíveis, com cartão de confirmação editável) ou colar a linha digitável/URL do QR. No QR do cupom, o app tenta buscar loja, data, total e itens na <b>SEFAZ do estado</b> seguindo o link oficial do QR (só a chave do cupom vai para lá); alguns estados bloqueiam leitura automática com captcha — aí o cartão ganha o botão <b>📸 Fotografar este cupom</b>: a foto é lida e mesclada no mesmo item (valor, data, loja e itens), sem duplicar. Pelo <b>CNPJ do emitente</b> o app também busca o nome da loja e sugere a categoria numa base pública gratuita (só o CNPJ, dado público da loja, sai do aparelho); sem internet, fica o nome genérico. Se o QR só trouxer mês/ano da emissão, a data de hoje vem sugerida e editável. A foto é lida no aparelho e não é enviada a servidor. Cupom apagado ou torto pode ler errado: confira sempre antes de salvar.</li>
   <li><b>👥 Dividir gasto e avisar no WhatsApp</b>: ao lançar uma despesa, escolha <b>👥 Dividir com alguém</b>, preencha o nome da pessoa e metade/metade, percentual ou valor fixo da parte dela — e quem pagou. Ao salvar, o botão <b>💬 Avisar no WhatsApp</b> aparece na hora. Também por voz: “dividi o mercado de 300 com a Taty”. Em <b>Mais › Acerto</b> (e no Início, quando houver divisões no mês) você vê total dividido, parte dela, já pago e o valor pendente a pagar ou a receber. Quando a pessoa pagar, toque em <b>✅ Confirmar pagamento</b> (com Desfazer) e avise no WhatsApp com a confirmação pronta. No próprio Acerto, o <b>✎</b> edita o lançamento (valor, data, divisão) e o <b>⋯</b> permite <b>remover só a divisão</b> (o lançamento continua) ou <b>excluir o lançamento</b> — tudo com Desfazer, sem precisar procurar na lista. Se você salvar sua <b>chave Pix</b> em <b>Mais › Ajustes</b> (opcional; fora do Brasil, dados genéricos para receber pagamento), ao avisar alguém que deve para você dá para ligar <b>“Incluir minha chave Pix”</b> na hora — a chave entra na mensagem e a pessoa já transfere a parte dela. Você escolhe em cada mensagem, a escolha fica lembrada, e a chave nunca entra quando é você quem deve nem na confirmação de pagamento. O botão <b>💬 Avisar no WhatsApp</b> abre o seu WhatsApp com a mensagem pronta — você escolhe o contato, confere e envia; nada é enviado automaticamente e nenhum dado sai do aparelho/Drive sem você mandar.</li>
   <li><b>📥 Importar OFX</b>: em Mais › Importar, envie o extrato .ofx do banco/cartão. O app mostra a prévia, marca duplicados, deixa escolher conta de destino e categoria, e permite desfazer a importação.</li>
   <li><b>🏦 Contas e cartões organizados</b>: na aba Cartões, primeiro as <b>Contas</b> (com o total em conta) e depois os <b>Cartões de crédito</b> (com o total das faturas a pagar). No card de cada cartão, o destaque é a <b>fatura</b> — a fechada a pagar, quando houver, e a aberta — com o vencimento; a barrinha mostra o uso do limite e o limite disponível fica menor, embaixo. Contas zeradas ficam mais discretas e quem tem saldo ou fatura maior aparece primeiro. Toque num card para ver os movimentos ou a fatura dele.</li>
