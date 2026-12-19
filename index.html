@@ -788,6 +788,10 @@ main{position:relative;z-index:0;isolation:isolate}
 .cofreHome .chBadge{flex:none;font-size:11px;font-weight:700;color:var(--m);border:1px solid var(--b);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .cofreHome .chVal{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:2px 0}
 .cofreHome .chRow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cofreHome .chValRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:nowrap;margin-top:2px}
+.cofreHome .chTotal{font-size:20px;font-weight:800;letter-spacing:-.01em;flex:none;white-space:nowrap}
+.cofreHome .chRend{margin-left:auto;text-align:right;color:var(--m);font-size:12.5px;line-height:1.25;min-width:0}
+.cofreHome .chRend b{color:var(--g);font-size:15px}
 @media(max-width:430px){.cofreHome .chBadge{white-space:normal;text-align:right}}
 </style></head><body>
 <div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button id="sbTgl" onclick="sbToggle()" title="Fixar barra lateral (não esconder sozinha)" aria-label="Fixar barra lateral" aria-expanded="true" aria-pressed="false">📌 <span class="sbLbl">Fixar</span></button><button onclick="toggleBell()" title="Avisos: vencimentos e novidades" aria-label="Avisos: vencimentos e novidades">🔔<i id="bn" hidden></i><i id="bnd" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌓</button></header>
@@ -1929,7 +1933,7 @@ function cofreHomeHtml(){const cs=db.contas.filter(c=>c.tipo=='Investimento');
  if(!cs.length)return`<div class="card full2 cofreHome" role="button" tabindex="0" aria-label="${E(t('cofre.open'))}" onclick="goSub('meta')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();goSub('meta')}">${head}<p class="m" style="margin:8px 0">${t('cofre.empty')}</p><button class="b s" onclick="event.stopPropagation();novaConta('Investimento')">${t('cofre.create')}</button></div>`;
  const rows=cs.map(c=>{const m=(db.metas||[]).find(x=>x.cofreId==c.id),pct=+c.cdiPct||0,rd=cdiRend(c);
   const meta=m&&m.alvo>0?`<div class="m">🎯 ${E(m.nome)} · ${Math.min(100,Math.round(saldoConta(c)/m.alvo*100))}% de ${mv(m.alvo)}</div><div class="bar"><i style="width:${Math.min(100,saldoConta(c)/m.alvo*100)}%;background:var(--g)"></i></div>`:'';
-  return`<div style="margin-top:8px"><div class="chRow"><span><b data-noi18n>${E(c.nome)}</b>${pct?` <span class="m">· ${String(pct).replace('.',',')}% do CDI</span>`:''}</span><b>${mv(saldoConta(c))}</b></div>${pct||rd?`<div class="m">+ <b class="g">${mv(rd)}</b> ${t('cofre.rendCdi')}</div>`:''}${meta}</div>`}).join('');
+  return`<div style="margin-top:8px"><div><b data-noi18n>${E(c.nome)}</b>${pct?` <span class="m">· ${String(pct).replace('.',',')}% do CDI</span>`:''}</div><div class="chValRow"><b class="chTotal">${mv(saldoConta(c))}</b>${pct||rd?`<span class="chRend">+ <b>${mv(rd)}</b> ${t('cofre.rendCdi')}</span>`:''}</div>${meta}</div>`}).join('');
  return`<div class="card full2 cofreHome" role="button" tabindex="0" aria-label="${E(t('cofre.open'))}" onclick="goSub('meta')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();goSub('meta')}">${head}${rows}</div>`}
 function resumoHtml(L,R,D,pend,X){
  const novo=!db.lanc.length&&!db.rec.length; /* primeiro minuto: esconde secoes vazias/zeradas */
