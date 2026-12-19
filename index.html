@@ -1616,7 +1616,9 @@ const SUBTABS=[['dash','Dashboard','📊'],['acerto','Acerto','👥'],['rec','Fi
 
 function go(t){
  if(t==='mais'){subOn=false;$('submenu').className='';tab=window.innerWidth>=1024?'dash':'mais';render();window.scrollTo(0,0);return}
- subOn=false;$('submenu').className='';tab=t;render();
+ subOn=false;$('submenu').className='';
+ if(t=='resumo'){homeSel='';localStorage.setItem('fin_home_sel','')}
+ tab=t;render();
  if(t=='resumo')window.scrollTo({top:0,behavior:'smooth'});
  if(t=='lanc'&&matchMedia('(hover:hover)').matches)setTimeout(()=>$('lv')&&$('lv').focus(),50);
 }
