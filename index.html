@@ -404,6 +404,20 @@ header{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar)
 .pdfrep .st table.itens td{overflow-wrap:break-word;vertical-align:top}
 .pdfrep .st table.itens td.v{white-space:nowrap}
 @media print{#pdfv{display:none!important}}
+/* Correção (sem nova versão): captura do PDF compacta e proporcional.
+   O executivo típico cabe numa página A4; notas menores que o corpo e
+   espaçamentos enxutos, sem mudar número nem regra nenhuma. */
+.pdfcap{font-size:11px;color:#0f172a}
+.pdfcap .st-top{margin-bottom:8px;padding-bottom:7px}.pdfcap .st-top h1{font-size:20px}
+.pdfcap .st-hero{padding:9px 14px;margin-bottom:8px}.pdfcap .st-hero b{font-size:22px}
+.pdfcap .st-k{margin-bottom:8px;gap:6px}.pdfcap .st-k>div{padding:5px 8px}.pdfcap .st-k b{font-size:14px}
+.pdfcap .st-sum>div{padding:6px 8px}.pdfcap .st-sum b{font-size:15px}.pdfcap .st-tot{margin-bottom:9px;padding:6px 8px}
+.pdfcap .st-h2{margin:9px 0 4px}
+.pdfcap .st td{padding:2px 4px;font-size:10px}.pdfcap .st th{padding:2px 4px}
+.pdfcap .st td.v{letter-spacing:0}
+.pdfcap .st-note,.pdfcap .st-eq{font-size:9px;line-height:1.45;margin:3px 0 6px}
+.pdfcap .st-inv{margin-bottom:10px}.pdfcap .st-foot{margin-top:9px;font-size:8.5px}
+@media print{#pr .st-note,#pr .st-eq{font-size:9px;line-height:1.45}#pr .st-h2{margin:10px 0 4px}}
 /* Correção (sem nova versão): view do relatório legível no celular.
    Só vale para a TELA (#pdfvBody): o PDF gerado captura numa caixa de
    largura de página fora da tela e mantém o layout de documento (A4). */
@@ -2834,7 +2848,7 @@ function pdfGeral(a,per){
  ${pend.length?`<table><thead><tr><th style="width:62px">Vence</th><th>Descrição</th><th>Tipo</th><th>Situação</th><th class="v">Valor</th></tr></thead><tbody>${pend.map(x=>`<tr><td>${dmy(x.data)}</td><td>${E(x.desc)}</td><td>${x.tp}</td><td><span class="pill ${x.data<hoje?'no':'in'}">${x.data<hoje?'Atrasado':x.data==hoje?'Vence hoje':'A vencer'}</span></td><td class="v out">${fm(x.v)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4">Total a pagar</td><td class="v">${fm(X.pend)}</td></tr></tfoot></table>`:'<p class="none">Nada pendente neste mês. 🎉</p>'}
  <div class="st-h2">Resultado do período <span>${per}</span></div>${fnote()}
  <div class="st-k c4"><div><small>Receitas</small><b class="in">${fm(T.R)}</b></div><div><small>Despesas (bruto)</small><b class="out">${fm(T.Dg)}</b></div><div><small>Estornos</small><b class="in">${fm(T.Es)}</b></div><div class="hl"><small>Resultado</small><b class="${T.R-T.D<0?'out':'in'}">${fm(r2(T.R-T.D))}</b><em>receitas − (despesas − estornos)</em></div></div>
- <p class="st-note">${trs.length?`⇅ ${trs.length} transferência(s) interna(s) (${fm(sum(trs))}) não contam como receita nem despesa. `:''}${fl.length?`🧾 ${fl.length} pagamento(s) de fatura / ajuste(s) de saldo ficam fora dos totais (as compras já entraram pelo cartão).`:''}</p>
+ <p class="st-note">${trs.length?`⇅ ${trs.length} transferência(s) interna(s) (${fm(sum(trs))}) não contam como receita nem despesa. `:''}${fl.length?`${fl.length} pagamento(s) de fatura / ajuste(s) de saldo ficam fora dos totais (as compras já entraram pelo cartão).`:''}</p>
  ${top.length?`<div class="st-h2">Maiores categorias de despesa</div><table><thead><tr><th>Categoria</th><th class="v">Valor</th><th class="v">% das despesas</th></tr></thead><tbody>${top.map(x=>`<tr><td>${E(x[0])}</td><td class="v out">${fm(x[1])}</td><td class="v">${T.Dg?Math.round(x[1]/T.Dg*100):0}%</td></tr>`).join('')}</tbody></table>`:''}`}
 
 function pdfExt(){
@@ -2870,22 +2884,44 @@ const pdfLibs=()=>_pdfLib||(_pdfLib=Promise.all(['vendor/html2canvas.min.js','ve
 async function pdfBlob(){
  await pdfLibs();
  /* captura numa largura de página (A4) fora da tela, com os mesmos estilos */
- const box=document.createElement('div');box.className='pdfrep';
- box.style.cssText='position:absolute;left:-9999px;top:0;width:760px;background:#fff;padding:28px;box-sizing:border-box';
+ const box=document.createElement('div');box.className='pdfrep pdfcap';
+ box.style.cssText='position:absolute;left:-9999px;top:0;width:760px;background:#fff;padding:24px 28px;box-sizing:border-box';
  box.innerHTML=$('pdfvBody').innerHTML;document.body.appendChild(box);
  try{
+  /* Pontos de quebra seguros (px da caixa): fim de bloco/linha de tabela e
+     início de título de seção — a página nunca corta uma linha ao meio nem
+     deixa título órfão no fim, e relatório que passa um pouco de uma
+     página quebra numa seção, não no meio da tabela. */
+  const bTop=box.getBoundingClientRect().top,cands=new Set();
+  box.querySelectorAll('.st > *, .st tbody tr, .st tfoot tr, .st-inv .ih').forEach(el=>{
+   const r=el.getBoundingClientRect();
+   if(el.classList.contains('st-h2'))cands.add(Math.round(r.top-bTop));
+   else cands.add(Math.round(r.bottom-bTop))});
   const cv=await html2canvas(box,{scale:1.6,backgroundColor:'#ffffff',logging:false});
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'}),
-  pw=210,ph=297,iw=pw,ih=cv.height*iw/cv.width;let left=ih,pos=0;
-   const img=cv.toDataURL('image/jpeg',.92);
-  doc.addImage(img,'JPEG',0,pos,iw,ih);left-=ph;
-  while(left>0){pos-=ph;doc.addPage();doc.addImage(img,'JPEG',0,pos,iw,ih);left-=ph}
+  pw=210,ph=297,iw=pw,boxW=box.offsetWidth,boxH=box.offsetHeight,
+  capH=ph*boxW/iw,sc=cv.width/boxW,sorted=[...cands].filter(y=>y>60&&y<boxH-20).sort((a,b)=>a-b),
+  segs=[];let start=0;
+  while(boxH-start>capH-(segs.length?22:0)){
+   const lim=start+capH-(segs.length?22:0);
+   let cut=sorted.filter(y=>y>start+240&&y<=lim).pop();
+   if(!cut)cut=Math.floor(lim);
+   segs.push([start,cut]);start=cut}
+  segs.push([start,boxH]);
+  segs.forEach((sg,i)=>{
+   if(i)doc.addPage();
+   const sy=Math.round(sg[0]*sc),sh=Math.min(cv.height-sy,Math.round((sg[1]-sg[0])*sc)),
+   pc=document.createElement('canvas');pc.width=cv.width;pc.height=Math.max(1,sh);
+   pc.getContext('2d').drawImage(cv,0,sy,cv.width,sh,0,0,cv.width,sh);
+   doc.addImage(pc.toDataURL('image/jpeg',.92),'JPEG',0,i?6:0,iw,sh/sc*iw/boxW)});
    /* Camada de texto invisivel: o PDF continua com o visual do relatorio,
       mas da para buscar/copiar o texto (descricoes, valores, datas). */
    try{const linhas=(box.innerText||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3000);
     doc.setFontSize(7);
-    linhas.forEach((ln,i)=>{const y=(i+0.5)/Math.max(1,linhas.length)*ih,pg=Math.min(doc.getNumberOfPages(),Math.floor(y/ph)+1);
-     doc.setPage(pg);try{doc.text(ln.slice(0,190),6,(y%ph)+4,{renderingMode:'invisible'})}catch(e){doc.setTextColor(255,255,255);doc.text(ln.slice(0,190),6,(y%ph)+4)}});
+    linhas.forEach((ln,i)=>{const y=(i+0.5)/Math.max(1,linhas.length)*boxH;
+     let si=segs.findIndex(sg=>y>=sg[0]&&y<sg[1]);if(si<0)si=segs.length-1;
+     const ym=(y-segs[si][0])*iw/boxW+(si?6:0)+4;
+     doc.setPage(si+1);try{doc.text(ln.slice(0,190),6,ym,{renderingMode:'invisible'})}catch(e){doc.setTextColor(255,255,255);doc.text(ln.slice(0,190),6,ym)}});
    }catch(e){}
   return doc.output('blob');
  }finally{box.remove()}}
