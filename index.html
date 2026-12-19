@@ -1925,13 +1925,12 @@ function verPend(){onlyPend=true;render();const e=document.getElementById('mov')
 /* Card Cofrinho no Inicio (2026-12-19): guardado + rendimento CDI +
    meta vinculada, selo fora do disponivel; toque abre Metas. */
 function cofreHomeHtml(){const cs=db.contas.filter(c=>c.tipo=='Investimento');
- const head=`<div class="chTop"><div><b>${t('cofre.home')}</b><div class="m">${t('cofre.homeSub')}</div></div><span class="chBadge">🐖 ${t('cofre.out')}</span></div>`;
+ const head=`<div class="chTop"><b>${t('cofre.home')}</b><span class="chBadge">🐖 ${t('cofre.out')}</span></div>`;
  if(!cs.length)return`<div class="card full2 cofreHome" role="button" tabindex="0" aria-label="${E(t('cofre.open'))}" onclick="goSub('meta')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();goSub('meta')}">${head}<p class="m" style="margin:8px 0">${t('cofre.empty')}</p><button class="b s" onclick="event.stopPropagation();novaConta('Investimento')">${t('cofre.create')}</button></div>`;
- const tot=cs.reduce((a,c)=>a+saldoConta(c),0),g=cs.reduce((a,c)=>a+saldoGuardado(c),0),rd=cs.reduce((a,c)=>a+cdiRend(c),0);
- const rows=cs.map(c=>{const m=(db.metas||[]).find(x=>x.cofreId==c.id),pct=+c.cdiPct||0;
-  const meta=m&&m.alvo>0?`<div class="m">🎯 ${t('cofre.goal',{n:E(m.nome),a:mv(saldoConta(c)),b:mv(m.alvo),p:Math.min(100,Math.round(saldoConta(c)/m.alvo*100))})}</div><div class="bar"><i style="width:${Math.min(100,saldoConta(c)/m.alvo*100)}%;background:var(--g)"></i></div>`:'';
-  return`<div style="margin-top:10px"><div class="chRow"><span>🐖 <b data-noi18n>${E(c.nome)}</b>${pct?` <span class="m">· ${String(pct).replace('.',',')}% do CDI</span>`:''}</span><b>${mv(saldoConta(c))}</b></div><div class="m">${mv(saldoGuardado(c))} ${t('cofre.guardado')}${cdiRend(c)||pct?` + <b class="g">${mv(cdiRend(c))}</b> ${t('cofre.rendCdi')}`:''}</div>${meta}</div>`}).join('');
- return`<div class="card full2 cofreHome" role="button" tabindex="0" aria-label="${E(t('cofre.open'))}" onclick="goSub('meta')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();goSub('meta')}">${head}<div class="chVal">${mv(tot)}</div><div class="m">${mv(g)} ${t('cofre.guardado')}${rd?` + <b class="g">${mv(rd)}</b> ${t('cofre.rendCdi')}`:''} · ${t('cofre.total')}</div>${cs.length>1?rows:rows.replace('margin-top:10px','margin-top:6px')}</div>`}
+ const rows=cs.map(c=>{const m=(db.metas||[]).find(x=>x.cofreId==c.id),pct=+c.cdiPct||0,rd=cdiRend(c);
+  const meta=m&&m.alvo>0?`<div class="m">🎯 ${E(m.nome)} · ${Math.min(100,Math.round(saldoConta(c)/m.alvo*100))}% de ${mv(m.alvo)}</div><div class="bar"><i style="width:${Math.min(100,saldoConta(c)/m.alvo*100)}%;background:var(--g)"></i></div>`:'';
+  return`<div style="margin-top:8px"><div class="chRow"><span><b data-noi18n>${E(c.nome)}</b>${pct?` <span class="m">· ${String(pct).replace('.',',')}% do CDI</span>`:''}</span><b>${mv(saldoConta(c))}</b></div>${pct||rd?`<div class="m">+ <b class="g">${mv(rd)}</b> ${t('cofre.rendCdi')}</div>`:''}${meta}</div>`}).join('');
+ return`<div class="card full2 cofreHome" role="button" tabindex="0" aria-label="${E(t('cofre.open'))}" onclick="goSub('meta')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();goSub('meta')}">${head}${rows}</div>`}
 function resumoHtml(L,R,D,pend,X){
  const novo=!db.lanc.length&&!db.rec.length; /* primeiro minuto: esconde secoes vazias/zeradas */
  const cr=cartoesResumo(),cartoes=db.contas.filter(c=>c.tipo=='Cartão'),
