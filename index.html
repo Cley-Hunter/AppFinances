@@ -553,6 +553,35 @@ main{padding-bottom:110px}
  main>.hello,main>.hero,main>.qa,main>.insights,main>.hd,main>.kpis,main>.sec,main>.car,main>.chips,main>.lancbar,main>.full2{grid-column:1/-1}
  body[data-tab=lanc] main>.card:first-of-type{position:sticky;top:118px}
 }
+
+/* ===== Refinamento de fonte (2026-12-19): sistema, tabular, hierarquia =====
+   Sem fonte externa: pilha do sistema (SF no iPhone) abre instantaneo.
+   Numeros tabulares em tudo: valor nao "danca" e alinha em coluna. */
+body{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-variant-numeric:tabular-nums}
+input,select,textarea,button{font-family:inherit;font-variant-numeric:tabular-nums}
+/* titulos firmes: peso alto + tracking levemente fechado */
+h1,h2,h3{letter-spacing:-.02em;font-weight:800;line-height:1.2}
+.hello h1{letter-spacing:-.025em}
+header b{font-weight:800;letter-spacing:-.015em;line-height:1.15}
+.card>b:first-child,.hd>b,.sec>b,#md .card>b:first-child,#bp>b:first-child{font-weight:800;letter-spacing:-.015em}
+.sec>b{font-size:16px}
+.maisrow b{font-weight:700;letter-spacing:-.01em}
+/* texto secundario um pouco maior e com respiro */
+.m{font-size:13.5px;line-height:1.5}
+label{font-size:12.5px;font-weight:600;line-height:1.35}
+.hello p{font-size:13.5px;line-height:1.45}
+.maisrow small{font-size:13px;line-height:1.4}
+.row .d small,.row.tx .d small{font-size:12.5px;line-height:1.4}
+td,th{font-size:13.5px;line-height:1.4}
+th{font-weight:700;letter-spacing:.01em}
+/* valores: tabulares, peso firme, sem estourar com numero grande */
+.big,.kpi .big{letter-spacing:-.02em}
+.row>b,.row.tx .rt .v,.catrow>div>span:last-child,.cfat-total b,.hero .val,.hero .sub b,.insights button b{letter-spacing:-.015em}
+@media(max-width:360px){.big{font-size:18px}.kpi .big{font-size:clamp(14px,4.6vw,18px)}}
+/* relatorio na tela e PDF: mesma leitura tabular */
+.st,.pdfrep,#pr{font-variant-numeric:tabular-nums}
+.st h1,.st-h2{letter-spacing:-.01em}
+#toast{letter-spacing:-.01em;line-height:1.4}
 </style></head><body>
 <div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button onclick="toggleBell()" title="Avisos: vencimentos e novidades" aria-label="Avisos: vencimentos e novidades">🔔<i id="bn" hidden></i><i id="bnd" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌓</button></header>
 <nav id="nav"></nav></div><div id="bpBack" onclick="closeBell()"></div><div id="bp" role="dialog" aria-label="Avisos: vencimentos e novidades"></div><div id="submenu"></div><main id="app"></main><button id="fbBtn" class="off" onclick="fbOpen()" title="Feedback e sugestões" aria-label="Enviar feedback ou sugestão">💬</button><div id="pr"></div><div id="pdfv" role="dialog" aria-modal="true" aria-label="Relatório do extrato"><div class="pdfv-head"><b>📄 Relatório pronto</b><button class="b" id="pdfvShare" onclick="pdfShare()">📤 Gerar e compartilhar PDF</button><button class="b s" id="pdfvPrint" onclick="pdfPrintNow()">🖨 Imprimir</button><button class="pdfv-x" aria-label="Fechar" onclick="pdfClose()">✕</button></div><div id="pdfvBody" class="pdfrep"></div></div><div id="md" role="dialog" aria-modal="true" aria-label="Janela de diálogo" onclick="if(event.target==this)mdClose()"></div><div id="toast" role="status" aria-live="polite"></div>
