@@ -672,8 +672,34 @@ main{position:relative;z-index:0;isolation:isolate}
  #md .card.md-card{max-height:calc(100dvh - 48px)}
  .kpis{background:transparent}
 }
+
+/* ===== Desktop: menus na sidebar + recolher (2026-12-19) =====
+   Sino fica na barra esquerda, então Avisos abre ao lado dela (não no
+   canto oposto); Mais abre o submenu ancorado na sidebar; botão recolhe
+   a barra para ícones, preferência salva no aparelho. Celular intacto. */
+#sbTgl{display:none}
+@media(min-width:1024px){
+ #bp{left:264px;right:auto}
+ #sbTgl{display:inline-flex;align-items:center;justify-content:center}
+ body.sb-min #top{width:76px}
+ body.sb-min header{padding:18px 10px 12px;justify-content:center}
+ body.sb-min header b,body.sb-min header img{display:none}
+ body.sb-min #hs{display:none!important}
+ body.sb-min nav{padding:8px 10px}
+ body.sb-min nav button{justify-content:center;padding:12px 0}
+ body.sb-min nav button small{display:none}
+ body.sb-min main{width:min(1220px,calc(100vw - 76px));margin-left:max(76px,calc(76px + (100vw - 1296px)/2))}
+ body.sb-min #bp{left:88px}
+ body.sb-min #submenu{left:88px}
+ body.sb-min #toast{left:calc(50% + 38px)}
+}
+@media(min-width:1024px) and (max-width:1279px){
+ #bp{left:236px}
+ body.sb-min #bp{left:88px}
+ body.sb-min main{width:calc(100vw - 76px);margin-left:76px}
+}
 </style></head><body>
-<div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button onclick="toggleBell()" title="Avisos: vencimentos e novidades" aria-label="Avisos: vencimentos e novidades">🔔<i id="bn" hidden></i><i id="bnd" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌓</button></header>
+<div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button id="sbTgl" onclick="sbToggle()" title="Recolher/mostrar barra lateral" aria-label="Recolher ou mostrar barra lateral">«</button><button onclick="toggleBell()" title="Avisos: vencimentos e novidades" aria-label="Avisos: vencimentos e novidades">🔔<i id="bn" hidden></i><i id="bnd" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌓</button></header>
 <nav id="nav"></nav></div><div id="bpBack" onclick="closeBell()"></div><div id="bp" role="dialog" aria-label="Avisos: vencimentos e novidades"></div><div id="submenu"></div><main id="app"></main><button id="fbBtn" class="off" onclick="fbOpen()" title="Feedback e sugestões" aria-label="Enviar feedback ou sugestão">💬</button><div id="pr"></div><div id="pdfv" role="dialog" aria-modal="true" aria-label="Relatório do extrato"><div class="pdfv-head"><b>📄 Relatório pronto</b><button class="b" id="pdfvShare" onclick="pdfShare()">📤 Gerar e compartilhar PDF</button><button class="b s" id="pdfvPrint" onclick="pdfPrintNow()">🖨 Imprimir</button><button class="pdfv-x" aria-label="Fechar" onclick="pdfClose()">✕</button></div><div id="pdfvBody" class="pdfrep"></div></div><div id="md" role="dialog" aria-modal="true" aria-label="Janela de diálogo" onclick="if(event.target==this)mdClose()"></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
 const APP_VERSION='1.10.0 (beta)';const $=s=>document.getElementById(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1487,12 +1513,12 @@ const TABS=[['resumo','Início','🏠'],['lanc','Lançar','🧾'],['cart','Cart�
 const SUBTABS=[['dash','Dashboard','📊'],['acerto','Acerto','👥'],['rec','Fixas','🔁'],['meta','Metas','🎯'],['imp','Importar','📥'],['bkp','Backup','💾'],['manual','Manual','📖'],['ajustes','Ajustes','⚙️']];
 
 function go(t){
- if(t==='mais'){subOn=false;$('submenu').className='';tab='mais';render();window.scrollTo(0,0);return}
+ if(t==='mais'){if(window.innerWidth>=1024){subOn=!subOn;renderSubmenu();return}subOn=false;$('submenu').className='';tab='mais';render();window.scrollTo(0,0);return}
  subOn=false;$('submenu').className='';tab=t;render();
  if(t=='resumo')window.scrollTo({top:0,behavior:'smooth'});
  if(t=='lanc'&&matchMedia('(hover:hover)').matches)setTimeout(()=>$('lv')&&$('lv').focus(),50);
 }
-function renderSubmenu(){if(1){const _s=$('submenu');if(_s)_s.className='';return}
+function renderSubmenu(){if(window.innerWidth<1024){const _s=$('submenu');if(_s)_s.className='';return}
  const sub=$('submenu');sub.innerHTML=SUBTABS.map(t=>`<button onclick="goSub(${Q(t[0])})">${t[2]} ${tr(t[1])}</button>`).join('');
  sub.className=subOn?'on':'';
 }
@@ -1500,6 +1526,9 @@ function renderSubmenu(){if(1){const _s=$('submenu');if(_s)_s.className='';retur
 const MAIS_GRP=[['No dia a dia',[['dash','Dashboard','📊','Gráficos, categorias e o que compõe cada valor'],['acerto','Acerto','👥','Gastos divididos e aviso no WhatsApp'],['rec','Fixas','🔁','Receitas e despesas que se repetem todo mês'],['meta','Metas','🎯','Metas, cofrinhos e simulador']]],['Seus dados',[['imp','Importar','📥','Extrato do banco/cartão (.ofx) e planilhas'],['bkp','Backup','💾','Exportar, restaurar e cópias de segurança']]],['Ajuda e ajustes',[['manual','Manual','📖','Como usar cada parte do app'],['ajustes','Ajustes','⚙️','Contas, cartões, idioma, moeda, PIN e privacidade']]]];
 function maisHtml(){return MAIS_GRP.map(g=>`<div class="card"><b>${g[0]}</b><div style="margin-top:4px">${g[1].map(x=>`<button class="maisrow" onclick="goSub(${Q(x[0])})"><span class="mi">${x[2]}</span><span><b>${x[1]}</b><small>${x[3]}</small></span><span class="chev">›</span></button>`).join('')}</div></div>`).join('')}
 function goSub(t){subOn=false;$('submenu').className='';tab=t;render()}
+function sbApply(){const m=localStorage.getItem('fin_sb')=='min';document.body.classList.toggle('sb-min',m);const b=$('sbTgl');if(b)b.textContent=m?'»':'«'}
+function sbToggle(){localStorage.setItem('fin_sb',document.body.classList.contains('sb-min')?'':'min');sbApply()}
+document.addEventListener('click',e=>{if(subOn&&window.innerWidth>=1024&&!e.target.closest('#submenu')&&!e.target.closest('#nav')){subOn=false;$('submenu').className=''}});
 function nav(n){ym=addM(ym,n);render()}
 function monthBar(){return`<div class="hd"><button class="b s" onclick="nav(-1)">‹</button><span style="text-align:center"><b >${mname(ym)}</b>${ym!=CUR?` <button class="b s" onclick="ym=CUR;render()">↩ Mês atual</button>`:''}</span><button class="b s" onclick="nav(1)">›</button></div>`}
 
@@ -1703,7 +1732,7 @@ function render(){
  if(_bootGate){$('nav').innerHTML='';$('app').innerHTML=`<div class="card" style="max-width:420px;margin:12vh auto;text-align:center">${logo(72,'L')}<div class="big">Meu Controle Financeiro</div><p class="m" style="margin:12px 0">${_bootFail?t('p5.loadFail'):t('p5.loading')}</p>${_bootFail?`<p><button class="b" onclick="idbRetryBoot()">${t('p5.retry')}</button> <button class="b s" onclick="idbUseLocal()">${t('p5.useLocal')}</button></p>`:''}</div>`;fbVis();return}
  if(locked){bo=false;updSyncBtn();$('nav').innerHTML='';$('bp').className='';$('bpBack').className='';$('bn').hidden=true;if($('bnd'))$('bnd').hidden=true;$('hs').hidden=true;$('app').innerHTML=lockScr();fbVis();return}
  if(!user&&!localStorage.getItem('fin_local')){bo=false;updSyncBtn();$('bp').className='';$('bpBack').className='';$('nav').innerHTML='';$('app').innerHTML=loginScr();fbVis();return}
- document.body.dataset.tab=tab;$('nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab||(t[0]=='mais'&&SUBTABS.some(s=>s[0]==tab))?'on':''}" onclick="go(${Q(t[0])})">${t[2]}<small>${t[1]}</small></button>`).join('');
+ document.body.dataset.tab=tab;sbApply();$('nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab||(t[0]=='mais'&&SUBTABS.some(s=>s[0]==tab))?'on':''}" onclick="go(${Q(t[0])})">${t[2]}<small>${t[1]}</small></button>`).join('');
  renderSubmenu();genHorizon();
  const L=[...byMonth(ym)].sort((a,b)=>a.data<b.data?-1:1),X=fin(ym,L),R=X.R,D=X.D,pend=X.pend;let h='';
  if(tab=='resumo')h=resumoHtml(L,R,D,pend,X);
