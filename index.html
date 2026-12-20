@@ -1533,7 +1533,7 @@ function divFields(p,div,totalId){
 function divOn(p){const b=$(p+'d1');return !!(b&&b.className=='on')}
 function divSet(p,on,totalId){const d0=$(p+'d0'),d1=$(p+'d1'),box=$(p+'box');if(!d0||!d1||!box)return;
  d0.className=on?'':'on';d1.className=on?'on':'';box.style.display=on?'':'none';
- if(on){const ex=$('lextra');if(ex&&p=='ldv_')ex.open=true;divInfo(p,totalId);const n=$(p+'nome');if(n&&!n.value.trim())n.focus()}}
+ if(on){divInfo(p,totalId);const n=$(p+'nome');if(n&&!n.value.trim())n.focus()}}
 function divInfo(p,totalId){
  const nome=$(p+'nome'),info=$(p+'info');if(!nome||!info)return;if(!divOn(p)){info.textContent='';return}
  const modo=$(p+'modo').value,vw=$(p+'vw'),vl=$(p+'vl'),ve=$(p+'v');
@@ -2034,10 +2034,10 @@ function render(){
 <div id="wm"><div class="seg" role="group" aria-label="À vista ou parcelado"><button type="button" id="pm0" class="on" onclick="setParc(0)">À vista</button><button type="button" id="pm1" onclick="setParc(1)">Parcelado</button></div></div>
 <div id="wp" style="display:none;margin-top:10px"><label>Quantidade de parcelas</label><input id="lp" type="number" min="2" max="420" value="2" oninput="parcInfo();lancResumo()"></div>
 <p id="pinfo" class="m" style="margin:8px 0 0"></p>
-<details class="lancExtra" id="lextra"><summary>Mais opções · tags, foto e divisão</summary>
+<div id="wdiv" style="margin-top:12px">${divFields('ldv_',null,'lv')}</div>
+<details class="lancExtra" id="lextra"><summary>Mais opções · tags e foto</summary>
 <div style="margin-top:12px"><label>Tags (opcional)</label><input id="ltags" placeholder="ex.: viagem, trabalho" autocomplete="off"><p class="m" style="margin:4px 0 0">Separe por vírgula. Dá para filtrar por tag no Extrato.</p></div>
 <div style="margin-top:12px"><label>📎 Foto/comprovante (opcional)</label><div id="lfotoBox">${fotoBtnHtml()}</div><p class="m" style="margin:5px 0 0;font-size:12px">🔒 Só neste aparelho, não sincroniza no Drive.</p></div>
-<div id="wdiv" style="margin-top:12px">${divFields('ldv_',null,'lv')}</div>
 </details>
 <div class="lancResumo" id="lresumo"></div>
 <button class="b lancSave" onclick="add()">Salvar lançamento</button>
@@ -3714,7 +3714,7 @@ function editPagoInfo(){const c=db.contas.find(x=>x.id==($('ea')||{}).value),car
 function saldoLinha(c,v,delta){if(!c)return '';const s=saldoConta(c),dep=Math.round((s+delta)*100)/100;return `Saldo de <b>${E(c.nome)}</b>: ${fm(s)}${v>0?` → <span>fica</span> <b class="${dep<0?'r':''}">${fm(dep)}</b>${dep<0?' <span class="r">⚠️ passa do saldo — fica negativo, mas dá pra transferir mesmo assim</span>':''}`:''}`}
 function transfInfo(){const e=$('lsaldo'),d=$('ldsaldo');if(!e)return;const T=$('lt')&&$('lt').value=='T';e.style.display=T?'':'none';if(!T){e.innerHTML='';if(d)d.innerHTML='';return}const v=num(($('lv')||{}).value)||0,o=db.contas.find(x=>x.id==($('la')||{}).value),dst=db.contas.find(x=>x.id==($('ldst')||{}).value);e.innerHTML=saldoLinha(o,v,-v);if(d)d.innerHTML=saldoLinha(dst,v,v)}
 function tfInfo(id){const l=db.lanc.find(x=>x.id==id);if(!l)return;const v=num(($('tfv')||{}).value)||0,o=db.contas.find(x=>x.id==($('tfo')||{}).value),dst=db.contas.find(x=>x.id==($('tfd')||{}).value);const eo=$('tfsaldo'),ed=$('tfdsaldo');const linha=(c,antes,dep)=>c?`Saldo de <b>${E(c.nome)}</b>: ${fm(antes)}${v>0?` → <span>fica</span> <b class="${dep<0?'r':''}">${fm(dep)}</b>${dep<0?' <span class="r">⚠️ passa do saldo — fica negativo, mas dá pra transferir mesmo assim</span>':''}`:''}`:'';if(eo){const antes=o?Math.round((saldoConta(o)+(o.id==l.conta?l.valor:0))*100)/100:0;eo.innerHTML=linha(o,antes,Math.round((antes-v)*100)/100)}if(ed){const antes=dst?Math.round((saldoConta(dst)-(dst.id==l.dest?l.valor:0))*100)/100:0;ed.innerHTML=linha(dst,antes,Math.round((antes+v)*100)/100)}}
-function ltChg(){const T=$('lt').value=='T',ES=$('lt').value=='E',a=$('la'),pv=a.value;if($('wdiv'))$('wdiv').style.display=$('lt').value=='D'?'':'none';$('wc').style.display=(T||ES)?'none':'';if(T||ES){parcMode=0;const _h=$('lsec3h');if(_h)_h.style.display='none';if($('pm0')){$('pm0').className='on';$('pm1').className=''}}$('wm').style.display=(T||ES)?'none':'';$('wp').style.display=(T||ES)||!parcMode?'none':'';$('pinfo').style.display=(T||ES)?'none':'';const _sm=document.querySelector('#lextra>summary');if(_sm)_sm.textContent=$('lt').value=='D'?'Mais opções · tags, foto e divisão':'Mais opções · tags e foto';parcInfo();$('wd').style.display=T?'':'none';$('lbA').textContent=T?'Conta de origem':'Conta / cartão';a.innerHTML=T?contasOptNC(pv):contasOpt(pv);
+function ltChg(){const T=$('lt').value=='T',ES=$('lt').value=='E',a=$('la'),pv=a.value;if($('wdiv'))$('wdiv').style.display=$('lt').value=='D'?'':'none';$('wc').style.display=(T||ES)?'none':'';if(T||ES){parcMode=0;const _h=$('lsec3h');if(_h)_h.style.display='none';if($('pm0')){$('pm0').className='on';$('pm1').className=''}}$('wm').style.display=(T||ES)?'none':'';$('wp').style.display=(T||ES)||!parcMode?'none':'';$('pinfo').style.display=(T||ES)?'none':'';parcInfo();$('wd').style.display=T?'':'none';$('lbA').textContent=T?'Conta de origem':'Conta / cartão';a.innerHTML=T?contasOptNC(pv):contasOpt(pv);
  if(T){const dd=$('ldst');dd.innerHTML=contasOptNC();const o=ncontas().find(c=>c.id!=a.value);if(o)dd.value=o.id}
  pagoPadrao();lancResumo();
  $('vz').textContent=T?'⇅ Transferência: só move saldo entre contas, não conta como receita nem despesa.':ES?'↩️ Estorno: abate a despesa/fatura, sem virar receita comum.':'⌨️ Enter avança para o próximo campo e, no último, salva.';transfInfo()}
