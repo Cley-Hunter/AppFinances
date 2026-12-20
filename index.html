@@ -37,6 +37,18 @@ button.b.s{background:var(--o);color:var(--t);border:1px solid var(--b)}
 .fotoBtn .tx{flex:1;min-width:0}
 .f label.fotoBtn{display:flex;margin-bottom:0}
 .fotoBtn small{color:var(--m);font-size:12.5px}
+.fotoBtn.sm{min-height:48px;padding:8px 12px;gap:9px;border-width:1.5px;border-radius:12px}.fotoBtn.sm .ic{font-size:19px}.fotoBtn.sm b{font-size:13.5px}.fotoBtn.sm small{font-size:11.5px}
+.lancSec{padding:14px 0;border-top:1px solid var(--o)}.lancSec:first-child{padding-top:2px;border-top:0}.lancSec>h3{margin:0 0 12px;font-size:15px;font-weight:800}
+.lancGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.lancGrid .full{grid-column:1/-1}
+@media(max-width:380px){.lancGrid{grid-template-columns:1fr}}
+#lv{font-size:30px;font-weight:850;text-align:center;padding:12px 8px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.lancCats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lancCats button{background:var(--n);color:var(--t);border:1px solid var(--b);border-radius:999px;padding:7px 11px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;min-height:36px}
+.lancCats button.on{background:var(--s);border-color:var(--at);color:var(--at)}
+.lancExtra{border:1px dashed var(--b);border-radius:12px;padding:10px 12px;margin-top:12px}.lancExtra>summary{font-weight:750;cursor:pointer;font-size:13.5px;padding:2px 0}
+.lancResumo{background:var(--s);border-radius:12px;padding:12px;line-height:1.5;font-size:13.5px;margin-top:14px}
+.lancSave{width:100%;padding:14px;font-size:16px;margin-top:10px}
+.lancListHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.lancListHead h3{margin:0;font-size:16px}
+.lancLim{display:flex;border:1px solid var(--b);border-radius:10px;overflow:hidden}.lancLim button{border:0;background:var(--i);color:var(--m);padding:8px 12px;font:inherit;font-weight:750;cursor:pointer;min-height:38px}.lancLim button.on{background:var(--a);color:#fff}
 .fotoPrev{display:flex;gap:12px;align-items:center;border:1px solid var(--b);border-radius:14px;padding:10px;background:var(--i)}
 .fotoPrev img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:var(--n);flex:none}
 .fotoPrev .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px;align-items:center}
@@ -1521,7 +1533,7 @@ function divFields(p,div,totalId){
 function divOn(p){const b=$(p+'d1');return !!(b&&b.className=='on')}
 function divSet(p,on,totalId){const d0=$(p+'d0'),d1=$(p+'d1'),box=$(p+'box');if(!d0||!d1||!box)return;
  d0.className=on?'':'on';d1.className=on?'on':'';box.style.display=on?'':'none';
- if(on){divInfo(p,totalId);const n=$(p+'nome');if(n&&!n.value.trim())n.focus()}}
+ if(on){const ex=$('lextra');if(ex&&p=='ldv_')ex.open=true;divInfo(p,totalId);const n=$(p+'nome');if(n&&!n.value.trim())n.focus()}}
 function divInfo(p,totalId){
  const nome=$(p+'nome'),info=$(p+'info');if(!nome||!info)return;if(!divOn(p)){info.textContent='';return}
  const modo=$(p+'modo').value,vw=$(p+'vw'),vl=$(p+'vl'),ve=$(p+'v');
@@ -2007,8 +2019,32 @@ function render(){
  if(tab=='ext')h=extHtml();
  if(tab=='dash')h=monthBar()+dashHtml(L);
  if(tab=='acerto')h=monthBar()+acertoCard(ym,1);
- if(tab=='lanc')h=monthBar()+`<div class="lancbar"><button class="b" onclick="voz()">${t('p1.falar')}</button><button class="b s" onclick="voz(1)">${t('p1.frase')}</button><button class="b s" onclick="openScan()">${t('p1.boleto')}</button></div><div class="card"><div class="f" onkeydown="fk(event)"><div><label>Tipo</label><select id="lt" onchange="ltChg()"><option value="D">Despesa</option><option value="R">Receita</option><option value="T">Transferência</option></select></div><div><label>Valor (total)</label><input id="lv" inputmode="decimal" data-money="1" placeholder="0,00" oninput="parcInfo()"><div class="qv" style="margin-top:6px">${[10,20,50,100].map(x=>`<button type="button" onclick="qvAdd(this,${x})">${csym()} ${x}</button>`).join('')}</div></div><div><label>Descrição</label><input id="ls" list="dl" autocomplete="off" oninput="sugCat()" onchange="auto()" placeholder="ou toque em 🎤"><p id="sug" class="m" style="margin:4px 0 0"></p><datalist id="dl">${dlist()}</datalist></div><div id="wc"><label>Categoria</label><div style="display:flex;gap:4px"><select id="lc" onchange="this.dataset.manual='1'">${opt(cats(),'Outros')}</select><button class="b s" type="button" onclick="newCat('lc')" title="Nova categoria">＋</button></div></div><div><label id="lbA">Conta / cartão</label><select id="la" onchange="pagoPadrao();transfInfo()">${contasOpt()}</select><p id="lsaldo" class="m" style="margin:4px 0 0;display:none"></p></div><div id="wd" style="display:none"><label>Conta de destino</label><select id="ldst" onchange="transfInfo()"></select><p id="ldsaldo" class="m" style="margin:4px 0 0"></p></div><div><label>Data</label><input id="ld" type="date" value="${ds(new Date())}" onchange="parcInfo();pagoPadrao()"></div><div id="wpago" style="${(db.contas.find(c=>c.tipo!='Cartão')||db.contas[0]||{}).tipo=='Cartão'?'display:none':''}"><label><input id="lpago" type="checkbox" checked style="width:auto"> <span id="lpagoLab">Já pago</span></label><p class="m" style="margin:4px 0 0">Data de hoje ou passada nasce pago/recebido; data futura ou cartão nasce pendente. Desmarque se ainda não pagou.</p></div><div id="wm"><span class="lbl">Como vai pagar?</span><div class="seg" role="group" aria-label="À vista ou parcelado"><button type="button" id="pm0" class="on" onclick="setParc(0)">À vista</button><button type="button" id="pm1" onclick="setParc(1)">Parcelado</button></div></div><div id="wp" style="display:none"><label>Quantidade de parcelas</label><input id="lp" type="number" min="2" max="420" value="2" oninput="parcInfo()"></div><p id="pinfo" class="m" style="grid-column:1/-1;margin:0"></p><div><label>Tags (opcional)</label><input id="ltags" placeholder="ex.: viagem, trabalho" autocomplete="off"><p class="m" style="margin:4px 0 0">Separe por vírgula. Dá para filtrar por tag no Extrato.</p></div><div><label>📎 Foto/comprovante (opcional)</label><div id="lfotoBox">${fotoBtnHtml()}</div><p class="m" style="margin:5px 0 0;font-size:12.5px">🔒 Só neste aparelho, não sincroniza no Drive.</p></div><div id="wdiv" style="grid-column:1/-1">${divFields('ldv_',null,'lv')}</div><p id="vz" class="m" style="grid-column:1/-1;margin:0">⌨️ Enter avança para o próximo campo e, no último, salva.</p><button class="b" onclick="add()">Adicionar</button><p class="m" style="grid-column:1/-1;margin:0">Fale ou escreva do seu jeito: “mercado ontem 45 reais”, “paguei a luz, 245,12, vence dia 20”, “TV de 900 em 3x no cartão”, “dividi o mercado de 300 com a Taty”.</p></div></div>
- <div class="card"><div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap"><input placeholder="🔍 Buscar neste mês…" value="${E(q)}" oninput="q=this.value;$('ll').innerHTML=lanList()" style="flex:1"><select id="l_filtro" aria-label="Filtrar lançamentos" onchange="lancFiltro=this.value;$('ll').innerHTML=lanList()" style="width:140px"><option value="todos">Todos</option><option value="pendente">Pendentes</option></select></div><div id="ll">${lanList()}</div></div>`;
+ if(tab=='lanc')h=monthBar()+`<div class="lancbar"><button class="b" onclick="voz()">${t('p1.falar')}</button><button class="b s" onclick="voz(1)">${t('p1.frase')}</button><button class="b s" onclick="openScan()">${t('p1.boleto')}</button></div><div class="card"><div onkeydown="fk(event)">
+<div class="lancSec"><h3>1 · O que foi e quanto?</h3><div class="seg" role="group" aria-label="Tipo de lançamento"><button type="button" id="ltD" class="on" onclick="lancTipo('D')">Despesa</button><button type="button" id="ltR" onclick="lancTipo('R')">Receita</button><button type="button" id="ltT" onclick="lancTipo('T')">Transferência</button></div><select id="lt" onchange="ltChg()" style="display:none" aria-hidden="true" tabindex="-1"><option value="D">Despesa</option><option value="R">Receita</option><option value="T">Transferência</option></select>
+<div style="margin-top:12px"><label>Valor (total)</label><input id="lv" inputmode="decimal" data-money="1" placeholder="0,00" oninput="parcInfo();lancResumo()"><div class="qv" style="margin-top:6px">${[10,20,50,100].map(x=>`<button type="button" onclick="qvAdd(this,${x})">${csym()} ${x}</button>`).join('')}</div></div>
+<div style="margin-top:12px"><label>Descrição</label><input id="ls" list="dl" autocomplete="off" oninput="sugCat();lancResumo()" onchange="auto();lancResumo()" placeholder="Ex.: mercado, luz, salário"><p id="sug" class="m" style="margin:4px 0 0"></p><datalist id="dl">${dlist()}</datalist></div>
+<div id="wc" style="margin-top:12px"><label>Categoria</label><div class="lancCats" id="lcats">${lancCatsHtml()}</div><div style="display:flex;gap:4px;margin-top:8px"><select id="lc" onchange="this.dataset.manual='1';lancResumo()">${opt(cats(),'Outros')}</select><button class="b s" type="button" onclick="newCat('lc')" title="Nova categoria">＋</button></div></div></div>
+<div class="lancSec"><h3>2 · Quando e onde?</h3><div class="lancGrid">
+<div><label>Data</label><input id="ld" type="date" value="${ds(new Date())}" onchange="parcInfo();pagoPadrao();lancResumo()"></div>
+<div><label id="lbA">Conta / cartão</label><select id="la" onchange="pagoPadrao();transfInfo();lancResumo()">${contasOpt()}</select><p id="lsaldo" class="m" style="margin:4px 0 0;display:none"></p></div>
+<div id="wd" style="display:none"><label>Conta de destino</label><select id="ldst" onchange="transfInfo();lancResumo()"></select><p id="ldsaldo" class="m" style="margin:4px 0 0"></p></div>
+<div id="wpago" style="${(db.contas.find(c=>c.tipo!='Cartão')||db.contas[0]||{}).tipo=='Cartão'?'display:none':''}"><label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--t);font-weight:700;padding-top:22px"><input id="lpago" type="checkbox" checked style="width:auto" onchange="lancResumo()"> <span id="lpagoLab">Já pago</span></label></div>
+</div><p id="lstatus" class="m" style="margin:8px 0 0"></p></div>
+<div class="lancSec"><h3>3 · Como vai pagar?</h3>
+<div id="wm"><div class="seg" role="group" aria-label="À vista ou parcelado"><button type="button" id="pm0" class="on" onclick="setParc(0)">À vista</button><button type="button" id="pm1" onclick="setParc(1)">Parcelado</button></div></div>
+<div id="wp" style="display:none;margin-top:10px"><label>Quantidade de parcelas</label><input id="lp" type="number" min="2" max="420" value="2" oninput="parcInfo();lancResumo()"></div>
+<p id="pinfo" class="m" style="margin:8px 0 0"></p>
+<details class="lancExtra" id="lextra"><summary>Mais opções · tags, foto e divisão</summary>
+<div style="margin-top:12px"><label>Tags (opcional)</label><input id="ltags" placeholder="ex.: viagem, trabalho" autocomplete="off"><p class="m" style="margin:4px 0 0">Separe por vírgula. Dá para filtrar por tag no Extrato.</p></div>
+<div style="margin-top:12px"><label>📎 Foto/comprovante (opcional)</label><div id="lfotoBox">${fotoBtnHtml()}</div><p class="m" style="margin:5px 0 0;font-size:12px">🔒 Só neste aparelho, não sincroniza no Drive.</p></div>
+<div id="wdiv" style="margin-top:12px">${divFields('ldv_',null,'lv')}</div>
+</details>
+<div class="lancResumo" id="lresumo"></div>
+<button class="b lancSave" onclick="add()">Salvar lançamento</button>
+<p id="vz" class="m" style="margin:8px 0 0;text-align:center">⌨️ Enter avança para o próximo campo e, no último, salva.</p>
+<p class="m" style="margin:6px 0 0;text-align:center">Fale ou escreva do seu jeito: “mercado ontem 45 reais”, “TV de 900 em 3x no cartão”.</p>
+</div></div></div>
+ <div class="card"><div class="lancListHead"><div style="flex:1;min-width:150px"><h3>Últimos lançamentos</h3><span class="m" id="lcount"></span></div><div class="lancLim" role="group" aria-label="Quantidade exibida">${[50,100,200].map(n=>`<button type="button" id="llim${n}" class="${_lanN==n?'on':''}" onclick="lancLim(${n})">${n}</button>`).join('')}</div></div><div style="display:flex;gap:8px;margin-bottom:6px;align-items:center;flex-wrap:wrap"><input placeholder="🔍 Buscar neste mês…" value="${E(q)}" oninput="q=this.value;$('ll').innerHTML=lanList()" style="flex:1;min-width:160px"><select id="l_filtro" aria-label="Filtrar lançamentos" onchange="lancFiltro=this.value;$('ll').innerHTML=lanList()" style="width:140px"><option value="todos">Todos</option><option value="pendente">Pendentes</option></select></div><div id="ll">${lanList()}</div></div>`;
  if(tab=='rec')h=`<div class="card">${recList()}</div><p style="margin:0 0 12px"><button class="b" style="width:100%" onclick="togNova('fixa')">${showNovaFixa?'✕ Fechar':t('p1.novaFixa')}</button></p>${showNovaFixa?`<div class="card"><b>Lançamentos recorrentes</b><p class="m">Cadastre parcelas, contas de consumo ou receitas frequentes.</p><div class="f"><div><label>Tipo</label><select id="rt"><option value="D">Despesa</option><option value="R">Receita</option></select></div><div><label>Descrição</label><input id="rs" placeholder="Ex.: Assinatura Netflix"></div><div><label>Categoria</label><select id="rc">${opt(cats(),'Outros')}</select></div><div><label>Valor mensal</label><input id="rv" inputmode="decimal" data-money="1"></div><div><label>Dia do mês</label><input id="rd" type="number" min="1" max="31" value="5"></div><div><label>Conta / cartão</label><select id="ra" onchange="limVis('ra','wl_r')">${contasOpt()}</select></div><div><label>Início</label><input id="ri" type="month" value="${ym}"></div><div><label>Nº parcelas (0 = sem fim)</label><input id="rp" type="number" min="0" value="0"></div><div><label>Fim (opcional)</label><input id="rf" type="month"></div><div id="wl_r" style="grid-column:1/-1"><label><input type="checkbox" id="rc_limite" checked style="width:auto"> Consome limite do cartão? (marcado = Sim; desmarcado = só entra no limite quando a fatura abrir)</label></div><button class="b" onclick="addRec()">Salvar</button></div></div>`:''}`;
  if(tab=='cart'){
   const sel=cf||db.contas[0].id,c0=db.contas.find(x=>x.id==sel)||db.contas[0],cfg=isCard(c0);
@@ -2029,7 +2065,7 @@ function render(){
  if(tab=='ajustes')h=ajustesHtml();
  if(tab=='bkp')h=bkpHtml();
   if(tab=='mais')h=maisHtml();
- $('app').innerHTML=h;const _ch=document.querySelector('.acctChips button.on');if(_ch&&_ch.parentElement){const _p=_ch.parentElement,_pr=_p.getBoundingClientRect(),_cr=_ch.getBoundingClientRect();let _t=_p.scrollLeft;if(_cr.left<_pr.left+4)_t+=_cr.left-_pr.left-4;else if(_cr.right>_pr.right-4)_t+=Math.min(_cr.right-_pr.right+4,Math.max(0,_cr.left-_pr.left-4));_p.scrollTo({left:Math.max(0,_t),behavior:'smooth'})}chipsInit();setTimeout(chipsNav,380);if(tab=='rec')limVis('ra','wl_r');bell();$('bp').className=bo?'on':'';$('bpBack').className=bo?'on':'';updSyncBtn();fbVis();tourMaybe();anonMaybe()}
+ $('app').innerHTML=h;const _ch=document.querySelector('.acctChips button.on');if(_ch&&_ch.parentElement){const _p=_ch.parentElement,_pr=_p.getBoundingClientRect(),_cr=_ch.getBoundingClientRect();let _t=_p.scrollLeft;if(_cr.left<_pr.left+4)_t+=_cr.left-_pr.left-4;else if(_cr.right>_pr.right-4)_t+=Math.min(_cr.right-_pr.right+4,Math.max(0,_cr.left-_pr.left-4));_p.scrollTo({left:Math.max(0,_t),behavior:'smooth'})}chipsInit();setTimeout(chipsNav,380);if(tab=='rec')limVis('ra','wl_r');if(tab=='lanc'){pagoPadrao();lancResumo();const _ll=$('ll');if(_ll)_ll.innerHTML=lanList()}bell();$('bp').className=bo?'on':'';$('bpBack').className=bo?'on':'';updSyncBtn();fbVis();tourMaybe();anonMaybe()}
 let impCatDef='',impStatus='p';
 function impHtml(){
  const sel=imp.filter(x=>x.inc),dup=imp.filter(x=>x.dup).length,
@@ -2612,7 +2648,7 @@ function fotoComprimir(file){return new Promise((res,rej)=>{const url=URL.create
  img.onerror=rej;img.src=url})}
 function arqBtnHtml(ic,titulo,dica,nome,inputHtml){return `<label class="fotoBtn"><span class="ic">${ic}</span><span class="tx">${nome?`<b data-noi18n title="${E(nome)}">${E(nome)}</b><small>Toque para trocar de arquivo</small>`:`<b>${titulo}</b><small>${dica}</small>`}</span>${inputHtml}</label>`}
 function arqNomeShow(inp,nome){const tx=inp.closest&&inp.closest('.fotoBtn')&&inp.closest('.fotoBtn').querySelector('.tx');if(tx)tx.innerHTML=`<b data-noi18n title="${E(nome)}">${E(nome)}</b><small>Toque para trocar de arquivo</small>`}
-function fotoBtnHtml(){return `<label class="fotoBtn"><span class="ic">📷</span><span><b>Anexar foto/comprovante</b><small>Toque para tirar ou escolher da galeria</small></span><input type="file" accept="image/*" hidden onchange="fotoPend(this)"></label>`}
+function fotoBtnHtml(){return `<label class="fotoBtn sm"><span class="ic">📷</span><span><b>Anexar foto/comprovante</b><small>Toque para tirar ou escolher da galeria</small></span><input type="file" accept="image/*" hidden onchange="fotoPend(this)"></label>`}
 function fotoPendRemover(){_fotoPend=null;const e=$('lfotoBox');if(e)e.innerHTML=fotoBtnHtml()}
 async function fotoPend(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
  try{_fotoPend=await fotoComprimir(f);const e=$('lfotoBox');if(e)e.innerHTML=`<div class="fotoPrev"><img src="${_fotoPend}" alt="Foto do comprovante"><div><b>Foto pronta para anexar ✓</b><div class="acts"><label class="b s" style="cursor:pointer">Trocar<input type="file" accept="image/*" hidden onchange="fotoPend(this)"></label><button class="b s" type="button" onclick="fotoPendRemover()">Remover</button></div></div></div>`}catch(e){toast('Não consegui ler essa foto.')}}
@@ -2797,16 +2833,16 @@ themeApply();
 if(themeMq.addEventListener)themeMq.addEventListener('change',()=>{if(themePref()=='auto'){themeApply();if(tab=='mais')render()}});
 else if(themeMq.addListener)themeMq.addListener(()=>{if(themePref()=='auto')themeApply()});
 
-let _lanN=100,_lanKey='';
-function lanMore(){_lanN+=100;const e=$('ll');if(e)e.innerHTML=lanList()}
+let _lanN=[50,100,200].includes(+localStorage.getItem('fin_lan_n'))?+localStorage.getItem('fin_lan_n'):50,_lanKey='';
+function lancLim(n){_lanN=n;localStorage.setItem('fin_lan_n',n);[50,100,200].forEach(x=>{const b=$('llim'+x);if(b)b.className=x==n?'on':''});const e=$('ll');if(e)e.innerHTML=lanList()}
 const lanList=()=>{
  const k=n1(q),key=ym+'|'+k+'|'+lancFiltro;
- if(key!=_lanKey){_lanKey=key;_lanN=100}
+ if(key!=_lanKey)_lanKey=key;
  let a=byMonth(ym).filter(l=>!k||n1(l.desc+' '+l.cat+' '+cn(l.conta)).includes(k));
  if(lancFiltro=='pendente') a=a.filter(l=>!l.pago);
  a.sort(ordDesc);
- const total=a.length,rows=a.slice(0,_lanN).map(l=>item(l)).join('');
- return (rows?rows+(total>_lanN?`<p class="m" style="margin:10px 0 0;text-align:center">${t('p5.showing',{a:_lanN,b:total})} <button class="b s" onclick="lanMore()">${t('p5.more',{n:total-_lanN})}</button></p>`:''):'')||`<div class="empty"><span class="em">🔍</span><p class="m">Nenhum lançamento ${q||lancFiltro!='todos'?'com esse filtro/busca':'neste mês'}.</p>${q||lancFiltro!='todos'?`<button class="b s" onclick="q='';lancFiltro='todos';render()">Limpar busca e filtro</button>`:`<button class="b" onclick="window.scrollTo(0,0);$('lv')&&$('lv').focus()">＋ Lançar neste mês</button>`}</div>`;
+ const total=a.length,rows=groupDias(a.slice(0,_lanN),l=>item(l));const lc=$('lcount');if(lc)lc.textContent=total?`Mostrando ${Math.min(_lanN,total)} de ${total} neste mês · mais recente primeiro`:'';
+ return rows||`<div class="empty"><span class="em">🔍</span><p class="m">Nenhum lançamento ${q||lancFiltro!='todos'?'com esse filtro/busca':'neste mês'}.</p>${q||lancFiltro!='todos'?`<button class="b s" onclick="q='';lancFiltro='todos';render()">Limpar busca e filtro</button>`:`<button class="b" onclick="window.scrollTo(0,0);$('lv')&&$('lv').focus()">＋ Lançar neste mês</button>`}</div>`;
 };
 
 function edit(id){_cardRet=null;const l=db.lanc.find(x=>x.id==id);if(!l)return;if(l.tipo=='T')return editT(id);if(l.fatK)return alert('Pagamento de fatura não pode ser editado. Exclua para reabrir a fatura e pague novamente.');const mu=sibs(l).length>1,ehCartao=isCardL(l),fatPaga=ehCartao&&l.pago;
@@ -3649,9 +3685,23 @@ function dashKpi(tp){
   +'</div>');
 }
 
+function lancCatsHtml(){const freq={};db.lanc.slice(-300).forEach(l=>{if(l.tipo=='D')freq[l.cat]=(freq[l.cat]||0)+1});const top=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).filter(c=>cats().includes(c)).slice(0,6);const base=['Mercado','Alimentação','Transporte','Moradia','Saúde','Lazer'];const list=[...new Set([...top,...base])].filter(c=>cats().includes(c)).slice(0,6);return list.map(c=>`<button type="button" data-cat="${E(c)}" onclick="lancCat(${Q(c)})">${CICON[c]||'🧾'} ${E(c)}</button>`).join('')}
+function lancCat(c){const s=$('lc');if(!s)return;const i=cats().indexOf(c);if(i>=0)s.selectedIndex=i;s.dataset.manual='1';lancResumo()}
+function lancTipo(v){const s=$('lt');if(!s)return;s.value=v;ltChg()}
+function lancResumo(){const e=$('lresumo');if(!e)return;const T=$('lt')?$('lt').value:'D',v=num(($('lv')||{}).value)||0,desc=(($('ls')||{}).value||'').trim(),d=($('ld')||{}).value||'',conta=db.contas.find(x=>x.id==($('la')||{}).value),cat=($('lc')&&$('lc').selectedIndex>=0)?(cats()[$('lc').selectedIndex]||''):'';
+ ['D','R','T'].forEach(x=>{const b=$('lt'+x);if(b)b.className=x==T?'on':''});
+ document.querySelectorAll('#lcats button').forEach(b=>b.className=b.dataset.cat==cat?'on':'');
+ const st=$('lstatus');const cartao=conta&&conta.tipo=='Cartão',pago=$('lpago')&&$('lpago').checked;
+ if(st)st.textContent=T=='T'?'⇅ Só move saldo entre contas: não conta como receita nem despesa.':cartao?'💳 No cartão: entra na fatura aberta e só sai da conta quando você pagar a fatura.':pago?'✓ Nasce pago: já sai do saldo da conta.':'⏳ Nasce pendente: fica reservado no saldo disponível até pagar.';
+ if(!(v>0)&&!desc){e.innerHTML='<b>Confira:</b> preencha valor e descrição — o resumo aparece aqui antes de salvar.';return}
+ const quando=d?(d==ds(new Date())?'hoje':dmy(d)):'sem data';
+ if(T=='T'){const dst=db.contas.find(x=>x.id==($('ldst')||{}).value);e.innerHTML=`<b>Confira:</b> transferir <b>${fm(v)}</b> de ${E(conta?conta.nome:'—')} para ${E(dst?dst.nome:'—')} · ${quando}.`;return}
+ const parc=parcMode&&(+($('lp')||{}).value||0)>=2?` em ${+$('lp').value}x`:' à vista';
+ const status=cartao?'na fatura aberta':pago?(T=='R'?'já recebido':'já pago'):'pendente';
+ e.innerHTML=`<b>Confira:</b> ${E(desc||'Lançamento')} · <b>${fm(v)}</b>${parc} · ${E(cat)} · ${E(conta?conta.nome:'—')} · ${quando}, ${status}.`}
 let parcMode=0;
-function setParc(m){parcMode=m;if($('pm0')){$('pm0').className=m?'':'on';$('pm1').className=m?'on':'';$('wp').style.display=m?'':'none';if(m&&(+$('lp').value||0)<2)$('lp').value=2;parcInfo();if(m)$('lp').focus()}}
-function qvAdd(btn,x){const e=$('lv');if(!e)return;const cur=num(e.value);moneySet(e,(isNaN(cur)?0:cur)+x);parcInfo();if(btn){btn.classList.remove('hit');void btn.offsetWidth;btn.classList.add('hit');setTimeout(()=>btn.classList.remove('hit'),220)}}
+function setParc(m){parcMode=m;setTimeout(lancResumo,0);if($('pm0')){$('pm0').className=m?'':'on';$('pm1').className=m?'on':'';$('wp').style.display=m?'':'none';if(m&&(+$('lp').value||0)<2)$('lp').value=2;parcInfo();if(m)$('lp').focus()}}
+function qvAdd(btn,x){const e=$('lv');if(!e)return;const cur=num(e.value);moneySet(e,(isNaN(cur)?0:cur)+x);parcInfo();lancResumo();if(btn){btn.classList.remove('hit');void btn.offsetWidth;btn.classList.add('hit');setTimeout(()=>btn.classList.remove('hit'),220)}}
 function parcInfo(){transfInfo();const e=$('pinfo');if(!e)return;if($('ldv_nome'))divInfo('ldv_','lv');const v=num($('lv').value),n=parcMode?Math.max(0,+$('lp').value||0):1;
  if(!(v>0)){e.textContent=parcMode?'Informe o valor total e a quantidade de parcelas.':'';return}
  if(!parcMode){e.innerHTML=`💵 À vista: <b>${fm(v)}</b> em um único lançamento.`;return}
@@ -3666,7 +3716,7 @@ function transfInfo(){const e=$('lsaldo'),d=$('ldsaldo');if(!e)return;const T=$(
 function tfInfo(id){const l=db.lanc.find(x=>x.id==id);if(!l)return;const v=num(($('tfv')||{}).value)||0,o=db.contas.find(x=>x.id==($('tfo')||{}).value),dst=db.contas.find(x=>x.id==($('tfd')||{}).value);const eo=$('tfsaldo'),ed=$('tfdsaldo');const linha=(c,antes,dep)=>c?`Saldo de <b>${E(c.nome)}</b>: ${fm(antes)}${v>0?` → <span>fica</span> <b class="${dep<0?'r':''}">${fm(dep)}</b>${dep<0?' <span class="r">⚠️ passa do saldo — fica negativo, mas dá pra transferir mesmo assim</span>':''}`:''}`:'';if(eo){const antes=o?Math.round((saldoConta(o)+(o.id==l.conta?l.valor:0))*100)/100:0;eo.innerHTML=linha(o,antes,Math.round((antes-v)*100)/100)}if(ed){const antes=dst?Math.round((saldoConta(dst)-(dst.id==l.dest?l.valor:0))*100)/100:0;ed.innerHTML=linha(dst,antes,Math.round((antes+v)*100)/100)}}
 function ltChg(){const T=$('lt').value=='T',a=$('la'),pv=a.value;if($('wdiv'))$('wdiv').style.display=$('lt').value=='D'?'':'none';$('wc').style.display=T?'none':'';$('wm').style.display=T?'none':'';$('wp').style.display=T||!parcMode?'none':'';$('pinfo').style.display=T?'none':'';parcInfo();$('wd').style.display=T?'':'none';$('lbA').textContent=T?'Conta de origem':'Conta / cartão';a.innerHTML=T?contasOptNC(pv):contasOpt(pv);
  if(T){const dd=$('ldst');dd.innerHTML=contasOptNC();const o=ncontas().find(c=>c.id!=a.value);if(o)dd.value=o.id}
- pagoPadrao();
+ pagoPadrao();lancResumo();
  $('vz').textContent=T?'⇅ Transferência: só move saldo entre contas, não conta como receita nem despesa.':'⌨️ Enter avança para o próximo campo e, no último, salva.';transfInfo()}
 function goTransf(id){tab='lanc';subOn=false;$('submenu').className='';render();$('lt').value='T';ltChg();if(id)$('la').value=id;const o=ncontas().find(c=>c.id!=$('la').value);if(o)$('ldst').value=o.id;transfInfo();window.scrollTo(0,0)}
 function editT(id){const l=db.lanc.find(x=>x.id==id);mdShow(`<b>⇅ Editar transferência</b><div class="f" style="margin:10px 0"><div><label>Origem</label><select id="tfo" onchange="tfInfo(${Q(id)})">${contasOptNC(l.conta)}</select><p id="tfsaldo" class="m" style="margin:4px 0 0"></p></div><div><label>Destino</label><select id="tfd" onchange="tfInfo(${Q(id)})">${contasOptNC(l.dest)}</select><p id="tfdsaldo" class="m" style="margin:4px 0 0"></p></div><div><label>Valor</label><input id="tfv" inputmode="decimal" data-money="1" value="${String(l.valor).replace('.',',')}" oninput="tfInfo(${Q(id)})"></div><div><label>Data</label><input id="tfdt" type="date" value="${l.data}"></div><div style="grid-column:1/-1"><label>Descrição</label><input id="tfs" value="${E(l.desc)}"></div></div><button class="b" onclick="saveT(${Q(id)})">Salvar</button> <button class="b s" onclick="mdClose()">Cancelar</button> <button class="x" onclick="mdClose();del(${Q(id)})">🗑 Excluir</button>`);tfInfo(id)}
