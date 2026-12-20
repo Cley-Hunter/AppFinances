@@ -38,8 +38,8 @@ button.b.s{background:var(--o);color:var(--t);border:1px solid var(--b)}
 .fotoBtn small{color:var(--m);font-size:12.5px}
 .fotoBtn.sm{min-height:48px;padding:8px 12px;gap:9px;border-width:1.5px;border-radius:12px}.fotoBtn.sm .ic{font-size:19px}.fotoBtn.sm b{font-size:13.5px}.fotoBtn.sm small{font-size:11.5px}
 .lancSec{padding:14px 0;border-top:1px solid var(--o)}.lancSec:first-child{padding-top:2px;border-top:0}.lancSec>h3{margin:0 0 12px;font-size:15px;font-weight:800}
-.lancGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.lancGrid>*{min-width:0}.lancGrid input,.lancGrid select{min-width:0}.lancGrid .full{grid-column:1/-1}
-@media(max-width:380px){.lancGrid{grid-template-columns:1fr}}
+.lancGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}.lancGrid>*{min-width:0;max-width:100%}.lancGrid input,.lancGrid select{min-width:0;max-width:100%;width:100%}.lancGrid .full{grid-column:1/-1}
+@media(max-width:560px){.lancGrid{grid-template-columns:minmax(0,1fr)}.lancGrid #wpago label{padding-top:2px!important}}
 #lv{font-size:30px;font-weight:850;text-align:center;padding:12px 8px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .lancCats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lancCats button{background:var(--n);color:var(--t);border:1px solid var(--b);border-radius:999px;padding:7px 11px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;min-height:36px}
 .lancCats button.on{background:var(--s);border-color:var(--at);color:var(--at)}
@@ -2020,17 +2020,17 @@ function render(){
  if(tab=='dash')h=monthBar()+dashHtml(L);
  if(tab=='acerto')h=monthBar()+acertoCard(ym,1);
  if(tab=='lanc')h=monthBar()+`<div class="lancbar"><button class="b" onclick="voz()">${t('p1.falar')}</button><button class="b s" onclick="voz(1)">${t('p1.frase')}</button><button class="b s" onclick="openScan()">${t('p1.boleto')}</button></div><div class="card"><div onkeydown="fk(event)">
-<div class="lancSec"><h3>1 · O que foi e quanto?</h3><div class="seg lancTipos" role="group" aria-label="Tipo de lançamento"><button type="button" id="ltD" class="on" onclick="lancTipo('D')">Despesa</button><button type="button" id="ltR" onclick="lancTipo('R')">Receita</button><button type="button" id="ltT" onclick="lancTipo('T')">Transferência</button><button type="button" id="ltE" onclick="lancTipo('E')">Estorno</button></div><p id="ltipoNota" class="m" style="margin:8px 0 0"></p><select id="lt" onchange="ltChg()" style="display:none" aria-hidden="true" tabindex="-1"><option value="D">Despesa</option><option value="R">Receita</option><option value="T">Transferência</option><option value="E">Estorno</option></select>
+<div class="lancSec"><div class="seg lancTipos" role="group" aria-label="Tipo de lançamento"><button type="button" id="ltD" class="on" onclick="lancTipo('D')">Despesa</button><button type="button" id="ltR" onclick="lancTipo('R')">Receita</button><button type="button" id="ltT" onclick="lancTipo('T')">Transferência</button><button type="button" id="ltE" onclick="lancTipo('E')">Estorno</button></div><p id="ltipoNota" class="m" style="margin:8px 0 0"></p><select id="lt" onchange="ltChg()" style="display:none" aria-hidden="true" tabindex="-1"><option value="D">Despesa</option><option value="R">Receita</option><option value="T">Transferência</option><option value="E">Estorno</option></select>
 <div style="margin-top:12px"><label>Valor (total)</label><input id="lv" inputmode="decimal" data-money="1" placeholder="0,00" oninput="parcInfo();lancResumo()"><div class="qv" style="margin-top:6px">${[10,20,50,100].map(x=>`<button type="button" onclick="qvAdd(this,${x})">${csym()} ${x}</button>`).join('')}</div></div>
 <div style="margin-top:12px"><label>Descrição</label><input id="ls" list="dl" autocomplete="off" oninput="sugCat();lancResumo()" onchange="auto();lancResumo()" placeholder="Ex.: mercado, luz, salário"><p id="sug" class="m" style="margin:4px 0 0"></p><datalist id="dl">${dlist()}</datalist></div>
 <div id="wc" style="margin-top:12px"><label>Categoria</label><div class="lancCats" id="lcats">${lancCatsHtml()}</div><div style="display:flex;gap:4px;margin-top:8px"><select id="lc" onchange="this.dataset.manual='1';lancResumo()">${opt(cats(),'Outros')}</select><button class="b s" type="button" onclick="newCat('lc')" title="Nova categoria">＋</button></div></div></div>
-<div class="lancSec"><h3>2 · Quando e onde?</h3><div class="lancGrid">
+<div class="lancSec"><div class="lancGrid">
 <div><label>Data</label><input id="ld" type="date" value="${ds(new Date())}" onchange="parcInfo();pagoPadrao();lancResumo()"></div>
 <div><label id="lbA">Conta / cartão</label><select id="la" onchange="pagoPadrao();transfInfo();lancResumo()">${contasOpt()}</select><p id="lsaldo" class="m" style="margin:4px 0 0;display:none"></p></div>
 <div id="wd" style="display:none"><label>Conta de destino</label><select id="ldst" onchange="transfInfo();lancResumo()"></select><p id="ldsaldo" class="m" style="margin:4px 0 0"></p></div>
 <div id="wpago" style="${(db.contas.find(c=>c.tipo!='Cartão')||db.contas[0]||{}).tipo=='Cartão'?'display:none':''}"><label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--t);font-weight:700;padding-top:22px"><input id="lpago" type="checkbox" checked style="width:auto" onchange="lancResumo()"> <span id="lpagoLab">Já pago</span></label></div>
 </div><p id="lstatus" class="m" style="margin:8px 0 0"></p></div>
-<div class="lancSec" id="lsec3"><h3 id="lsec3h" style="display:none">3 · Como vai pagar?</h3>
+<div class="lancSec" id="lsec3"><h3 id="lsec3h" style="display:none">Como vai pagar?</h3>
 <div id="wm"><div class="seg" role="group" aria-label="À vista ou parcelado"><button type="button" id="pm0" class="on" onclick="setParc(0)">À vista</button><button type="button" id="pm1" onclick="setParc(1)">Parcelado</button></div></div>
 <div id="wp" style="display:none;margin-top:10px"><label>Quantidade de parcelas</label><input id="lp" type="number" min="2" max="420" value="2" oninput="parcInfo();lancResumo()"></div>
 <p id="pinfo" class="m" style="margin:8px 0 0"></p>
