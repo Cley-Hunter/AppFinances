@@ -13,9 +13,8 @@ header img{width:32px;height:32px;border-radius:8px}header b{flex:1;font-size:16
 header button{position:relative;background:var(--n);color:var(--t);border:0;border-radius:8px;padding:8px 10px;cursor:pointer;font-size:15px}
 #bn{position:absolute;top:-5px;right:-5px;background:var(--r);color:#fff;border-radius:10px;font:700 11px sans-serif;padding:2px 6px}
 #bnd{position:absolute;bottom:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:var(--a);border:2px solid var(--p)}
-.lancbar{position:sticky;top:calc(env(safe-area-inset-top) + 106px);z-index:12;display:flex;gap:8px;padding:8px 0;background:var(--bg)}
+.lancbar{display:flex;gap:8px;padding:2px 0 10px}
 .lancbar button{flex:1}
-@media(max-width:700px){.lancbar{top:calc(env(safe-area-inset-top) + 54px)}}
 #bp{display:none;position:fixed;top:58px;right:8px;width:min(380px,calc(100vw - 16px));max-height:70vh;overflow:auto;background:var(--p);border:1px solid var(--b);border-radius:12px;padding:12px;box-shadow:0 10px 30px #0006;z-index:18}#bp.on{display:block}
 main{max-width:1000px;margin:auto;padding:12px}
 nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--b);position:relative}
@@ -39,7 +38,7 @@ button.b.s{background:var(--o);color:var(--t);border:1px solid var(--b)}
 .fotoBtn small{color:var(--m);font-size:12.5px}
 .fotoBtn.sm{min-height:48px;padding:8px 12px;gap:9px;border-width:1.5px;border-radius:12px}.fotoBtn.sm .ic{font-size:19px}.fotoBtn.sm b{font-size:13.5px}.fotoBtn.sm small{font-size:11.5px}
 .lancSec{padding:14px 0;border-top:1px solid var(--o)}.lancSec:first-child{padding-top:2px;border-top:0}.lancSec>h3{margin:0 0 12px;font-size:15px;font-weight:800}
-.lancGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.lancGrid .full{grid-column:1/-1}
+.lancGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.lancGrid>*{min-width:0}.lancGrid input,.lancGrid select{min-width:0}.lancGrid .full{grid-column:1/-1}
 @media(max-width:380px){.lancGrid{grid-template-columns:1fr}}
 #lv{font-size:30px;font-weight:850;text-align:center;padding:12px 8px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .lancCats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lancCats button{background:var(--n);color:var(--t);border:1px solid var(--b);border-radius:999px;padding:7px 11px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;min-height:36px}
@@ -2031,7 +2030,7 @@ function render(){
 <div id="wd" style="display:none"><label>Conta de destino</label><select id="ldst" onchange="transfInfo();lancResumo()"></select><p id="ldsaldo" class="m" style="margin:4px 0 0"></p></div>
 <div id="wpago" style="${(db.contas.find(c=>c.tipo!='Cartão')||db.contas[0]||{}).tipo=='Cartão'?'display:none':''}"><label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--t);font-weight:700;padding-top:22px"><input id="lpago" type="checkbox" checked style="width:auto" onchange="lancResumo()"> <span id="lpagoLab">Já pago</span></label></div>
 </div><p id="lstatus" class="m" style="margin:8px 0 0"></p></div>
-<div class="lancSec"><h3>3 · Como vai pagar?</h3>
+<div class="lancSec" id="lsec3"><h3 id="lsec3h" style="display:none">3 · Como vai pagar?</h3>
 <div id="wm"><div class="seg" role="group" aria-label="À vista ou parcelado"><button type="button" id="pm0" class="on" onclick="setParc(0)">À vista</button><button type="button" id="pm1" onclick="setParc(1)">Parcelado</button></div></div>
 <div id="wp" style="display:none;margin-top:10px"><label>Quantidade de parcelas</label><input id="lp" type="number" min="2" max="420" value="2" oninput="parcInfo();lancResumo()"></div>
 <p id="pinfo" class="m" style="margin:8px 0 0"></p>
@@ -3701,11 +3700,11 @@ function lancResumo(){const e=$('lresumo');if(!e)return;const T=$('lt')?$('lt').
  const status=cartao?'abatendo a fatura aberta':pago?(T=='R'||T=='E'?'já recebido':'já pago'):'pendente';
  e.innerHTML=`<b>Confira:</b> ${T=='E'?'estorno de ':''}${E(desc||'Lançamento')} · <b>${fm(v)}</b>${parc} · ${E(T=='E'?'Estorno':cat)} · ${E(conta?conta.nome:'—')} · ${quando}, ${status}.`}
 let parcMode=0;
-function setParc(m){parcMode=m;setTimeout(lancResumo,0);if($('pm0')){$('pm0').className=m?'':'on';$('pm1').className=m?'on':'';$('wp').style.display=m?'':'none';if(m&&(+$('lp').value||0)<2)$('lp').value=2;parcInfo();if(m)$('lp').focus()}}
+function setParc(m){parcMode=m;const _h=$('lsec3h');if(_h)_h.style.display=m?'':'none';setTimeout(lancResumo,0);if($('pm0')){$('pm0').className=m?'':'on';$('pm1').className=m?'on':'';$('wp').style.display=m?'':'none';if(m&&(+$('lp').value||0)<2)$('lp').value=2;parcInfo();if(m)$('lp').focus()}}
 function qvAdd(btn,x){const e=$('lv');if(!e)return;const cur=num(e.value);moneySet(e,(isNaN(cur)?0:cur)+x);parcInfo();lancResumo();if(btn){btn.classList.remove('hit');void btn.offsetWidth;btn.classList.add('hit');setTimeout(()=>btn.classList.remove('hit'),220)}}
 function parcInfo(){transfInfo();const e=$('pinfo');if(!e)return;if($('ldv_nome'))divInfo('ldv_','lv');const v=num($('lv').value),n=parcMode?Math.max(0,+$('lp').value||0):1;
  if(!(v>0)){e.textContent=parcMode?'Informe o valor total e a quantidade de parcelas.':'';return}
- if(!parcMode){e.innerHTML=`💵 À vista: <b>${fm(v)}</b> em um único lançamento.`;return}
+ if(!parcMode){e.textContent='';return}
  if(n<2){e.textContent='Informe pelo menos 2 parcelas.';return}
  if(n>420){e.textContent=t('p1.parcMax');return}
  const vals=splitVals(v,n),cada=vals[0],ult=vals[n-1],d=$('ld').value||ds(new Date()),m0=d.slice(0,7);
@@ -3715,7 +3714,7 @@ function editPagoInfo(){const c=db.contas.find(x=>x.id==($('ea')||{}).value),car
 function saldoLinha(c,v,delta){if(!c)return '';const s=saldoConta(c),dep=Math.round((s+delta)*100)/100;return `Saldo de <b>${E(c.nome)}</b>: ${fm(s)}${v>0?` → <span>fica</span> <b class="${dep<0?'r':''}">${fm(dep)}</b>${dep<0?' <span class="r">⚠️ passa do saldo — fica negativo, mas dá pra transferir mesmo assim</span>':''}`:''}`}
 function transfInfo(){const e=$('lsaldo'),d=$('ldsaldo');if(!e)return;const T=$('lt')&&$('lt').value=='T';e.style.display=T?'':'none';if(!T){e.innerHTML='';if(d)d.innerHTML='';return}const v=num(($('lv')||{}).value)||0,o=db.contas.find(x=>x.id==($('la')||{}).value),dst=db.contas.find(x=>x.id==($('ldst')||{}).value);e.innerHTML=saldoLinha(o,v,-v);if(d)d.innerHTML=saldoLinha(dst,v,v)}
 function tfInfo(id){const l=db.lanc.find(x=>x.id==id);if(!l)return;const v=num(($('tfv')||{}).value)||0,o=db.contas.find(x=>x.id==($('tfo')||{}).value),dst=db.contas.find(x=>x.id==($('tfd')||{}).value);const eo=$('tfsaldo'),ed=$('tfdsaldo');const linha=(c,antes,dep)=>c?`Saldo de <b>${E(c.nome)}</b>: ${fm(antes)}${v>0?` → <span>fica</span> <b class="${dep<0?'r':''}">${fm(dep)}</b>${dep<0?' <span class="r">⚠️ passa do saldo — fica negativo, mas dá pra transferir mesmo assim</span>':''}`:''}`:'';if(eo){const antes=o?Math.round((saldoConta(o)+(o.id==l.conta?l.valor:0))*100)/100:0;eo.innerHTML=linha(o,antes,Math.round((antes-v)*100)/100)}if(ed){const antes=dst?Math.round((saldoConta(dst)-(dst.id==l.dest?l.valor:0))*100)/100:0;ed.innerHTML=linha(dst,antes,Math.round((antes+v)*100)/100)}}
-function ltChg(){const T=$('lt').value=='T',ES=$('lt').value=='E',a=$('la'),pv=a.value;if($('wdiv'))$('wdiv').style.display=$('lt').value=='D'?'':'none';$('wc').style.display=(T||ES)?'none':'';$('wm').style.display=T?'none':'';$('wp').style.display=T||!parcMode?'none':'';$('pinfo').style.display=T?'none':'';parcInfo();$('wd').style.display=T?'':'none';$('lbA').textContent=T?'Conta de origem':'Conta / cartão';a.innerHTML=T?contasOptNC(pv):contasOpt(pv);
+function ltChg(){const T=$('lt').value=='T',ES=$('lt').value=='E',a=$('la'),pv=a.value;if($('wdiv'))$('wdiv').style.display=$('lt').value=='D'?'':'none';$('wc').style.display=(T||ES)?'none':'';if(T||ES){parcMode=0;const _h=$('lsec3h');if(_h)_h.style.display='none';if($('pm0')){$('pm0').className='on';$('pm1').className=''}}$('wm').style.display=(T||ES)?'none':'';$('wp').style.display=(T||ES)||!parcMode?'none':'';$('pinfo').style.display=(T||ES)?'none':'';const _sm=document.querySelector('#lextra>summary');if(_sm)_sm.textContent=$('lt').value=='D'?'Mais opções · tags, foto e divisão':'Mais opções · tags e foto';parcInfo();$('wd').style.display=T?'':'none';$('lbA').textContent=T?'Conta de origem':'Conta / cartão';a.innerHTML=T?contasOptNC(pv):contasOpt(pv);
  if(T){const dd=$('ldst');dd.innerHTML=contasOptNC();const o=ncontas().find(c=>c.id!=a.value);if(o)dd.value=o.id}
  pagoPadrao();lancResumo();
  $('vz').textContent=T?'⇅ Transferência: só move saldo entre contas, não conta como receita nem despesa.':ES?'↩️ Estorno: abate a despesa/fatura, sem virar receita comum.':'⌨️ Enter avança para o próximo campo e, no último, salva.';transfInfo()}
