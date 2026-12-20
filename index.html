@@ -1618,24 +1618,7 @@ function acertoRmDiv(id){const l=db.lanc.find(x=>x.id==id);if(!l||!l.div)return;
   const x=db.lanc.find(y=>y.id==id);if(!x||!x.div)return;const snap=JSON.parse(JSON.stringify(x.div));
   delete x.div;x.t=0;save();render();
   toast('Divisão removida.','Desfazer',()=>{const y=db.lanc.find(z=>z.id==id);if(y){y.div=snap;y.t=0;save();render();toast('Exclusão desfeita ✓')}})})}
-function acertoDel(id){const l=db.lanc.find(x=>x.id==id);if(!l)return;
- if(sibs(l).length<=1)return del(id);
- const parc=kind(l)=='P',rot=parc?['Somente esta parcela','Esta e as próximas parcelas','Todas as parcelas']:['Somente esta ocorrência','Esta e as próximas ocorrências','Todas as ocorrências'];
- const btn=(m,txt)=>`<button class="b s" style="width:100%;text-align:left;margin-top:8px;min-height:44px;color:var(--r)" onclick="acertoDelGo(${Q(id)},${m})">🗑 ${txt}</button>`;
- mdShow(`<b>Excluir lançamento</b><p class="m" style="margin:8px 0 2px">${parc?'Este gasto é parcelado. O que você quer excluir?':'Este lançamento se repete todo mês. O que você quer excluir?'}</p>`
- +btn(1,rot[0])+btn(2,rot[1])+btn(3,rot[2])
- +`<button class="b s" style="width:100%;text-align:left;margin-top:8px;min-height:44px" onclick="mdClose()">Cancelar</button>`)}
-function acertoDelGo(id,mode){const l=db.lanc.find(x=>x.id==id);if(!l)return mdClose();
- const all=sibs(l).slice().sort((a,b)=>a.data<b.data?-1:1),i0=all.findIndex(x=>x.id==id);
- const T=mode==1?[l]:mode==2?all.slice(i0):all,ids=T.map(x=>x.id);
- const snaps=T.map(x=>JSON.parse(JSON.stringify(x))),refsNovo=T.filter(x=>x.ref&&!db.skip.includes(x.ref)).map(x=>x.ref);
- const agora=Date.now();refsNovo.forEach(r=>addSkip(r));
- ids.forEach(i=>db.del[i]=agora);db.lanc=db.lanc.filter(x=>!ids.includes(x.id));
- mdClose();save();render();
- toast(ids.length>1?'Lançamentos excluídos.':'Lançamento excluído.','Desfazer',()=>{
-  snaps.forEach(s=>{if(!db.lanc.some(x=>x.id==s.id)){s.t=0;db.lanc.push(s)}});
-  refsNovo.forEach(r=>rmSkip(r));
-  save();render();toast('Exclusão desfeita ✓')})}
+function acertoDel(id){del(id)}
 /* WhatsApp: no celular usa o esquema do app (whatsapp://) — o wa.me sem número
    abre tela branca no navegador embutido do PWA no iPhone. No computador, WhatsApp Web.
    Se o app não abrir (não instalado), oferece copiar a mensagem em vez de tela branca. */
@@ -1888,7 +1871,7 @@ function cardRetGo(){if(!_cardRet)return false;const r=_cardRet;_cardRet=null;ve
 function editCardItem(id){cardRetSave();const r=_cardRet;edit(id);_cardRet=$('ev')?r:null}
 function payCard(cid,k){cardRetSave();_payRet=_cardRet;payInv(cid,k);if($('ctabs')){_cardRet=null;_payRet=null}else if($('pi_c')){_cardRet=_payRet;_payRet=null}}
 function editCancel(){if(!cardRetGo())mdClose()}
-function editDel(id){if(_cardRet)del(id);else{mdClose();del(id)}}
+function editDel(id){const mode=$('eg')?+$('eg').value:0;if(_cardRet)del(id,mode);else{mdClose();del(id,mode)}}
 function cardsBox(){const sm=cartoesResumo();return sm.n?cardHead('💳 Todos os cartões',sm,{f:sm.feDue?'a pagar · vence a partir de '+dmy(sm.feDue):'nenhuma fechada pendente',o:(sm.abDue?'ainda aberta · vence a partir de '+dmy(sm.abDue):'nada em aberto')+(sm.ab<0?' · '+t('p1.credito',{v:fm(-sm.ab)}):''),l:'soma dos limites livres'}):''}
 /* Ideias dos bancos no Inicio: chips de contas/cartoes trocam o hero num
    toque (Todos = saldo disponivel consolidado, cofrinho fora), dias
@@ -2678,12 +2661,63 @@ function add(){const v=num($('lv').value),nBruto=parcMode?Math.max(0,Math.floor(
  const _tg=parseTags(($('ltags')||{}).value);if(_tg.length)criados.forEach(id=>{const x=db.lanc.find(y=>y.id==id);if(x)x.tags=_tg});if(_fotoPend&&criados[0]){const x=db.lanc.find(y=>y.id==criados[0]);if(x){x.foto=1;fotoSalvar(criados[0],_fotoPend)}_fotoPend=null}
   const k={t:$('lt').value,d,a:$('la').value};save();render();if(dv)toastDivSalvo(criados[0],'Lançamento salvo ✓',()=>{const T=Date.now();criados.forEach(id=>db.del[id]=T);db.lanc=db.lanc.filter(l=>!criados.includes(l.id));save();render();toast('Desfeito ✓')});else toast(n>1?`Lançado em ${n}x de ${fm(each)}${vals[n-1]!=each?' (última de '+fm(vals[n-1])+')':''}.`:'Lançamento salvo.');$('lt').value=k.t;ltChg();$('ld').value=k.d;$('la').value=k.a;pagoPadrao();lancResumo();$('lv').focus();if(typeof _vozFila!=='undefined'&&_vozFila.length){const nx=_vozFila;_vozFila=[];setTimeout(()=>vozConfirm(nx,_vozTexto),50)}}
 function tog(id){const l=db.lanc.find(x=>x.id==id);if(!l)return;l.pago=!l.pago;l.t=0;save();render();toast(l.pago?(l.tipo=='R'?'Recebido ✓':'Pago ✓'):'Marcado como pendente','Desfazer',()=>{const x=db.lanc.find(y=>y.id==id);if(x){x.pago=!x.pago;x.t=0;save();render()}})}
-function del(id){const l=db.lanc.find(x=>x.id==id);if(!l){_cardRet=null;return}const ret=_cardRet;askConfirm('Excluir lançamento','Excluir "'+l.desc+'"?'+(l.fatK?' A fatura do cartão voltará a ficar em aberto.':''),'Excluir',()=>{delGo(id);if(ret){_cardRet=ret;cardRetGo()}},ret?()=>{_cardRet=ret;cardRetGo()}:null)}
-function delGo(id){const l=db.lanc.find(x=>x.id==id);if(!l)return;
- const snap=JSON.parse(JSON.stringify(l)),afetados=db.lanc.filter(x=>x.payId==id).map(x=>({id:x.id,payConta:x.payConta,payData:x.payData})),pags=db.pag.filter(q=>q.lanc==id).map(q=>JSON.parse(JSON.stringify(q))),skipNovo=!!(l.ref&&!db.skip.includes(l.ref));
- if(l.fatK){const T=Date.now();db.lanc.forEach(x=>{if(x.payId==id){x.pago=false;delete x.payConta;delete x.payData;delete x.payId;x.t=0}});db.pag.filter(q=>q.lanc==id).forEach(q=>db.del[q.id]=T);db.pag=db.pag.filter(q=>q.lanc!=id)}
- if(skipNovo)addSkip(l.ref);db.del[id]=Date.now();db.lanc=db.lanc.filter(x=>x.id!=id);save();render();
- toast('Lançamento excluído.','Desfazer',()=>{if(db.lanc.some(x=>x.id==id))return;snap.t=0;db.lanc.push(snap);afetados.forEach(a=>{const x=db.lanc.find(y=>y.id==a.id);if(x){x.pago=true;x.payConta=a.payConta;x.payData=a.payData;x.payId=id;x.t=0}});pags.forEach(q=>{if(!db.pag.some(y=>y.id==q.id)){q.t=0;db.pag.push(q)}});if(skipNovo)rmSkip(snap.ref);save();render();toast('Exclusão desfeita ✓')})}
+/* Exclusão com escopo: parcelado/recorrente pergunta Somente esta /
+   Esta e as próximas / Todas (no Editar, vale o "Aplicar alterações em"
+   já escolhido). Tombstone em db.del e skip em db.skip para a ocorrência
+   excluída não regenerar nem voltar pela sincronização; Desfazer restaura
+   exatamente o que o escopo removeu. */
+function del(id,mode){const l=db.lanc.find(x=>x.id==id);if(!l){_cardRet=null;return}const ret=_cardRet;
+ const all=sibs(l).slice().sort((a,b)=>a.data<b.data?-1:1),parc=kind(l)=='P';
+ const rot=parc?['Somente esta parcela','Esta e as próximas parcelas','Todas as parcelas']:['Somente esta ocorrência','Esta e as próximas ocorrências','Todas as ocorrências'];
+ if(all.length>1&&!mode){
+  const btn=(m,txt)=>`<button class="b s" style="width:100%;text-align:left;margin-top:8px;min-height:44px;color:var(--r)" onclick="del(${Q(id)},${m})">🗑 ${txt}</button>`;
+  mdShow(`<b>Excluir lançamento</b><p class="m" style="margin:8px 0 2px">${parc?'Este gasto é parcelado. O que você quer excluir?':'Este lançamento se repete todo mês. O que você quer excluir?'}</p>`
+  +btn(1,rot[0])+btn(2,rot[1])+btn(3,rot[2])
+  +`<button class="b s" style="width:100%;text-align:left;margin-top:8px;min-height:44px" onclick="delCancel()">Cancelar</button>`);
+  _cardRet=ret;return}
+ const m=mode||1,i0=all.findIndex(x=>x.id==id),n=m==1?1:m==2?all.length-i0:all.length;
+ const msg=(n>1?'Excluir '+rot[m-1].toLowerCase()+' de "'+base(l.desc)+'" ('+n+' lançamentos)?':'Excluir "'+l.desc+'"?')+(l.fatK?' A fatura do cartão voltará a ficar em aberto.':'');
+ askConfirm('Excluir lançamento',msg,'Excluir',()=>{delGo(id,m);if(ret){_cardRet=ret;cardRetGo()}},ret?()=>{_cardRet=ret;cardRetGo()}:null)}
+function delCancel(){if(!cardRetGo())mdClose()}
+function delGo(id,mode){const l=db.lanc.find(x=>x.id==id);if(!l)return;
+ const all=sibs(l).slice().sort((a,b)=>a.data<b.data?-1:1),i0=all.findIndex(x=>x.id==id),m=mode||1;
+ const T=m==1?[l]:m==2?all.slice(i0):all,ids=T.map(x=>x.id);
+ const snaps=T.map(x=>JSON.parse(JSON.stringify(x)));
+ const refsNovo=[...new Set(T.filter(x=>x.ref&&!db.skip.includes(x.ref)).map(x=>x.ref))];
+ /* Pagamento de fatura dentro do escopo: reabre os itens ligados a ele.
+    Item de fatura paga dentro do escopo: a saída do pagamento recalcula. */
+ const fatIds=ids.filter(i=>{const x=db.lanc.find(y=>y.id==i);return x&&x.fatK});
+ const afetados=db.lanc.filter(x=>fatIds.includes(x.payId)&&!ids.includes(x.id)).map(x=>({id:x.id,payConta:x.payConta,payData:x.payData,payId:x.payId}));
+ const pags=db.pag.filter(q=>fatIds.includes(q.lanc)).map(q=>JSON.parse(JSON.stringify(q)));
+ const payIds=[...new Set(T.filter(x=>x.pago&&x.payId&&!fatIds.includes(x.payId)).map(x=>x.payId))];
+ const paySnaps=payIds.map(pid=>db.lanc.find(x=>x.id==pid)).filter(Boolean).map(x=>JSON.parse(JSON.stringify(x)));
+ const pagSnaps=db.pag.filter(q=>payIds.includes(q.lanc)).map(q=>JSON.parse(JSON.stringify(q)));
+ /* Recorrente: Todas remove o modelo; Esta e as próximas encerra o modelo
+    no mês anterior, para não gerar de novo além do horizonte. */
+ const rec=l.rec?db.rec.find(r=>r.id==l.rec):null,recSnap=rec?JSON.parse(JSON.stringify(rec)):null;
+ let recRemovido=false;
+ const agora=Date.now();
+ if(rec&&m==3){db.del[rec.id]=agora;db.rec=db.rec.filter(r=>r.id!=rec.id);recRemovido=true}
+ else if(rec&&m==2){const fim=addM(l.data.slice(0,7),-1);
+  if(fim<rec.inicio){db.del[rec.id]=agora;db.rec=db.rec.filter(r=>r.id!=rec.id);recRemovido=true}
+  else{rec.fim=fim;rec.t=0}}
+ if(fatIds.length){db.lanc.forEach(x=>{if(fatIds.includes(x.payId)){x.pago=false;delete x.payConta;delete x.payData;delete x.payId;x.t=0}});
+  db.pag.filter(q=>fatIds.includes(q.lanc)).forEach(q=>db.del[q.id]=agora);db.pag=db.pag.filter(q=>!fatIds.includes(q.lanc))}
+ refsNovo.forEach(r=>addSkip(r));
+ ids.forEach(i=>db.del[i]=agora);db.lanc=db.lanc.filter(x=>!ids.includes(x.id));
+ if(payIds.length)reconciliaPagamentos(payIds);
+ save();render();
+ toast(ids.length>1?'Lançamentos excluídos.':'Lançamento excluído.','Desfazer',()=>{
+  snaps.forEach(sn=>{if(!db.lanc.some(x=>x.id==sn.id)){sn.t=0;db.lanc.push(sn)}});
+  afetados.forEach(a=>{const x=db.lanc.find(y=>y.id==a.id);if(x){x.pago=true;x.payConta=a.payConta;x.payData=a.payData;x.payId=a.payId;x.t=0}});
+  pags.forEach(q=>{if(!db.pag.some(y=>y.id==q.id)){q.t=0;db.pag.push(q)}});
+  paySnaps.forEach(sn=>{const x=db.lanc.find(y=>y.id==sn.id);if(x)Object.assign(x,JSON.parse(JSON.stringify(sn)),{t:0});else{sn.t=0;db.lanc.push(sn)}});
+  pagSnaps.forEach(q=>{const x=db.pag.find(y=>y.id==q.id);if(x)Object.assign(x,JSON.parse(JSON.stringify(q)),{t:0});else{q.t=0;db.pag.push(q)}});
+  if(recSnap){const r=db.rec.find(x=>x.id==recSnap.id);
+   if(r)Object.assign(r,JSON.parse(JSON.stringify(recSnap)),{t:0});
+   else if(recRemovido){recSnap.t=0;db.rec.push(recSnap)}}
+  refsNovo.forEach(r=>rmSkip(r));
+  save();render();toast('Exclusão desfeita ✓')})}
 function repetir(id){const l=db.lanc.find(x=>x.id==id);if(!l)return;tab='lanc';subOn=false;$('submenu').className='';render();
  $('lt').value=l.estorno?'E':l.tipo;ltChg();moneySet($('lv'),l.valor);$('ls').value=base(l.desc);$('ld').value=ds(new Date());
  if(l.tipo=='T'){$('la').value=l.conta;const o=ncontas().find(c=>c.id==l.dest);if(o)$('ldst').value=l.dest;transfInfo()}
