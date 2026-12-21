@@ -1446,7 +1446,7 @@ async function cdiAtualizar(forcar){const cs=db.contas.filter(c=>c.tipo=='Invest
  if(!cs.length||_cdiBusy||typeof fetch==='undefined')return false;
  if(!forcar&&Date.now()-_cdiUltimaBusca<3600000)return false;
  if(typeof navigator!=='undefined'&&navigator.onLine===false)return false;
- _cdiBusy=true;_cdiUltimaBusca=Date.now();
+ _cdiBusy=true;
  try{const hoje=ds(new Date()),d14=new Date();d14.setDate(d14.getDate()-14);
   let ini=ds(d14);cs.forEach(c=>{if(c.cdiUltimo&&c.cdiUltimo<ini)ini=c.cdiUltimo});
   const br=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
@@ -1455,21 +1455,39 @@ async function cdiAtualizar(forcar){const cs=db.contas.filter(c=>c.tipo=='Invest
   const taxas=dados.map(x=>({data:String(x.data).split('/').reverse().join('-'),valor:parseFloat(String(x.valor).replace(',','.'))}))
    .filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.data)&&x.valor>0).sort((a,b)=>a.data<b.data?-1:1);
   if(!taxas.length)return false;
-  const ult=taxas[taxas.length-1];
+  const ult=taxas[taxas.length-1];_cdiUltimaBusca=Date.now();
   try{localStorage.setItem('fin_cdi',JSON.stringify(ult))}catch(e){}
   let mudou=false;
   cs.forEach(c=>{let acum=+c.cdiAcum||0;
+   /* A taxa de um dia util so sai na serie do BCB no dia seguinte (segunda
+      de manha a ultima e a de sexta). Para o rendimento ir atualizando ao
+      abrir, o dia util ja decorrido entra provisorio com a ultima taxa
+      oficial (hist prov:1); quando a oficial sai, ela substitui o
+      provisorio pela diferenca — sem duplicar. Provisorio em feriado
+      (dia ausente da serie ja passada) e estornado. */
    taxas.forEach(x=>{if(c.cdiUltimo&&x.data<=c.cdiUltimo)return;
-    const base=saldoGuardadoEm(c,x.data)+acum;
-    if(base>0){const ganho=base*(x.valor/100)*(+c.cdiPct/100);acum+=ganho;
-     /* historico diario do rendimento p/ Movimentacoes do cofrinho (sem inventar passado) */
+    const prov=(c.cdiHist||[]).find(h=>h.d==x.data&&h.prov);
+    const base=saldoGuardadoEm(c,x.data)+acum-(prov?+prov.v||0:0);
+    if(base>0){const ganho=base*(x.valor/100)*(+c.cdiPct/100);acum+=ganho-(prov?+prov.v||0:0);
      c.cdiHist=(c.cdiHist||[]).filter(h=>h.d!=x.data);c.cdiHist.push({d:x.data,v:Math.round(ganho*100)/100});c.cdiHist=c.cdiHist.slice(-400)}
+    else if(prov){acum-=+prov.v||0;c.cdiHist=(c.cdiHist||[]).filter(h=>h.d!=x.data)}
     c.cdiUltimo=x.data;c.cdiTaxa=x.valor;c.cdiTaxaData=x.data;mudou=true});
+   (c.cdiHist||[]).filter(h=>h.prov&&h.d<ult.data&&!taxas.some(x=>x.data==h.d))
+    .forEach(h=>{acum-=+h.v||0;c.cdiHist=c.cdiHist.filter(y=>y!==h);mudou=true});
+   let cursor=c.cdiProvUltimo&&c.cdiProvUltimo>(c.cdiUltimo||'')?c.cdiProvUltimo:(c.cdiUltimo||ult.data);
+   for(let d=new Date(cursor+'T12:00:00');ds(d)<hoje;){d.setDate(d.getDate()+1);const dia=ds(d);
+    if(dia>hoje)break;if(d.getDay()===0||d.getDay()===6)continue;
+    if(dia<=ult.data||(c.cdiHist||[]).some(h=>h.d==dia))continue;
+    const base=saldoGuardadoEm(c,dia)+acum;
+    if(base>0){const ganho=base*(ult.valor/100)*(+c.cdiPct/100);acum+=ganho;
+     c.cdiHist=(c.cdiHist||[]).filter(h=>h.d!=dia);
+     c.cdiHist.push({d:dia,v:Math.round(ganho*1e6)/1e6,prov:1});c.cdiHist=c.cdiHist.slice(-400)}
+    c.cdiProvUltimo=dia;mudou=true}
    if(!c.cdiTaxaData||ult.data>c.cdiTaxaData){c.cdiTaxa=ult.valor;c.cdiTaxaData=ult.data}
    c.cdiAcum=Math.round(acum*1e6)/1e6;if(mudou)c.t=0});
   if(mudou){save();const ae=document.activeElement;
    if(!ae||!/INPUT|SELECT|TEXTAREA/.test(ae.tagName))render()}
-  return mudou}catch(e){return false}finally{_cdiBusy=false}}
+  return mudou}catch(e){_cdiUltimaBusca=Date.now()-3300000;return false}finally{_cdiBusy=false}}
 async function setCdiPct(id,v){const c=db.contas.find(x=>x.id==id);if(!c)return;
  const novo=Math.max(0,Math.min(1000,num(v)||0)),velho=+c.cdiPct||0;
  if(novo===velho)return;
@@ -2467,7 +2485,7 @@ function manualHtml(){
   <li><b>📂 Extrato e PDF do seu jeito</b>: no Extrato, escolha <b>Geral do período</b>, <b>Fatura específica</b> (cartão + mês da fatura), <b>Conta</b> ou <b>Cartão</b>; o botão <b>Gerar PDF</b> segue a escolha. Fatura sempre aparece completa, com todos os itens. <b>Conta ou cofrinho</b>: saldo inicial, entradas, saídas e saldo final. <b>Cartão</b>: resumo do cartão (fatura fechada, aberta e limite) e uma seção por fatura com fechamento, vencimento, status e <b>todos os itens da fatura</b> — mesmo os de meses anteriores ao período filtrado, para a soma bater com o total (estornos em negativo). <b>Todas</b>: relatório executivo com patrimônio líquido real (contas − faturas pendentes), resumo por conta e cartão, pendências do mês e resultado do período.</li>
   <li><b>⇅ Transferências</b>: em Lançar, escolha o tipo <b>Transferência</b>, informe origem, destino, valor e data. Abaixo de cada conta aparece o <b>saldo dela</b> e, ao digitar o valor, <b>como fica depois</b> da transferência — se passar do saldo da origem, avisa em vermelho, mas não bloqueia. No extrato de uma conta específica, a transferência enviada vira <b>saída (−)</b> e a recebida vira <b>entrada (+)</b>, para o saldo bater com o banco. Na visão geral (Início, Dashboard e extrato de "Todas"), as transferências internas são <b>anuladas</b> e não inflam receitas nem despesas. Elas aparecem com a categoria Transferência, ícone ⇅ e sem o check de pago.</li>
   <li><b>🎯 Metas vivas</b>: em Mais › Metas, cada meta mostra quanto falta e, se tiver prazo, <b>quanto guardar por mês</b> pra chegar lá; a barrinha marca 25/50/75/100% e a previsão diz em que mês você atinge no ritmo atual (ou quantos meses passa do prazo). Toque em <b>+ Guardar</b> para aportar na hora — os botões 10/20/50/100 somam a cada toque, com Desfazer. No campo <b>“E se eu guardar a mais por mês?”</b> você testa um valor extra e vê a nova data prevista. Meta atingida ganha comemoração e botão para criar a próxima.</li>
-  <li><b>🐖 Cofrinho / Investimento</b>: cadastre em Ajustes como "Novo cofrinho". Para registrar o rendimento, use <b>Atualizar rendimento</b> e informe o saldo que aparece no banco; a diferença vira uma receita da categoria Rendimentos. Em Mais › Metas, informe <b>quantos % do CDI</b> o banco paga (ex.: 120) e o app busca a <b>taxa diária oficial do Banco Central</b> e soma o rendimento em <b>cada dia útil</b> sobre o guardado, a partir do próximo dia útil — fim de semana e feriado não rendem. O rendimento acumulado aparece <b>separado do guardado</b>, entra no total do cofrinho, na meta vinculada e no patrimônio, e continua <b>fora do saldo disponível</b>. Sem internet, vale a última taxa oficial salva (com a data dela) e os dias que faltam são somados quando a conexão voltar — o app nunca inventa taxa. É estimativa bruta, sem IR/IOF: use <b>Atualizar rendimento</b> para reconciliar com o saldo do banco sem contar duas vezes. A <b>taxa mensal opcional</b> continua valendo como simulação de 6 e 12 meses.</li>
+  <li><b>🐖 Cofrinho / Investimento</b>: cadastre em Ajustes como "Novo cofrinho". Para registrar o rendimento, use <b>Atualizar rendimento</b> e informe o saldo que aparece no banco; a diferença vira uma receita da categoria Rendimentos. Em Mais › Metas, informe <b>quantos % do CDI</b> o banco paga (ex.: 120) e o app busca a <b>taxa diária oficial do Banco Central</b> e soma o rendimento em <b>cada dia útil</b> sobre o guardado, a partir do próximo dia útil — fim de semana e feriado não rendem. O rendimento acumulado aparece <b>separado do guardado</b>, entra no total do cofrinho, na meta vinculada e no patrimônio, e continua <b>fora do saldo disponível</b>. Como a taxa de um dia útil só é publicada no dia seguinte, ao abrir o app esse dia já entra com a última taxa oficial e é reconciliado quando a oficial sai, sem contar duas vezes. Sem internet, vale a última taxa oficial salva (com a data dela) e os dias que faltam são somados quando a conexão voltar — o app nunca inventa taxa. É estimativa bruta, sem IR/IOF: use <b>Atualizar rendimento</b> para reconciliar com o saldo do banco sem contar duas vezes. A <b>taxa mensal opcional</b> continua valendo como simulação de 6 e 12 meses.</li>
   <li><b>⚖️ Saldo disponível real</b>: contas − pendentes do mês − faturas de cartão <i>fechada</i> e <i>aberta</i> ainda não pagas (reserva). Faturas futuras não entram, e o <b>cofrinho guardado também não</b> — ele é reserva de meta, aparece separado como guardado e só entra no patrimônio do relatório executivo. Já o <b>A pagar no mês</b> mostra só o que <i>vence</i> naquele mês: a fatura ainda aberta (que vence no mês que vem) aparece separada como "próxima fatura", sem inflar o total do mês. <b>Saldo do mês</b> = receitas − despesas (pagas e pendentes). Pagar uma fatura não altera o saldo disponível, pois o valor já estava reservado.</li>
   <li><b>👆 Deslizar nas linhas</b>: arraste um lançamento para a direita para pagar/receber (no cartão, pagar a fatura) e para a esquerda para excluir — com botão Desfazer. Os botões continuam na linha para quem preferir tocar.</li>
   <li><b>📷 Boleto / Cupom</b>: em Lançar (ou no botão do Início), aponte a câmera para o código de barras do boleto/guia — inclusive carnê de IPTU no modo “ler vários” — ou para o QR Code do cupom fiscal. O app preenche valor e vencimento e você só confere e salva. No iPhone também funciona: o leitor vem embutido no app. Se preferir, dá para enviar foto do código, <b>foto do cupom para ler o texto</b> (loja, data, total, forma de pagamento e itens quando legíveis, com cartão de confirmação editável) ou colar a linha digitável/URL do QR. No QR do cupom, o app tenta buscar loja, data, total e itens na <b>SEFAZ do estado</b> seguindo o link oficial do QR (só a chave do cupom vai para lá); alguns estados bloqueiam leitura automática com captcha — aí o cartão ganha o botão <b>📸 Fotografar este cupom</b>: a foto é lida e mesclada no mesmo item (valor, data, loja e itens), sem duplicar. Pelo <b>CNPJ do emitente</b> o app também busca o nome da loja e sugere a categoria numa base pública gratuita (só o CNPJ, dado público da loja, sai do aparelho); sem internet, fica o nome genérico. Se o QR só trouxer mês/ano da emissão, a data de hoje vem sugerida e editável. A foto é lida no aparelho e não é enviada a servidor. Cupom apagado ou torto pode ler errado: confira sempre antes de salvar.</li>
@@ -2842,7 +2860,7 @@ async function sync(opts){opts=opts||{};if(_bootGate)return;
   if(user&&user.email)localStorage.setItem('fin_owner',String(user.email).toLowerCase());
   if(_dirtyGen==gen0)clearDirty();
  }catch(e){syncSt='Erro de sync';if(e.status==401){tok=null;tokExp=0}if(!opts.auto)alert('Falha na sincronização: '+e.message)}
- _syncing=false;render();
+ _syncing=false;render();if(ok)setTimeout(()=>cdiAtualizar(),800);
  if(_syncQueued||(ok&&_dirtyGen!=gen0)){_syncQueued=false;setTimeout(()=>sync({auto:1}),400)}else _syncQueued=false}
 function proj(m){return memo('proj|'+m,()=>{const T=totais(byMonth(m));let R=T.R,D=T.D;const X=ix();db.rec.forEach(r=>{if(m<r.inicio||(r.fim&&m>r.fim))return;const n=diff(r.inicio,m)+1;if(r.parcelas&&n>r.parcelas)return;const ref=r.id+'|'+m;if(X.skipSet.has(ref)||X.byRef.has(ref))return;if(r.tipo=='R'){if(isEst(r))D-=r.valor;else R+=r.valor}else D+=r.valor});return[R,D]})}
 function projCard(){const ms=serie(addM(ym,1),6,true);return`<div class="card"><b>Projeção dos próximos 6 meses</b><p class="m">Receitas previstas × despesas previstas, com base nos lançamentos e nas fixas cadastradas.</p>${chartRD(ms,{rl:'Receitas previstas',dl:'Despesas previstas',ns:1})}<div class="sc"><table><tr><th>Mês</th><th>Receitas previstas</th><th>Despesas previstas</th></tr>${ms.map(x=>`<tr class="click" title="Ver o mês" onclick="ym=${Q(x.m)};goSub('dash')"><td >${mname(x.m)} ›</td><td class="g">${mv(x.r)}</td><td class="r">${mv(x.d)}</td></tr>`).join('')}</table></div></div>`}
