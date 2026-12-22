@@ -1103,8 +1103,8 @@ const installCard=()=>isStandalone()
 function installOpen(){const pl=platDetect();
  if(isStandalone()){mdShow(`<b>📱 App instalado ✓</b><p class="m" style="margin:10px 0 0">Você já está usando o app instalado, direto da tela inicial. Nada a fazer por aqui.</p><div class="wn"><button class="b s" onclick="mdClose()">Fechar</button></div>`);return}
  const nome={ios:'🍎 iPhone / iPad (Safari)',android:'🤖 Android (Chrome)',desktop:'💻 Computador'}[pl];
- const outros=['ios','android'].filter(x=>x!=pl);
- mdShow(`<b>📱 Instalar na tela inicial</b><p class="m" style="margin:10px 0 0">Detectamos seu aparelho: <b>${nome}</b></p>${_instPrompt?`<p style="margin:12px 0 0"><button class="b" onclick="installNow()">📲 Instalar app agora</button></p><p class="m">Ou faça manualmente:</p>`:''}${installSteps(pl)}${installNote}${outros.map(x=>`<details style="margin-top:10px"><summary class="m" style="cursor:pointer">${x=='ios'?'🍎 No iPhone / iPad':'🤖 No Android'}</summary>${installSteps(x)}</details>`).join('')}<div class="wn"><button class="b s" onclick="mdClose()">Fechar</button></div>`)}
+ const outros=['ios','android','desktop'].filter(x=>x!=pl);
+ mdShow(`<b>📱 Instalar na tela inicial</b><p class="m" style="margin:10px 0 0">Detectamos seu aparelho: <b>${nome}</b></p>${_instPrompt?`<p style="margin:12px 0 0"><button class="b" onclick="installNow()">📲 Instalar app agora</button></p><p class="m">Ou faça manualmente:</p>`:''}${installSteps(pl)}${installNote}${outros.map(x=>`<details style="margin-top:10px"><summary class="m" style="cursor:pointer">${x=='ios'?'🍎 No iPhone / iPad':x=='android'?'🤖 No Android':'💻 No computador'}</summary>${installSteps(x)}</details>`).join('')}<div class="wn"><button class="b s" onclick="mdClose()">Fechar</button></div>`)}
 async function installNow(){if(!_instPrompt){installOpen();return}const pr=_instPrompt;_instPrompt=null;try{pr.prompt();const r=await pr.userChoice;if(r&&r.outcome=='accepted'){mdClose();toast('📱 App instalado! Abra pelo ícone na tela inicial.')}else toast('Instalação cancelada — quando quiser, está em Ajustes.')}catch(e){toast('Não foi possível abrir a instalação — veja o passo a passo.');installOpen()}render()}
 const installManual=()=>`<div class="card"><h2>📱 Instalar no celular (tela inicial)</h2>
  <p>Use o Meu Controle Financeiro como um <b>aplicativo de verdade</b>: adicione à tela inicial do smartphone e abra pelo ícone, sem abrir o navegador toda vez.</p>
@@ -1114,7 +1114,7 @@ const installManual=()=>`<div class="card"><h2>📱 Instalar no celular (tela in
  ${installNote}
  <p class="m"><b>🔄 Para atualizar:</b> feche e reabra o app ou toque em <b>Verificar atualização</b> em Ajustes — não precisa excluir o atalho nem fazer login de novo. Seus dados e seu login continuam aqui.</p>
  <p style="margin:0"><button class="b s" onclick="checkUpdate(true)">🔄 Verificar atualização</button> ${_instPrompt&&!isStandalone()?`<button class="b" onclick="installNow()">📲 Instalar app</button> `:''}<button class="b s" onclick="installOpen()">Como instalar no meu aparelho</button></p></div>`;
-if(typeof addEventListener=='function'){addEventListener('beforeinstallprompt',e=>{e.preventDefault();_instPrompt=e;if(tab=='ajustes'||tab=='manual')render()});
+if(typeof addEventListener=='function'){addEventListener('beforeinstallprompt',e=>{e.preventDefault();_instPrompt=e;if(tab=='ajustes'||tab=='manual'||tab=='mais')render()});
  addEventListener('appinstalled',()=>{_instPrompt=null;toast('📱 App instalado! Abra pelo ícone na tela inicial.');render()})}
 
 const CAT0=['Salário','Outras receitas','Rendimentos','Estorno','Moradia','Financiamento','Contas fixas','Mercado','Alimentação','Transporte','Saúde','Lazer','Educação','Assinaturas','Compras','Impostos','Investimentos','Outros'];
@@ -1764,9 +1764,10 @@ function waPessoa(keyEnc,mes){const key=decodeURIComponent(keyEnc);
  if(x.saldo>0)return waAskPix(chave=>waPessoaTxt(key,mes,chave));
  waOpen(waPessoaTxt(key,mes,''))}
 const TABS=[['resumo','Início','🏠'],['lanc','Lançar','🧾'],['cart','Cartões','💳'],['ext','Extrato','📄'],['mais','Mais','☰']];
-const SUBTABS=[['dash','Dashboard','📊'],['acerto','Acerto','👥'],['rec','Fixas','🔁'],['meta','Metas','🎯'],['imp','Importar','📥'],['bkp','Backup','💾'],['manual','Manual','📖'],['ajustes','Ajustes','⚙️']];
+const SUBTABS=[['dash','Dashboard','📊'],['acerto','Acerto','👥'],['rec','Fixas','🔁'],['meta','Metas','🎯'],['imp','Importar','📥'],['bkp','Backup','💾'],['manual','Manual','📖'],['ajustes','Ajustes','⚙️'],['install','Adicionar app','📲']];
 
 function go(t){
+ if(t==='install'){installOpen();return}
  if(t==='mais'){subOn=false;$('submenu').className='';tab=window.innerWidth>=1024?'dash':'mais';render();window.scrollTo(0,0);return}
  subOn=false;$('submenu').className='';
  if(t=='resumo'){homeSel='';localStorage.setItem('fin_home_sel','')}
@@ -1776,8 +1777,8 @@ function go(t){
 }
 function renderSubmenu(){subOn=false;const _s=$('submenu');if(_s){_s.className='';_s.innerHTML=''}}
 
-const MAIS_GRP=[['No dia a dia',[['dash','Dashboard','📊','Gráficos, categorias e o que compõe cada valor'],['acerto','Acerto','👥','Gastos divididos e aviso no WhatsApp'],['rec','Fixas','🔁','Receitas e despesas que se repetem todo mês'],['meta','Metas','🎯','Metas, cofrinhos e simulador']]],['Seus dados',[['imp','Importar','📥','Extrato do banco/cartão (.ofx) e planilhas'],['bkp','Backup','💾','Exportar, restaurar e cópias de segurança']]],['Ajuda e ajustes',[['manual','Manual','📖','Como usar cada parte do app'],['ajustes','Ajustes','⚙️','Contas, cartões, idioma, moeda, PIN e privacidade']]]];
-function maisHtml(){return MAIS_GRP.map(g=>`<div class="card"><b>${g[0]}</b><div style="margin-top:4px">${g[1].map(x=>`<button class="maisrow" onclick="goSub(${Q(x[0])})"><span class="mi">${x[2]}</span><span><b>${x[1]}</b><small>${x[3]}</small></span><span class="chev">›</span></button>`).join('')}</div></div>`).join('')}
+const MAIS_GRP=[['No dia a dia',[['dash','Dashboard','📊','Gráficos, categorias e o que compõe cada valor'],['acerto','Acerto','👥','Gastos divididos e aviso no WhatsApp'],['rec','Fixas','🔁','Receitas e despesas que se repetem todo mês'],['meta','Metas','🎯','Metas, cofrinhos e simulador']]],['Seus dados',[['imp','Importar','📥','Extrato do banco/cartão (.ofx) e planilhas'],['bkp','Backup','💾','Exportar, restaurar e cópias de segurança']]],['Ajuda e ajustes',[['manual','Manual','📖','Como usar cada parte do app'],['ajustes','Ajustes','⚙️','Contas, cartões, idioma, moeda, PIN e privacidade'],['install','Adicionar app','📲','Android, iPhone e computador']]]];
+function maisHtml(){return MAIS_GRP.map(g=>`<div class="card"><b>${g[0]}</b><div style="margin-top:4px">${g[1].map(x=>`<button class="maisrow" onclick="${x[0]=='install'?'installOpen()':`goSub(${Q(x[0])})`}"><span class="mi">${x[2]}</span><span><b>${x[1]}</b><small>${x[3]}</small></span><span class="chev">›</span></button>`).join('')}</div></div>`).join('')}
 function goSub(t){subOn=false;$('submenu').className='';tab=t;render()}
 /* Barra lateral desktop: recolher manual + auto-ocultar.
    fin_sb=min = recolhida por escolha dele (respeitado, nao reabre sozinha);
