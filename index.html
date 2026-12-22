@@ -292,7 +292,7 @@ main{padding:12px 10px}
 .hd>button,.hd>a,.hd>div{flex:none}
 .hd select{max-width:38vw}
 .sec{gap:10px}.sec b{min-width:0;overflow-wrap:break-word}.sec a{flex:none;white-space:nowrap;padding:6px 0}
-.cta{position:relative;min-width:0;padding-right:58px}.ctaPlus{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:14px;background:var(--a);color:#fff;font-size:26px;font-weight:800;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.18)}.ctaPlus:active{transform:scale(.96)}.cta .big{font-size:clamp(14px,4.6vw,20px)}.cta>.m:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cta{position:relative;min-width:0;padding-right:46px}.ctaPlus{position:absolute;top:2px;right:2px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--at);font-size:19px;font-weight:600;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}.ctaPlus::before{content:'';position:absolute;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--a) 11%,transparent);border:1px solid color-mix(in srgb,var(--a) 18%,transparent)}.ctaPlus span{position:relative}.ctaPlus:active::before{background:color-mix(in srgb,var(--a) 22%,transparent)}.cta .big{font-size:clamp(14px,4.6vw,20px)}.cta>.m:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row{gap:6px}
 .row>.d{min-width:0}
 .row .d .m{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3538,7 +3538,7 @@ function confirmPay(cid,k){const c=db.contas.find(x=>x.id==cid),it=(invs(c)[k]||
  save();render();if(!cardRetGo())mdClose()}
 
 function lancRapido(id,ev){if(ev){ev.stopPropagation();ev.preventDefault()}tab='lanc';subOn=false;const sm=$('submenu');if(sm)sm.className='';render();if($('lt'))$('lt').value='D';if(typeof lancTipo=='function')lancTipo('D');if($('la'))$('la').value=id;if(typeof pagoPadrao=='function')pagoPadrao();if(typeof transfInfo=='function')transfInfo();if(typeof lancResumo=='function')lancResumo();window.scrollTo(0,0);setTimeout(()=>{const v=$('lv');if(v&&matchMedia('(hover:hover)').matches)v.focus()},60)}
-const ctaPlus=c=>`<button type="button" class="ctaPlus" aria-label="Lançamento rápido em ${E(c.nome)}" title="Lançamento rápido em ${E(c.nome)}" onclick="lancRapido(${Q(c.id)},event)">+</button>`;
+const ctaPlus=c=>`<button type="button" class="ctaPlus" aria-label="Lançamento rápido em ${E(c.nome)}" title="Lançamento rápido em ${E(c.nome)}" onclick="lancRapido(${Q(c.id)},event)"><span>+</span></button>`;
 const ctaCard=(c,sel)=>{const isC=c.tipo=='Cartão',selSt=c.id==sel?'border-color:var(--at)':'';
  if(!isC){const v=saldoConta(c),z=Math.abs(v)<0.005;return`<div class="card cta" style="cursor:pointer;${z?'opacity:.55;':''}${selSt}" onclick="cf=${Q(c.id)};render()">${ctaPlus(c)}<div class="m">${cico(c)} ${E(c.nome)}</div><div class="big ${v<0?'r':''}">${mv(v)}</div><div class="m">saldo atual</div></div>`}
  const d=cardData(c),u=d.u,lim=d.lim,ab=d.o?d.o.v:u,fe=d.f?d.f.v:0;
