@@ -430,6 +430,19 @@ header{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar)
 .bp-head b{flex:1;font-size:15px}
 .bp-x{flex:none;width:40px;height:40px;border:1px solid var(--b);border-radius:10px;background:var(--n);color:var(--t);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .bp-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:12px}
+/* Sininho organizado: secoes compactas recolhiveis (+/-) */
+.bp-body{padding:10px}
+.bp-sec{border:1px solid var(--b);border-radius:12px;margin:0 0 8px;overflow:hidden;background:var(--p)}
+.bp-sec-h{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--n);border:0;color:var(--t);cursor:pointer;text-align:left;font:inherit}
+.bp-sec-h b{flex:1;min-width:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-sec-h .sum{flex:none;font-size:12px;color:var(--m);white-space:nowrap}
+.bp-sec-h .pm{flex:none;width:28px;height:28px;border:1px solid var(--b);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;background:var(--p)}
+.bp-sec-b{padding:2px 12px 10px}
+.bp-sec-b .row{padding:8px 0}
+.bp-sec-b p{margin:6px 0}
+.bp-news{margin:8px 0;padding:8px 10px;border:1px solid var(--b);border-radius:10px}
+.bp-news ul{margin:4px 0 0;padding-left:18px}
+
 #md{padding:calc(10px + var(--sat)) calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal));align-items:center}
 #md .card.md-card{display:flex;flex-direction:column;width:min(540px,100%);max-height:min(92dvh,calc(100dvh - var(--sat) - var(--sab) - 20px));overflow:hidden;padding:0;margin:0}
 .md-x{flex:none;align-self:flex-end;width:40px;height:40px;margin:8px 8px 0;border:1px solid var(--b);border-radius:10px;background:var(--n);color:var(--t);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;z-index:1}
@@ -1113,7 +1126,7 @@ const NEWS=[
 let newsNew=[];
 const newsRead=()=>{try{return JSON.parse(localStorage.getItem('fin_news'))}catch(e){return null}};
 const newsUnread=()=>{const r=newsRead();return r?NEWS.filter(n=>!r.includes(n.v)):[NEWS[0]]};
-function openBell(){if(bo)return;newsNew=newsUnread().map(n=>n.v);try{localStorage.setItem('fin_news',JSON.stringify(NEWS.map(n=>n.v)))}catch(e){}bo=true;bell();$('bp').className='on';$('bpBack').className='on';const b=$('bp').querySelector('.bp-body');if(b)b.scrollTop=0;fbVis()}
+function openBell(){if(bo)return;newsNew=newsUnread().map(n=>n.v);try{localStorage.setItem('fin_news',JSON.stringify(NEWS.map(n=>n.v)))}catch(e){}bo=true;_bpSec={};bell();$('bp').className='on';$('bpBack').className='on';const b=$('bp').querySelector('.bp-body');if(b)b.scrollTop=0;fbVis()}
 function closeBell(){if(!bo)return;bo=false;$('bp').className='';$('bpBack').className='';fbVis();if(typeof sbSchedule=='function')sbSchedule()}
 function toggleBell(){bo?closeBell():openBell()}
 /* ===== Feedback e redes sociais (v1.7.2) ===== */
@@ -1240,7 +1253,7 @@ function backupDue(){if(db.lanc.length<20)return false;const last=+localStorage.
 function bkpSnooze(){localStorage.setItem('fin_bkp_snooze',String(Date.now()));bell()}
 function goBkp(){closeBell();tab='bkp';subOn=false;const sm=$('submenu');if(sm)sm.className='';render()}
 function backupBellHtml(){if(!backupDue())return '';
- return `<div style="margin-top:14px"><b>${t('p2.bkpDueT')}</b><p class="m" style="margin:6px 0">${t('p2.bkpDueB')}</p><p style="margin:0"><button class="b s" onclick="goBkp()">${t('p2.bkpGo')}</button> <button class="b s" onclick="bkpSnooze()">${t('p2.bkpLater')}</button></p></div>`}
+ return `<div style="margin-top:10px"><b>${t('p2.bkpDueT')}</b><p class="m" style="margin:6px 0">${t('p2.bkpDueB')}</p><p style="margin:0"><button class="b s" onclick="goBkp()">${t('p2.bkpGo')}</button> <button class="b s" onclick="bkpSnooze()">${t('p2.bkpLater')}</button></p></div>`}
 function quarGet(){try{const q=JSON.parse(localStorage.getItem('fin_quarantine')||'null');return q&&q.db&&!validateDb(q.db,true)?q:null}catch(e){return null}}
 function quarHtml(){const q=quarGet();if(!q)return '';
  return `<div class="card"><b>${t('p2.quarTitle')}</b><p class="m">${t('p2.quarBody',{d:new Date(q.at).toLocaleString(LOCALE()),n:(q.db.lanc||[]).length})}</p><p style="margin:0"><button class="b s" onclick="quarRestore()">${t('p2.quarRestore')}</button> <button class="b s" onclick="quarDownload()">${t('p2.quarDownload')}</button> <button class="b s" onclick="quarDel()">${t('p2.quarDelete')}</button></p></div>`}
@@ -3108,21 +3121,29 @@ function marcosHtml(){const vistos=JSON.parse(localStorage.getItem('fin_marcos')
   if(p>=100&&!vistos['m100'+m.id])out.push({k:'m100'+m.id,h:'🏆 Meta atingida: <b data-noi18n>'+E(m.nome)+'</b> chegou a 100%!'});
   else if(p>=50&&!vistos['m50'+m.id])out.push({k:'m50'+m.id,h:'🎯 Metade do caminho: <b data-noi18n>'+E(m.nome)+'</b> passou de 50%.'})});
  if(!out.length)return'';
- return '<div style="margin-top:14px"><b>🏅 Marcos</b>'+out.map(x=>`<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--at);border-radius:10px"><span class="m">${x.h}</span> <button class="b s" onclick="marcoVisto(${Q(x.k)})">Entendi</button></div>`).join('')+'</div>'}
+ return '<div><b>🏅 Marcos</b>'+out.map(x=>`<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--at);border-radius:10px"><span class="m">${x.h}</span> <button class="b s" onclick="marcoVisto(${Q(x.k)})">Entendi</button></div>`).join('')+'</div>'}
 function marcoVisto(k){const v=JSON.parse(localStorage.getItem('fin_marcos')||'{}');v[k]=1;localStorage.setItem('fin_marcos',JSON.stringify(v));bell()}
 function resumoSemanalHtml(){const on=localStorage.getItem('fin_resumo_semanal')!='0';
- const tog=`<div style="margin-top:14px"><b>🗓️ Resumo da semana</b> <button class="b s" onclick="localStorage.setItem('fin_resumo_semanal','${on?0:1}');bell()">${on?'Desligar':'Ligar'}</button></div>`;
+ const tog=`<div style="text-align:right"><button class="b s" onclick="localStorage.setItem('fin_resumo_semanal','${on?0:1}');bell()">${on?'Desligar resumo':'Ligar resumo'}</button></div>`;
  if(!on)return tog+'<p class="m">Desligado. Ligue para ver aqui, uma vez por semana, o resumo dos últimos 7 dias.</p>';
  const hoje=ds(new Date()),de=ds(new Date(Date.now()-6*864e5));
  const sem=db.lanc.filter(l=>l.data>=de&&l.data<=hoje&&!l.ignorarNoDashboard);
  const en=sum(sem.filter(l=>l.tipo=='R'&&!isEst(l))),sa=sum(sem.filter(l=>l.tipo=='D'))-sum(sem.filter(isEst));
  const dv=due(),tot7=dv.reduce((t,x)=>t+(x.inv?x.v:x.l.valor),0);
  return tog+`<p class="m" style="margin:6px 0 0">Últimos 7 dias: entrou <b class="g">${fm(en)}</b> · saiu <b class="r">${fm(sa)}</b> · saldo disponível <b>${fm(fin(CUR).disp)}</b>${dv.length?' · vencendo em até 7 dias: <b>'+fm(tot7)+'</b>':' · nada vencendo nos próximos 7 dias 🎉'}</p>`}
+let _bpSec={};function bpTgl(k,def){const cur=k in _bpSec?_bpSec[k]:!!def;_bpSec[k]=!cur;const b=$('bp').querySelector('.bp-body'),st=b?b.scrollTop:0;bell();const nb=$('bp').querySelector('.bp-body');if(nb)nb.scrollTop=st}
 function bell(){const a=due(),rc=recv(),un=newsUnread(),w=d=>d<0?'Atrasado há '+(-d)+' dia(s)':d==0?'Vence hoje':'Em '+d+' dia(s)';$('bn').textContent=a.length+rc.length;$('bn').hidden=!(a.length+rc.length);const bd=$('bnd');if(bd){bd.hidden=!un.length;bd.title=un.length?t('p1.novidade'):''}
- const dueH='<b>⏰ Vence nos próximos 7 dias</b>'+(a.some(x=>x.d<0)?' <span class="m">(atrasados primeiro)</span>':'')+(a.map(x=>x.inv?`<div class="row tx nost clickable" role="button" tabindex="0" aria-label="Ver o que compõe a fatura ${E(x.c.nome)}" onclick="verFatura(${Q(x.c.id)},${Q(x.k)})" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();verFatura(${Q(x.c.id)},${Q(x.k)})}"><div class="d"><b>💳 Fatura ${E(x.c.nome)}</b><span class="${x.d<0?'r':'m'}">${w(x.d)} · vence ${dmy(x.dd)}</span></div><div class="rt"><b class="v r">-${fm(x.v)} <span class="chev">›</span></b><div class="acts"><button class="b s" onclick="event.stopPropagation();payInv(${Q(x.c.id)},${Q(x.k)})">Pagar</button></div></div></div>`:`<div class="row tx nost"><div class="d"><b>${E(descOk(x.l.desc))}</b><span class="${x.d<0?'r':'m'}">${w(x.d)} · ${dmy(x.l.data)}</span></div><div class="rt"><b class="v r">-${fm(x.l.valor)}</b><div class="acts"><button class="b s" onclick="tog(${Q(x.l.id)})">Pagar</button></div></div></div>`).join('')||'<p class="m">Nada vencendo nos próximos 7 dias. 🎉</p>');
- const recvH=rc.length?'<div style="margin-top:14px"><b>💰 A receber nos próximos 7 dias</b>'+(rc.some(x=>x.d<0)?' <span class="m">(atrasados primeiro)</span>':'')+rc.map(x=>`<div class="row tx nost"><div class="d"><b data-noi18n>${E(descOk(x.l.desc))}</b><span class="${x.d<0?'r':'m'}">${x.d<0?'Era pra cair há '+(-x.d)+' dia(s)':x.d==0?'Cai hoje':'Em '+x.d+' dia(s)'} · ${dmy(x.l.data)} · ${E(cn(x.l.conta))}</span></div><div class="rt"><b class="v g">+${fm(x.l.valor)}</b><div class="acts"><button class="b s" onclick="tog(${Q(x.l.id)})">Receber</button></div></div></div>`).join('')+'</div>':'';
- const newsH='<div style="margin-top:14px"><b>✨ Novas atualizações</b></div>'+NEWS.map(n=>{const novo=newsNew.includes(n.v)||un.some(u=>u.v==n.v);return `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--b);border-radius:10px;${n.v==NEWS[0].v?'border-color:var(--at)':''}"><b>v${n.v}</b> <span class="m">${n.d}</span>${novo?' <span class="badge in">não lida</span>':' <span class="m">· lida</span>'}<div><b>${E(n.t)}</b></div><ul style="margin:4px 0 0;padding-left:18px">${n.b.map(x=>`<li class="m">${E(x)}</li>`).join('')}</ul></div>`}).join('');
- $('bp').innerHTML='<div class="bp-head"><b>🔔 Avisos</b><button class="bp-x" onclick="closeBell()" title="Fechar" aria-label="Fechar">✕</button></div><div class="bp-body">'+dueH+recvH+marcosHtml()+resumoSemanalHtml()+backupBellHtml()+newsH+'</div>'}
+ const dueBody=(a.map(x=>x.inv?`<div class="row tx nost clickable" role="button" tabindex="0" aria-label="Ver o que compõe a fatura ${E(x.c.nome)}" onclick="verFatura(${Q(x.c.id)},${Q(x.k)})" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();verFatura(${Q(x.c.id)},${Q(x.k)})}"><div class="d"><b>💳 Fatura ${E(x.c.nome)}</b><span class="${x.d<0?'r':'m'}">${w(x.d)} · vence ${dmy(x.dd)}</span></div><div class="rt"><b class="v r">-${fm(x.v)} <span class="chev">›</span></b><div class="acts"><button class="b s" onclick="event.stopPropagation();payInv(${Q(x.c.id)},${Q(x.k)})">Pagar</button></div></div></div>`:`<div class="row tx nost"><div class="d"><b>${E(descOk(x.l.desc))}</b><span class="${x.d<0?'r':'m'}">${w(x.d)} · ${dmy(x.l.data)}</span></div><div class="rt"><b class="v r">-${fm(x.l.valor)}</b><div class="acts"><button class="b s" onclick="tog(${Q(x.l.id)})">Pagar</button></div></div></div>`).join('')||'<p class="m">Nada vencendo nos próximos 7 dias. 🎉</p>');
+ const recvBody=rc.length?rc.map(x=>`<div class="row tx nost"><div class="d"><b data-noi18n>${E(descOk(x.l.desc))}</b><span class="${x.d<0?'r':'m'}">${x.d<0?'Era pra cair há '+(-x.d)+' dia(s)':x.d==0?'Cai hoje':'Em '+x.d+' dia(s)'} · ${dmy(x.l.data)} · ${E(cn(x.l.conta))}</span></div><div class="rt"><b class="v g">+${fm(x.l.valor)}</b><div class="acts"><button class="b s" onclick="tog(${Q(x.l.id)})">Receber</button></div></div></div>`).join(''):'<p class="m">Nada a receber nos próximos 7 dias.</p>';
+ const newsBody=NEWS.map(n=>{const novo=newsNew.includes(n.v)||un.some(u=>u.v==n.v);return `<div class="bp-news" style="${n.v==NEWS[0].v?'border-color:var(--at)':''}"><b>v${n.v}</b> <span class="m">${n.d}</span>${novo?' <span class="badge in">não lida</span>':' <span class="m">· lida</span>'}<div><b>${E(n.t)}</b></div><ul>${n.b.map(x=>`<li class="m">${E(x)}</li>`).join('')}</ul></div>`}).join('');
+ const totP=a.reduce((t,x)=>t+(x.inv?x.v:x.l.valor),0),totR=rc.reduce((t,x)=>t+x.l.valor,0);
+ const sec=(k,tit,sum,body,def)=>{const open=k in _bpSec?_bpSec[k]:def;return `<section class="bp-sec"><button class="bp-sec-h" aria-expanded="${open}" onclick="bpTgl('${k}',${def?1:0})"><b>${tit}</b><span class="sum">${sum}</span><span class="pm" aria-hidden="true">${open?'−':'+'}</span></button>${open?`<div class="bp-sec-b">${body}</div>`:''}</section>`};
+ $('bp').innerHTML='<div class="bp-head"><b>🔔 Avisos</b><button class="bp-x" onclick="closeBell()" title="Fechar" aria-label="Fechar">✕</button></div><div class="bp-body">'
+ +sec('pagar','⏰ A pagar · próximos 7 dias',a.length?a.length+' · -'+fm(totP):'nada 🎉',dueBody,true)
+ +sec('receber','💰 A receber · próximos 7 dias',rc.length?rc.length+' · +'+fm(totR):'nada',recvBody,true)
+ +(()=>{const mh=marcosHtml(),bh=backupBellHtml();return sec('resumo','🗓️ Resumo da semana',mh||bh?'tem aviso':'últimos 7 dias',mh+resumoSemanalHtml()+bh,!!(mh||bh))})()
+ +sec('news','✨ Novas atualizações',newsNew.length?newsNew.length+' não lida(s)':'v'+NEWS[0].v+' · lida',newsBody,newsNew.length>0)
+ +'</div>'}
 
 function pedirNotif(motivo){try{
  if(!('Notification' in window)||Notification.permission!='default')return;
