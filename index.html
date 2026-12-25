@@ -2358,7 +2358,7 @@ function lancFormHtml(){return `<div onkeydown="fk(event)">
 </div><p id="lstatus" class="m" style="margin:8px 0 0"></p></div>
 <div class="lancSec" id="lsec3"><h3 id="lsec3h" style="display:none">Como vai pagar?</h3>
 <div id="wm"><div class="seg" role="group" aria-label="À vista ou parcelado"><button type="button" id="pm0" class="on" onclick="setParc(0)">À vista</button><button type="button" id="pm1" onclick="setParc(1)">Parcelado</button></div></div>
-<div id="wp" style="display:none;margin-top:10px"><label>Quantidade de parcelas</label><input id="lp" type="number" min="2" max="420" value="2" oninput="parcInfo();lancResumo()"></div>
+<div id="wp" style="display:none;margin-top:10px"><label>Quantidade de parcelas</label><select id="lpSel" onchange="parcSelChg()">${[2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}x</option>`).join('')}<option value="outra">Outra quantidade…</option></select><input id="lp" type="number" min="2" max="420" value="2" style="display:none;margin-top:8px" placeholder="Ex.: 12, 24, 48…" oninput="parcInfo();lancResumo()"><p id="lpHint" class="m" style="display:none;margin:6px 0 0">Digite a quantidade de parcelas (de 2 a 420).</p></div>
 <p id="pinfo" class="m" style="margin:8px 0 0"></p>
 <div id="wdiv" style="margin-top:12px">${divFields('ldv_',null,'lv')}</div>
 <details class="lancExtra" id="lextra"><summary>Mais opções · tags e foto</summary>
@@ -3757,7 +3757,7 @@ function vozAjustar(){const o=_vozItens[0];if(!o)return mdClose();_vozFila=_vozI
  moneySet($('lv'),o.valor>0?o.valor:'');
  if(o.conta)$('la').value=o.conta;pagoPadrao();
  if(o.tipo=='T'&&o.dest)$('ldst').value=o.dest;transfInfo();
- if(o.tipo!='T'){$('lp').value=o.parc||1;setParc(o.parc>1?1:0)}
+ if(o.tipo!='T'){parcSet(o.parc||1);setParc(o.parc>1?1:0)}
  if(o.div&&$('ldv_nome')){divSet('ldv_',1,'lv');$('ldv_nome').value=o.div.nome;$('ldv_modo').value=+o.div.pct==50?'metade':'percentual';$('ldv_v').value=String(o.div.pct).replace('.',',');$('ldv_quem').value=o.div.pagou=='outra'?'outra':'eu';divInfo('ldv_','lv')}
  parcInfo();window.scrollTo(0,0);
  $('vz').textContent='Confira e toque em Adicionar.'+(_vozFila.length?' Depois confirmo o próximo item.':'');
@@ -4187,7 +4187,17 @@ function lancResumo(){const e=$('lresumo');if(!e)return;const T=$('lt')?$('lt').
  const status=cartao&&T=='E'?'abatendo a fatura aberta':cartao&&T=='R'?'receita positiva, fora da fatura/A pagar':pago?(T=='R'||T=='E'?'já recebido':'já pago'):(T=='R'?'a receber':'pendente');
  e.innerHTML=`<b>Confira:</b> ${T=='E'?'estorno de ':''}${E(desc||'Lançamento')} · <b>${fm(v)}</b>${parc} · ${E(T=='E'?'Estorno':cat)} · ${E(conta?conta.nome:'—')} · ${quando}, ${status}.`}
 let parcMode=0;
-function setParc(m){parcMode=m;const _h=$('lsec3h');if(_h)_h.style.display=m?'':'none';setTimeout(lancResumo,0);if($('pm0')){$('pm0').className=m?'':'on';$('pm1').className=m?'on':'';$('wp').style.display=m?'':'none';if(m&&(+$('lp').value||0)<2)$('lp').value=2;parcInfo();if(m)$('lp').focus()}}
+function setParc(m){parcMode=m;const _h=$('lsec3h');if(_h)_h.style.display=m?'':'none';setTimeout(lancResumo,0);if($('pm0')){$('pm0').className=m?'':'on';$('pm1').className=m?'on':'';$('wp').style.display=m?'':'none';if(m){const _n=Math.floor(+$('lp').value)||0;parcSet(_n>=2?_n:2);const _alvo=$('lpSel')&&$('lpSel').value=='outra'?$('lp'):$('lpSel');if(_alvo)_alvo.focus()}parcInfo()}}
+/* Quantidade de parcelas: menu suspenso 2x–10x; acima de 10 (ou valor fora
+   do menu, ex.: edição/voz de parcelado existente) abre o campo de digitar. */
+function parcSet(n){n=Math.floor(+n)||0;const s=$('lpSel'),i=$('lp');if(!s||!i)return;const h=$('lpHint');
+ if(n>10){s.value='outra';i.value=n;i.style.display='';if(h)h.style.display=''}
+ else{s.value=String(Math.max(2,Math.min(10,n||2)));i.value=s.value;i.style.display='none';if(h)h.style.display='none'}
+ parcInfo();lancResumo()}
+function parcSelChg(){const s=$('lpSel'),i=$('lp');if(!s||!i)return;const h=$('lpHint');
+ if(s.value=='outra'){i.style.display='';if(h)h.style.display='';if((+i.value||0)<=10)i.value='';setTimeout(()=>i.focus(),30)}
+ else{i.value=s.value;i.style.display='none';if(h)h.style.display='none'}
+ parcInfo();lancResumo()}
 function qvAdd(btn,x){const e=$('lv');if(!e)return;const cur=num(e.value);moneySet(e,(isNaN(cur)?0:cur)+x);parcInfo();lancResumo();if(btn){btn.classList.remove('hit');void btn.offsetWidth;btn.classList.add('hit');setTimeout(()=>btn.classList.remove('hit'),220)}}
 function parcFaturas(contaId,d,n){const c=db.contas.find(x=>x.id==contaId);if(!c||c.tipo!='Cartão'||!isCard(c))return null;const ks=[];for(let i=0;i<n;i++){const dt=dIn(addM(d.slice(0,7),i),+d.slice(8)),k=invKey({data:dt,conta:c.id});ks.push(invDue(c,k).slice(0,7))}return{c,ks,first:ks[0],last:ks[n-1]}}
 function parcInfo(){transfInfo();const e=$('pinfo');if(!e)return;if($('ldv_nome'))divInfo('ldv_','lv');const v=num($('lv').value),n=parcMode?Math.max(0,+$('lp').value||0):1;
