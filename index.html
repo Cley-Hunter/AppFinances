@@ -457,6 +457,17 @@ header{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar)
 }
 @media(min-width:701px){#submenu{top:calc(var(--sat) + 58px);bottom:auto}}
 @media print{body{padding:0}#bp,#bpBack{display:none!important}}
+/* ===== Rodapé estilo WeFinance + Lançar em folha sobreposta (sem nova versão) ===== */
+@media(max-width:700px){
+ nav{overflow:visible;align-items:flex-end;box-shadow:0 -6px 18px #0003}
+ nav button.navFab{flex:0 0 auto;width:56px;height:56px;border-radius:50%;background:var(--a);color:#fff;margin:-20px 2px 0;padding:0;align-items:center;justify-content:center;box-shadow:0 8px 20px #0007;border:3px solid var(--bg)}
+ nav button.navFab small{display:none}
+ nav button.navFab.on{background:var(--a);color:#fff}
+ nav button.navFab .mic svg{width:26px;height:26px}
+ #md.sheet{align-items:flex-end;padding:0}
+ #md.sheet .card.md-card{width:100%;max-height:94dvh;border-radius:20px 20px 0 0;animation:sheetUp .25s ease-out}
+}
+@keyframes sheetUp{from{transform:translateY(26px);opacity:.5}to{transform:none;opacity:1}}
 /* ===== Correção (sem nova versão): PDF no app instalado (iOS standalone) =====
    window.print() é ignorado no standalone do iPhone: o relatório abre numa
    view própria e o PDF é gerado como arquivo para compartilhar/baixar. */
@@ -1985,6 +1996,7 @@ const TABS=[['resumo','Início','home'],['lanc','Lançar','lanc'],['cart','Conta
 const SUBTABS=[['dash','Dashboard','dash'],['acerto','Acerto','acerto'],['rec','Fixas','rec'],['meta','Metas','meta'],['imp','Importar','imp'],['bkp','Backup','bkp'],['manual','Manual','manual'],['ajustes','Ajustes','ajustes'],['install','Adicionar app','install']];
 
 function go(t){
+ if(t==='lanc'){lancAbrir();return}
  if(t=='ajustes'&&tab!='ajustes'&&typeof _ajOpen!='undefined')_ajOpen.clear();
  if(t==='install'){installOpen();return}
  if(t==='mais'){subOn=false;$('submenu').className='';tab=window.innerWidth>=1024?'dash':'mais';render();window.scrollTo(0,0);return}
@@ -2326,7 +2338,7 @@ function render(){
  if(_bootGate){$('nav').innerHTML='';$('app').innerHTML=`<div class="card" style="max-width:420px;margin:12vh auto;text-align:center">${logo(72,'L')}<div class="big">Meu Controle Financeiro</div><p class="m" style="margin:12px 0">${_bootFail?t('p5.loadFail'):t('p5.loading')}</p>${_bootFail?`<p><button class="b" onclick="idbRetryBoot()">${t('p5.retry')}</button> <button class="b s" onclick="idbUseLocal()">${t('p5.useLocal')}</button></p>`:''}</div>`;fbVis();return}
  if(locked){bo=false;updSyncBtn();$('nav').innerHTML='';$('bp').className='';$('bpBack').className='';$('bn').hidden=true;if($('bnd'))$('bnd').hidden=true;$('hs').hidden=true;$('app').innerHTML=lockScr();fbVis();return}
  if(!user&&!localStorage.getItem('fin_local')){bo=false;updSyncBtn();$('bp').className='';$('bpBack').className='';$('nav').innerHTML='';$('app').innerHTML=loginScr();fbVis();return}
- document.body.dataset.tab=tab;sbApply();const _desk=window.innerWidth>=1024,_nt=_desk?[...TABS.filter(t=>t[0]!='mais'),...SUBTABS]:TABS;$('nav').innerHTML=_nt.map(t=>`<button class="${t[0]==tab||(t[0]=='mais'&&SUBTABS.some(s=>s[0]==tab))?'on':''}" data-label="${tr(t[1])}" title="${tr(t[1])}" aria-label="${tr(t[1])}" onclick="go(${Q(t[0])})">${menuIcon(t[2])}<small>${t[1]}</small></button>`).join('');
+ document.body.dataset.tab=tab;sbApply();const _desk=window.innerWidth>=1024,_nt=_desk?[...TABS.filter(t=>t[0]!='mais'),...SUBTABS]:TABS;$('nav').innerHTML=_nt.map(t=>`<button class="${t[0]==tab||(t[0]=='mais'&&SUBTABS.some(s=>s[0]==tab))?'on':''}${t[0]=='lanc'?' navFab':''}" data-label="${tr(t[1])}" title="${tr(t[1])}" aria-label="${tr(t[1])}" onclick="${t[0]=='lanc'?'lancAbrir(event)':'go('+Q(t[0])+')'}">${menuIcon(t[2])}<small>${t[1]}</small></button>`).join('');
  renderSubmenu();genHorizon();
  const L=[...byMonth(ym)].sort((a,b)=>a.data<b.data?-1:1),X=fin(ym,L),R=X.R,D=X.D,pend=X.pend;let h='';
  if(tab=='resumo')h=resumoHtml(L,R,D,pend,X);
@@ -3015,7 +3027,7 @@ function add(){const v=num($('lv').value),nBruto=parcMode?Math.max(0,Math.floor(
  if(parcMode&&nBruto>420)return alert(t('p1.parcMax'));
  if($('lt').value=='T'){const o=$('la').value,t=$('ldst').value;if(!(v>0)||!d)return alert('Informe valor e data da transferência.');if(!o||!t||o==t)return alert('Escolha contas de origem e destino diferentes.');db.lanc.push({id:uid(),data:d,tipo:'T',cat:'Transferência',desc:s||'Transferência',valor:Math.round(v*100)/100,conta:o,dest:t,pago:true,ref:null});const k={d,a:o,b:t};save();render();if(_lancSheet){mdClose();toast('Transferência salva ✓');return}$('lt').value='T';ltChg();$('ld').value=k.d;$('la').value=k.a;$('ldst').value=k.b;transfInfo();$('lv').focus();return}
  if(!(v>0)||!d||!s)return alert('Preencha valor, descrição e data.');const dv=$('lt').value=='D'?divRead('ldv_',v):null;if(dv=='erro')return;if(parcMode&&n<2)return alert('Informe pelo menos 2 parcelas, ou escolha À vista.');if(n>1&&Math.round(v*100)<n)return alert(t('p1.parcPequena'));
- if(!_dupOk&&n==1&&db.lanc.some(l=>l.data==d&&l.tipo==($('lt').value=='E'?'R':$('lt').value)&&l.conta==$('la').value&&Math.abs(l.valor-v)<0.005&&base(l.desc).toLowerCase()==s.toLowerCase())){const _sh=_lancSheet;askConfirm('Parece duplicado','Já existe um lançamento igual (mesma data, descrição, valor e conta). Lançar mesmo assim?','Lançar mesmo assim',()=>{_dupOk=true;_lancSheet=_sh;add();_dupOk=false},_sh?()=>lancRapido(_sh):null);return}
+ if(!_dupOk&&n==1&&db.lanc.some(l=>l.data==d&&l.tipo==($('lt').value=='E'?'R':$('lt').value)&&l.conta==$('la').value&&Math.abs(l.valor-v)<0.005&&base(l.desc).toLowerCase()==s.toLowerCase())){const _sh=_lancSheet;askConfirm('Parece duplicado','Já existe um lançamento igual (mesma data, descrição, valor e conta). Lançar mesmo assim?','Lançar mesmo assim',()=>{_dupOk=true;_lancSheet=_sh;add();_dupOk=false},_sh?()=>_sh==='sheet'?lancAbrir():lancRapido(_sh):null);return}
  const vals=splitVals(v,n),each=vals[0],g=n>1?uid():null,criados=[];
  for(let i=0;i<n;i++){const _id=uid();criados.push(_id);db.lanc.push({id:_id,data:dIn(addM(d.slice(0,7),i),+d.slice(8)),tipo:$('lt').value=='E'?'R':$('lt').value,cat:$('lt').value=='E'?'Estorno':$('lc').value,estorno:($('lt').value=='E'||($('lt').value=='R'&&$('lc').value=='Estorno'))||undefined,desc:(n>1?semSufixo(s):s)+(n>1?` (${i+1}/${n})`:''),valor:vals[i],conta:$('la').value,pago:(!!db.inicio&&addM(d.slice(0,7),i)<db.inicio)||(!!($('lpago')&&$('lpago').checked)&&!cardId($('la').value)&&dIn(addM(d.slice(0,7),i),+d.slice(8))<=ds(new Date())),ref:null,grp:g,compraData:n>1?d:undefined,div:dv?{...dv,...(dv.fixo!=null?{fixo:r2(dv.fixo*vals[i]/v)}:{})}:undefined})}
  const _tg=parseTags(($('ltags')||{}).value);if(_tg.length)criados.forEach(id=>{const x=db.lanc.find(y=>y.id==id);if(x)x.tags=_tg});if(_fotoPend&&criados[0]){const x=db.lanc.find(y=>y.id==criados[0]);if(x){x.foto=1;fotoSalvar(criados[0],_fotoPend)}_fotoPend=null}
@@ -3750,7 +3762,7 @@ const okCid=s=>/^\d+-[\w-]+\.apps\.googleusercontent\.com$/i.test(s);
 const isEst=isEst0;
 const base=d=>semSufixo(d),kind=l=>/\(\d+\/\d+\)\s*$/.test(l.desc)?'P':l.rec?'F':'A';
 function sibs(l){if(l.grp)return db.lanc.filter(x=>x.grp==l.grp);if(l.rec)return db.lanc.filter(x=>x.rec==l.rec);const m=l.desc.match(/\(\d+\/(\d+)\)\s*$/);return m?db.lanc.filter(x=>x.conta==l.conta&&base(x.desc)==base(l.desc)&&((x.desc.match(/\(\d+\/(\d+)\)\s*$/)||[])[1]==m[1])):[l]}
-const mdShow=(h,opts)=>{closeBell();$('md').innerHTML='<div class="card md-card"><button class="md-x" onclick="mdClose()" title="Fechar" aria-label="Fechar">✕</button><div class="md-body">'+h+'</div></div>';$('md').className='on';fbVis();if(opts&&opts.focus===false)return;const f=$('md').querySelector('[data-autofocus]')||$('md').querySelector('.md-body input,.md-body button.b,.md-body button')||$('md').querySelector('.md-x');if(f)setTimeout(()=>f.focus(),30)},mdClose=()=>{_lancSheet=null;if(typeof stopScan=='function')stopScan();if(typeof _fatBack!=='undefined')_fatBack=null;if(typeof _cardTab!=='undefined'){_cardTab=null;_cardRet=null;_payRet=null}$('md').className='';fbVis()};
+const mdShow=(h,opts)=>{closeBell();$('md').innerHTML='<div class="card md-card"><button class="md-x" onclick="mdClose()" title="Fechar" aria-label="Fechar">✕</button><div class="md-body">'+h+'</div></div>';$('md').className='on'+(opts&&opts.sheet?' sheet':'');fbVis();if(opts&&opts.focus===false)return;const f=$('md').querySelector('[data-autofocus]')||$('md').querySelector('.md-body input,.md-body button.b,.md-body button')||$('md').querySelector('.md-x');if(f)setTimeout(()=>f.focus(),30)},mdClose=()=>{_lancSheet=null;if(typeof stopScan=='function')stopScan();if(typeof _fatBack!=='undefined')_fatBack=null;if(typeof _cardTab!=='undefined'){_cardTab=null;_cardRet=null;_payRet=null}$('md').className='';fbVis()};
 let _askFn=null,_askCancelFn=null,_txtFn=null;
 function askConfirm(titulo,msg,okLabel,fn,onCancel){_askFn=fn;_askCancelFn=onCancel||null;mdShow(`<b>${E(titulo)}</b><p class="m" style="margin:10px 0">${E(msg)}</p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="b s" onclick="askCancel()">Cancelar</button><button class="b" style="background:var(--r)" onclick="mdClose();if(_askFn)_askFn()">${E(okLabel||'Excluir')}</button></div>`)}
 function askCancel(){const f=_askCancelFn;_askCancelFn=null;mdClose();if(f)f()}
@@ -3832,8 +3844,15 @@ function confirmPay(cid,k){const c=db.contas.find(x=>x.id==cid),it=(invs(c)[k]||
 
 let _lancSheet=null;
 function lancRapido(id,ev){if(ev){ev.stopPropagation();ev.preventDefault()}const c=db.contas.find(x=>x.id==id);if(!c)return;_lancSheet=id;cf=id;parcMode=0;_fotoPend=null;
- mdShow(`<b>＋ Lançamento rápido</b> <span class="m">em</span> <b data-noi18n>${E(c.nome)}</b><p class="m" style="margin:6px 0 0">Salvou, a folha fecha e o card já mostra o valor atualizado.</p>${lancFormHtml()}<button class="b s" style="width:100%;margin-top:10px;min-height:44px" onclick="mdClose()">Cancelar</button>`,{focus:false});
+ mdShow(`<b>＋ Lançamento rápido</b> <span class="m">em</span> <b data-noi18n>${E(c.nome)}</b><p class="m" style="margin:6px 0 0">Salvou, a folha fecha e o card já mostra o valor atualizado.</p>${lancFormHtml()}<button class="b s" style="width:100%;margin-top:10px;min-height:44px" onclick="mdClose()">Cancelar</button>`,{focus:false,sheet:true});
  lancTipo('D');if($('la'))$('la').value=id;pagoPadrao();transfInfo();lancResumo();
+ setTimeout(()=>{const v=$('lv');if(v&&matchMedia('(hover:hover)').matches)v.focus()},60)}
+/* Botão Lançar (rodapé/sidebar/atalhos): abre o lançamento em FOLHA sobre a
+   tela atual, sem trocar de tela. Salvar (add() com _lancSheet) fecha a folha
+   e a tela de origem já volta com os valores atualizados pelo render(). */
+function lancAbrir(ev){if(ev){ev.preventDefault();ev.stopPropagation()}if(typeof locked!=='undefined'&&locked)return;if(!$('md'))return;_lancSheet='sheet';parcMode=0;_fotoPend=null;
+ mdShow(`<b>＋ Novo lançamento</b><div class="lancbar" style="margin-top:10px"><button class="b" onclick="voz()">${t('p1.falar')}</button><button class="b s" onclick="voz(1)">${t('p1.frase')}</button><button class="b s" onclick="openScan()">${t('p1.boleto')}</button></div>${lancFormHtml()}<button class="b s" style="width:100%;margin-top:10px;min-height:44px" onclick="mdClose()">Cancelar</button>`,{focus:false,sheet:true});
+ lancTipo('D');pagoPadrao();transfInfo();lancResumo();
  setTimeout(()=>{const v=$('lv');if(v&&matchMedia('(hover:hover)').matches)v.focus()},60)}
 const ctaPlus=c=>`<button type="button" class="ctaPlus" aria-label="Lançamento rápido em ${E(c.nome)}" title="Lançamento rápido em ${E(c.nome)}" onclick="lancRapido(${Q(c.id)},event)"><span>+</span></button>`;
 const ctaCard=(c,sel)=>{const isC=c.tipo=='Cartão',selSt=c.id==sel?'border-color:var(--at)':'';
