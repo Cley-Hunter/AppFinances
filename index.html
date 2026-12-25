@@ -1847,55 +1847,131 @@ const sum=a=>a.reduce((s,l)=>s+l.valor,0);
 /* ===== Dividir gasto + acerto + WhatsApp (v1.9.0) =====
    l.div = {nome, pct (parte da outra pessoa, %), pagou:'eu'|'outra', acertado}
    Tudo local: o botão só abre o WhatsApp do usuário com a mensagem pronta. */
-const divParte=l=>!l.div?0:(l.div.fixo!=null?Math.min(r2(+l.div.fixo||0),l.valor):r2(l.valor*(+l.div.pct||50)/100));
-const divDevido=l=>!l.div?0:(l.div.pagou=='outra'?-r2(l.valor-divParte(l)):divParte(l));
+const divParte1=l=>!l.div?0:(l.div.fixo!=null?Math.min(r2(+l.div.fixo||0),l.valor):r2(l.valor*(+l.div.pct||50)/100));
+/* Pessoas da divisão, normalizando os dois formatos: o legado de 1 pessoa
+   ({nome,pct,fixo,pagou,acertado}) e o multi ({pessoas:[{nome,valor,pct?,fixo?,acertado}]}).
+   A parte de cada pessoa já vem resolvida em R$; a soma das partes nunca
+   passa do total e o restante é a minha parte. */
+function divPessoas(l){if(!l||!l.div)return[];
+ if(Array.isArray(l.div.pessoas)&&l.div.pessoas.length)return l.div.pessoas.filter(p=>p&&p.nome).map(p=>({nome:p.nome,valor:r2(+p.valor||0),acertado:!!p.acertado}));
+ return l.div.nome?[{nome:l.div.nome,valor:divParte1(l),acertado:!!l.div.acertado}]:[]}
+const divParte=l=>!l.div?0:r2(divPessoas(l).reduce((a,p)=>a+p.valor,0));
+const divMinhaParte=l=>!l.div?0:r2(l.valor-divParte(l));
+/* Quanto a pessoa i movimenta no acerto (sem olhar o acerto dela): se eu
+   paguei, ela me deve a parte dela; se a primeira pessoa pagou, eu devo a
+   ela a minha parte (as demais acertam direto com quem pagou). */
+function divDevidoP(l,i){const ps=divPessoas(l),p=ps[i];if(!p)return 0;
+ return l.div.pagou=='outra'?(i==0?-divMinhaParte(l):0):p.valor}
+const divDevido=l=>!l.div?0:r2(divPessoas(l).reduce((a,p,i)=>a+(p.acertado?0:divDevidoP(l,i)),0));
 const compraBadge=l=>l.compraData&&l.compraData!=l.data?` · compra ${dmy(l.compraData)}`:'';
-const divBadge=l=>l.div&&l.div.nome?` · <span data-noi18n>${E(t('div.badge',{nome:l.div.nome}))}</span>${l.div.acertado?' · '+t('div.settled'):''}`:'';
-const divNomes=()=>[...new Map(db.lanc.filter(l=>l.div&&l.div.nome).map(l=>[n1(l.div.nome),l.div.nome])).values()].sort((a,b)=>a.localeCompare(b,LOCALE()));
+const divBadge=l=>{if(!l.div||!l.div.nome)return'';const ps=divPessoas(l),ns=ps.map(p=>p.nome),nm=ns.slice(0,3).join(', ')+(ns.length>3?` +${ns.length-3}`:'');
+ return` · <span data-noi18n>${E(t('div.badge',{nome:nm}))}</span>${ps.length&&ps.every(p=>p.acertado)?' · '+t('div.settled'):''}`};
+const divNomes=()=>[...new Map(db.lanc.flatMap(l=>divPessoas(l)).map(n=>[n1(n.nome),n.nome])).values()].sort((a,b)=>a.localeCompare(b,LOCALE()));
+function divModoDe(div){if(!div)return'igual';if(Array.isArray(div.pessoas)&&div.pessoas.length>1)return div.modo||'igual';return div.fixo!=null?'valor':(+div.pct==50?'igual':'percentual')}
+function divRowHtml(p,totalId,modo,ps,i){
+ const cell=modo=='igual'?`<span class="divcalc m" style="display:block;padding:10px 2px;font-weight:700"></span>`
+  :`<input class="divv" inputmode="decimal"${modo=='valor'?' data-money="1"':''} placeholder="${modo=='valor'?'0,00':'50'}" value="${ps?(modo=='valor'&&ps.fixo!=null?String(ps.fixo).replace('.',','):modo=='percentual'&&ps.pct!=null?String(ps.pct).replace('.',','):''):''}" oninput="divInfo(${Q(p)},${Q(totalId)})">`;
+ return`<div class="divrow" style="display:flex;gap:6px;align-items:flex-end;margin-top:8px">
+ <div style="flex:1.2;min-width:0"><label>👥 Pessoa ${i+1}</label><input class="divnome" list="${p}dl" autocomplete="off" placeholder="Nome da pessoa" value="${ps?E(ps.nome):''}" oninput="divInfo(${Q(p)},${Q(totalId)})"></div>
+ <div style="flex:1;min-width:0"><label class="divvl">${modo=='valor'?'Valor da pessoa':modo=='percentual'?'% da pessoa':'Parte (igual)'}</label>${cell}</div>
+ <button type="button" class="x divrm" title="Remover pessoa" aria-label="Remover pessoa" style="display:none;flex:none;margin-bottom:2px" onclick="divRmPessoa(this,${Q(p)},${Q(totalId)})">✕</button></div>`}
+function divRowsHtml(p,div,totalId){const modo=divModoDe(div);let ps=[];
+ if(div&&Array.isArray(div.pessoas)&&div.pessoas.length)ps=div.pessoas.map(x=>({nome:x.nome,valor:x.valor,pct:x.pct,fixo:x.fixo}));
+ else if(div&&div.nome)ps=[{nome:div.nome,valor:div.fixo!=null?div.fixo:null,pct:div.pct,fixo:div.fixo}];
+ if(!ps.length)ps=[null];
+ return ps.map((x,i)=>divRowHtml(p,totalId,modo,x,i)).join('')}
 function divFields(p,div,totalId){
- const modo=!div?'metade':(div.fixo!=null?'valor':(+div.pct==50?'metade':'percentual')),on=!!div;
+ const modo=divModoDe(div),on=!!div;
  return`<label>Dividir este gasto?</label><div class="seg" role="group" aria-label="Dividir este gasto?"><button type="button" id="${p}d0" class="${on?'':'on'}" onclick="divSet(${Q(p)},0,${Q(totalId)})">Só eu</button><button type="button" id="${p}d1" class="${on?'on':''}" onclick="divSet(${Q(p)},1,${Q(totalId)})">👥 Dividir com alguém</button></div>
  <div id="${p}box" style="display:${on?'':'none'};margin-top:10px"><div class="f" style="margin:0">
- <div><label>👥 Dividir com</label><input id="${p}nome" list="${p}dl" autocomplete="off" placeholder="Nome da pessoa" value="${div?E(div.nome):''}" oninput="divInfo(${Q(p)},${Q(totalId)})"><datalist id="${p}dl">${divNomes().map(n=>`<option value="${E(n)}">`).join('')}</datalist></div>
- <div><label>Divisão</label><select id="${p}modo" onchange="divInfo(${Q(p)},${Q(totalId)})"><option value="metade"${modo=='metade'?' selected':''}>Metade / metade</option><option value="percentual"${modo=='percentual'?' selected':''}>Percentual da outra pessoa</option><option value="valor"${modo=='valor'?' selected':''}>Valor fixo da outra pessoa</option></select></div>
- <div id="${p}vw" style="display:${modo=='metade'?'none':''}"><label id="${p}vl">${modo=='valor'?'Valor da outra pessoa':'% da outra pessoa'}</label><input id="${p}v" inputmode="decimal"${modo=='valor'?' data-money="1"':''} placeholder="${modo=='valor'?'0,00':'50'}" value="${div&&modo=='valor'?String(div.fixo).replace('.',','):div&&modo=='percentual'?String(div.pct).replace('.',','):''}" oninput="divInfo(${Q(p)},${Q(totalId)})"></div>
- <div><label>Quem pagou?</label><select id="${p}quem" onchange="divInfo(${Q(p)},${Q(totalId)})"><option value="eu"${!div||div.pagou!='outra'?' selected':''}>Eu paguei</option><option value="outra"${div&&div.pagou=='outra'?' selected':''}>A outra pessoa pagou</option></select></div>
- <p id="${p}info" class="m" style="grid-column:1/-1;margin:0"></p></div></div>`}
+ <div style="grid-column:1/-1"><label>Divisão</label><select id="${p}modo" onchange="divModoChg(${Q(p)},${Q(totalId)})"><option value="igual"${modo=='igual'?' selected':''}>Dividir igualmente (eu + as pessoas)</option><option value="percentual"${modo=='percentual'?' selected':''}>Percentual de cada pessoa</option><option value="valor"${modo=='valor'?' selected':''}>Valor fixo de cada pessoa</option></select></div>
+ <div id="${p}plist" style="grid-column:1/-1">${divRowsHtml(p,div,totalId)}</div>
+ <div style="grid-column:1/-1"><button type="button" class="b s" onclick="divAddPessoa(${Q(p)},${Q(totalId)})">＋ Adicionar pessoa</button></div>
+ <div><label>Quem pagou?</label><select id="${p}quem" onchange="divInfo(${Q(p)},${Q(totalId)})"><option value="eu"${!div||div.pagou!='outra'?' selected':''}>Eu paguei</option><option value="outra"${div&&div.pagou=='outra'?' selected':''}>A primeira pessoa pagou</option></select></div>
+ <p id="${p}info" class="m" style="grid-column:1/-1;margin:0"></p></div></div>
+ <datalist id="${p}dl">${divNomes().map(n=>`<option value="${E(n)}">`).join('')}</datalist>`}
 function divOn(p){const b=$(p+'d1');return !!(b&&b.className=='on')}
 function divSet(p,on,totalId){const d0=$(p+'d0'),d1=$(p+'d1'),box=$(p+'box');if(!d0||!d1||!box)return;
  d0.className=on?'':'on';d1.className=on?'on':'';box.style.display=on?'':'none';
- if(on){divInfo(p,totalId);const n=$(p+'nome');if(n&&!n.value.trim())n.focus()}}
+ if(on){divInfo(p,totalId);const n=document.querySelector('#'+CSS.escape(p+'plist')+' .divnome');if(n&&!n.value.trim())n.focus()}}
+function divRows(p){const box=$(p+'plist');if(!box)return[];
+ return[...box.querySelectorAll('.divrow')].map(r=>({nome:(r.querySelector('.divnome')||{}).value||'',raw:(r.querySelector('.divv')||{}).value||''}))}
+function divSyncRm(p){const rows=[...document.querySelectorAll('#'+CSS.escape(p+'plist')+' .divrow')];
+ rows.forEach((r,i)=>{const b=r.querySelector('.divrm');if(b)b.style.display=rows.length>1?'':'none';
+  const lb=r.querySelector('label');if(lb)lb.textContent='👥 Pessoa '+(i+1)})}
+/* Calcula as partes a partir das linhas: igual reparte entre eu + pessoas
+   (o resto dos centavos fica comigo, como no metade/metade); percentual
+   soma no máximo 100%; valor fixo soma no máximo o total. */
+function divCalc(total,modo,rows){
+ if(modo=='igual'){if(!(total>0))return{partes:rows.map(()=>0),minha:0};
+  const share=r2(total/(rows.length+1));return{partes:rows.map(()=>share),minha:r2(total-share*rows.length)}}
+ if(modo=='percentual'){const pcts=rows.map(r=>num(r.raw));
+  if(pcts.some(x=>!(x>0)))return{erro:'pct'};
+  if(r2(pcts.reduce((a,b)=>a+b,0))>100)return{erro:'soma'};
+  const partes=pcts.map(x=>r2(total*x/100));return{partes,pcts,minha:r2(total-partes.reduce((a,b)=>a+b,0))}}
+ const vals=rows.map(r=>num(r.raw));
+ if(vals.some(x=>!(x>0)))return{erro:'valor'};
+ if(total>0&&r2(vals.reduce((a,b)=>a+b,0))>total)return{erro:'soma'};
+ return{partes:vals.map(r2),minha:total>0?r2(total-vals.reduce((a,b)=>a+b,0)):0}}
+function divModoChg(p,totalId){/* Trocar o modo limpa os valores (30% não vira R$ 0,30), mantém os nomes. */
+ const rows=divRows(p),modo=$(p+'modo').value;
+ $(p+'plist').innerHTML=rows.map((r,i)=>divRowHtml(p,totalId,modo,{nome:r.nome},i)).join('');
+ divSyncRm(p);divInfo(p,totalId)}
+function divAddPessoa(p,totalId){const rows=divRows(p);if(rows.length>=20){toast('Máximo de 20 pessoas por divisão.');return}
+ const modo=$(p+'modo').value;$(p+'plist').insertAdjacentHTML('beforeend',divRowHtml(p,totalId,modo,null,rows.length));
+ divSyncRm(p);divInfo(p,totalId);const ns=document.querySelectorAll('#'+CSS.escape(p+'plist')+' .divnome');const last=ns[ns.length-1];if(last)last.focus()}
+function divRmPessoa(btn,p,totalId){const row=btn.closest('.divrow');if(row)row.remove();divSyncRm(p);divInfo(p,totalId)}
 function divInfo(p,totalId){
- const nome=$(p+'nome'),info=$(p+'info');if(!nome||!info)return;if(!divOn(p)){info.textContent='';return}
- const modo=$(p+'modo').value,vw=$(p+'vw'),vl=$(p+'vl'),ve=$(p+'v');
- vw.style.display=modo=='metade'?'none':'';
- vl.textContent=modo=='valor'?'Valor da outra pessoa':'% da outra pessoa';
- /* Valor fixo é dinheiro (máscara na moeda escolhida); percentual não é.
-    Trocar de modo limpa o campo: 30% não pode virar R$ 0,30 nem o contrário. */
- if(ve){if(ve.dataset.divModo&&ve.dataset.divModo!=modo)ve.value='';
-  ve.dataset.divModo=modo;
-  if(modo=='valor'){ve.dataset.money='1';ve.placeholder=fm(0);if(ve.value.trim())moneyInit(ve)}
-  else{delete ve.dataset.money;ve.placeholder='50'}}
- const total=num(($(totalId)||{}).value)||0,d=divRead(p,total,true);
- if(!nome.value.trim()){info.textContent='Preencha o nome para dividir este gasto e acompanhar o acerto do mês.';return}
- if(!d||d=='erro'){info.textContent='Informe a parte da outra pessoa (entre 0 e o valor total).';return}
- const parte=total>0?(d.fixo!=null?Math.min(d.fixo,total):r2(total*d.pct/100)):0;
- info.innerHTML=total>0?`👥 Parte da pessoa (<b data-noi18n>${E(d.nome)}</b>): <b>${fm(parte)}</b> (${String(d.pct).replace('.',',')}%) · sua parte <b>${fm(r2(total-parte))}</b>`:'👥 Divisão registrada ao salvar.'}
+ const info=$(p+'info');if(!info)return;if(!divOn(p)){info.textContent='';return}
+ divSyncRm(p);
+ const total=num(($(totalId)||{}).value)||0,modo=$(p+'modo').value,rows=divRows(p);
+ if(modo=='igual'){const c=divCalc(total,'igual',rows);
+  document.querySelectorAll('#'+CSS.escape(p+'plist')+' .divcalc').forEach((el,i)=>{el.textContent=total>0?fm(c.partes[i]):'—'})}
+ const nomes=rows.map(r=>r.nome.trim());
+ if(nomes.some(n=>!n)){info.textContent='Preencha o nome de cada pessoa para dividir este gasto e acompanhar o acerto do mês.';return}
+ const vistos=new Set();for(const n of nomes){const k=n1(n);if(vistos.has(k)){info.textContent='Nome repetido: cada pessoa entra uma vez só na divisão.';return}vistos.add(k)}
+ const d=divRead(p,total,true);
+ if(!d||d=='erro'){info.textContent=modo=='valor'?'Informe o valor de cada pessoa: a soma não pode passar do total — o restante é a sua parte.':'Informe o percentual de cada pessoa: a soma não pode passar de 100% — o restante é a sua parte.';return}
+ const tmp={div:d,valor:total},ps=divPessoas(tmp);
+ info.innerHTML=(total>0?ps.map(x=>`👥 <b data-noi18n>${E(x.nome)}</b>: <b>${fm(x.valor)}</b>`).join(' · ')+` · sua parte <b>${fm(divMinhaParte(tmp))}</b>`:'👥 Divisão registrada ao salvar.')}
 function divRead(p,total,silent){
- const nomeEl=$(p+'nome');if(!nomeEl||!divOn(p))return null;
- const nome=nomeEl.value.trim();if(!nome)return silent?'erro':(alert(t('p1.divNome')),nomeEl.focus(),'erro');
- const modo=$(p+'modo').value;let pct=50;
- if(modo=='percentual'){pct=num($(p+'v').value);if(!(pct>0&&pct<100))return silent?'erro':(alert('Informe o percentual da outra pessoa (entre 1 e 99).'),'erro')}
- else if(modo=='valor'){const v=num($(p+'v').value);if(!(v>0&&total>0&&v<total))return silent?'erro':(alert('Informe o valor da parte da outra pessoa (menor que o total).'),'erro');return{nome,pct:r2(v/total*100),fixo:r2(v),pagou:$(p+'quem').value=='outra'?'outra':'eu'}}
- return{nome,pct:r2(pct),pagou:$(p+'quem').value=='outra'?'outra':'eu'}}
+ if(!divOn(p))return null;
+ const rows=divRows(p);if(!rows.length)return silent?'erro':(alert('Adicione pelo menos uma pessoa para dividir.'),'erro');
+ const nomes=rows.map(r=>r.nome.trim());
+ if(nomes.some(n=>!n))return silent?'erro':(alert('Informe o nome de cada pessoa da divisão.'),'erro');
+ const vistos=new Set();for(const n of nomes){const k=n1(n);if(vistos.has(k))return silent?'erro':(alert('Nome repetido na divisão: "'+n+'" entra uma vez só.'),'erro');vistos.add(k)}
+ const modo=$(p+'modo').value,c=divCalc(total,modo,rows);
+ if(c.erro)return silent?'erro':(alert(modo=='percentual'?'Informe o percentual de cada pessoa (maior que 0) e a soma até 100%.':modo=='valor'?'Informe o valor de cada pessoa (maior que 0): a soma não pode passar do valor total.':'Informe a parte de cada pessoa.'),'erro');
+ const pessoas=nomes.map((nome,i)=>{const x={nome,valor:c.partes[i]};
+  if(modo=='valor')x.fixo=c.partes[i];x.pct=total>0?r2(c.partes[i]/total*100):0;if(modo=='percentual')x.pct=r2(c.pcts[i]);return x});
+ const pagou=$(p+'quem').value=='outra'?'outra':'eu';
+ const out={nome:pessoas[0].nome,pct:modo=='percentual'?r2(c.pcts[0]):(total>0?r2(c.partes[0]/total*100):50),pagou};
+ if(modo=='valor')out.fixo=c.partes[0];
+ if(pessoas.length>1){out.modo=modo;out.pessoas=pessoas}
+ return out}
+function divFill(p,div,totalId){if(!div)return;divSet(p,1,totalId);
+ const modo=divModoDe(div);$(p+'modo').value=modo;
+ const ps=Array.isArray(div.pessoas)&&div.pessoas.length?div.pessoas:[{nome:div.nome,valor:div.fixo!=null?div.fixo:null,pct:div.pct,fixo:div.fixo}];
+ $(p+'plist').innerHTML=ps.map((x,i)=>divRowHtml(p,totalId,modo,x,i)).join('');
+ $(p+'quem').value=div.pagou=='outra'?'outra':'eu';divSyncRm(p);divInfo(p,totalId)}
 function acertoData(mes){return memo('acerto|'+mes,()=>{
  const map={};
  byMonth(mes).filter(l=>l.tipo=='D'&&l.div&&l.div.nome).sort(ordDesc).forEach(l=>{
-  const k=n1(l.div.nome),x=map[k]||(map[k]={key:k,nome:l.div.nome,total:0,parte:0,acertado:0,saldo:0,itens:[]});
-  x.nome=l.div.nome;x.total=r2(x.total+l.valor);x.parte=r2(x.parte+divParte(l));
-  if(l.div.acertado)x.acertado=r2(x.acertado+divDevido(l));else x.saldo=r2(x.saldo+divDevido(l));
-  x.itens.push(l)});
+  divPessoas(l).forEach((p,i)=>{
+   const k=n1(p.nome),x=map[k]||(map[k]={key:k,nome:p.nome,total:0,parte:0,acertado:0,saldo:0,itens:[]});
+   x.nome=p.nome;x.total=r2(x.total+l.valor);x.parte=r2(x.parte+p.valor);
+   const dv=divDevidoP(l,i);
+   if(p.acertado)x.acertado=r2(x.acertado+dv);else x.saldo=r2(x.saldo+dv);
+   if(!x.itens.includes(l))x.itens.push(l)})});
  return Object.values(map).sort((a,b)=>Math.abs(b.saldo)-Math.abs(a.saldo))})}
+/* Índice da pessoa (pela chave do nome) dentro da divisão de um lançamento. */
+const divIdx=(l,key)=>divPessoas(l).findIndex(p=>n1(p.nome)==key);
+/* Marca/desmarca o acerto de UMA pessoa num lançamento, mantendo o legado
+   l.div.acertado coerente (no multi, vale "todas acertaram"). */
+function divSetAcertado(l,i,on){if(!l||!l.div||i<0)return;
+ if(Array.isArray(l.div.pessoas)&&l.div.pessoas.length){l.div.pessoas[i].acertado=!!on;l.div.acertado=l.div.pessoas.every(p=>p.acertado)}
+ else l.div.acertado=!!on;
+ l.t=0}
 const acertoSaldoTxt=x=>x.saldo>0?t('div.owes',{nome:x.nome,valor:fm(x.saldo)}):x.saldo<0?t('div.youOwe',{nome:x.nome,valor:fm(-x.saldo)}):'Tudo pago ✓';
 function acertoCard(mes,full){
  const ps=acertoData(mes);if(!ps.length)return full?`<div class="card"><b>👥 Acerto do mês</b><p class="m">Nenhum gasto dividido em <span >${mname(mes)}</span>. Ao lançar uma despesa, escolha <b>👥 Dividir com alguém</b> — ou fale “dividi o mercado de 300 com a Taty” — e o acerto aparece aqui, com botão para avisar no WhatsApp.</p></div>`:'';
@@ -1907,32 +1983,34 @@ function acertoCard(mes,full){
    ${x.saldo?`<button class="b s" onclick="waPessoa(${Q(encodeURIComponent(x.key))},${Q(mes)})">💬 Avisar no WhatsApp</button>
    <button class="b s" onclick="acertoMarcar(${Q(encodeURIComponent(x.key))},${Q(mes)})">✅ Confirmar pagamento</button>`:''}
   </div>
-  ${full?x.itens.map(l=>`<div class="row tx nost acerto-item"><div class="d"><b data-noi18n>${E(descOk(l.desc))}</b><span class="m">${dmy(l.data)} · ${fm(l.valor)} · parte dela ${fm(divParte(l))}${l.div.acertado?' · '+t('div.settled'):''}</span></div><div class="rt"><b class="v ${divDevido(l)>=0?'g':'r'}">${divDevido(l)>=0?'+':'-'}${fm(Math.abs(divDevido(l)))}</b><div class="acts"><button class="x" style="color:var(--m)" title="Avisar no WhatsApp" aria-label="Avisar no WhatsApp" onclick="waLanc(${Q(l.id)})">💬</button><button class="x" style="color:var(--m)" title="${l.div.acertado?'Desmarcar pagamento':'Confirmar pagamento'}" aria-label="${l.div.acertado?'Desmarcar pagamento':'Confirmar pagamento'}" onclick="acertoTog(${Q(l.id)})">${l.div.acertado?'↩':'✅'}</button><button class="x" style="color:var(--m)" title="Editar lançamento" aria-label="Editar lançamento" onclick="edit(${Q(l.id)})">✎</button><button class="x" style="color:var(--m)" title="Mais opções" aria-label="Mais opções" onclick="acertoMenu(${Q(l.id)})">⋯</button></div></div></div>`).join(''):''}
+  ${full?x.itens.map(l=>{const i=divIdx(l,x.key),pp=divPessoas(l)[i]||{valor:0,acertado:false},dv=divDevidoP(l,i);return`<div class="row tx nost acerto-item"><div class="d"><b data-noi18n>${E(descOk(l.desc))}</b><span class="m">${dmy(l.data)} · ${fm(l.valor)} · parte dela ${fm(pp.valor)}${pp.acertado?' · '+t('div.settled'):''}</span></div><div class="rt"><b class="v ${dv>=0?'g':'r'}">${dv>=0?'+':'-'}${fm(Math.abs(dv))}</b><div class="acts">${dv?`<button class="x" style="color:var(--m)" title="Avisar no WhatsApp" aria-label="Avisar no WhatsApp" onclick="waLanc(${Q(l.id)},${Q(encodeURIComponent(x.key))})">💬</button>`:''}<button class="x" style="color:var(--m)" title="${pp.acertado?'Desmarcar pagamento':'Confirmar pagamento'}" aria-label="${pp.acertado?'Desmarcar pagamento':'Confirmar pagamento'}" onclick="acertoTogP(${Q(l.id)},${Q(encodeURIComponent(x.key))})">${pp.acertado?'↩':'✅'}</button><button class="x" style="color:var(--m)" title="Editar lançamento" aria-label="Editar lançamento" onclick="edit(${Q(l.id)})">✎</button><button class="x" style="color:var(--m)" title="Mais opções" aria-label="Mais opções" onclick="acertoMenu(${Q(l.id)})">⋯</button></div></div></div>`}).join(''):''}
  </div>`).join('')}</div>`}
 /* Bloco de um item na mensagem do WhatsApp: cada informação em sua linha,
    data completa e parcela 01/12 quando o gasto é parcelado. */
-function waBloco(l){const outra=l.div.pagou=='outra';
+function waBloco(l,idx){const ps=divPessoas(l),i=idx==null?0:idx,pp=ps[i]||ps[0]||{valor:0};
+ const outra=l.div.pagou=='outra'&&i==0;
  const pm=String(descOk(l.desc)).match(/\((\d+)\/(\d+)\)\s*$/);
  const parc=pm?`\n${t('wa.lblParcela')}: ${String(+pm[1]).padStart(2,'0')}/${String(+pm[2]).padStart(2,'0')}`:'';
- return `🧾 ${semSufixo(descOk(l.desc))}\n${t('wa.lblValor')}: ${fm(l.valor)}${parc}\n${t('wa.lblData')}: ${dmy(l.data)}\n${t(outra?'wa.lblMinha':'wa.lblSua')}: *${fm(outra?r2(l.valor-divParte(l)):divParte(l))}*`}
-function waConfTxt(itens,mes,nome){const x=acertoData(mes).find(y=>y.key==n1(nome));const rest=x?x.saldo:0;
+ return `🧾 ${semSufixo(descOk(l.desc))}\n${t('wa.lblValor')}: ${fm(l.valor)}${parc}\n${t('wa.lblData')}: ${dmy(l.data)}\n${t(outra?'wa.lblMinha':'wa.lblSua')}: *${fm(outra?divMinhaParte(l):pp.valor)}*`}
+function waConfTxt(pares,mes,nome){const x=acertoData(mes).find(y=>y.key==n1(nome));const rest=x?x.saldo:0;
  const restTxt=t(rest<0?'wa.restMe':'wa.restYou',{valor:fm(Math.abs(rest))});
- if(itens.length==1){const l=itens[0],outra=l.div.pagou=='outra';
-  return t(outra?'wa.confMe':'wa.conf',{bloco:waBloco(l),rest:restTxt})}
- const lista=itens.map(waBloco).join('\n\n');
- const total=r2(itens.reduce((a,l)=>a+Math.abs(divDevido(l)),0));
+ if(pares.length==1){const pr=pares[0],outra=pr.l.div.pagou=='outra'&&pr.i==0;
+  return t(outra?'wa.confMe':'wa.conf',{bloco:waBloco(pr.l,pr.i),rest:restTxt})}
+ const lista=pares.map(pr=>waBloco(pr.l,pr.i)).join('\n\n');
+ const total=r2(pares.reduce((a,pr)=>a+Math.abs(divDevidoP(pr.l,pr.i)),0));
  return t('wa.confResumo',{itens:lista,total:fm(total),rest:restTxt})}
-function acertoTog(id){const l=db.lanc.find(x=>x.id==id);if(!l||!l.div)return;
- const mes=l.data.slice(0,7),nome=l.div.nome;
- l.div.acertado=!l.div.acertado;l.t=0;save();render();
- const desfazer=()=>{const x=db.lanc.find(y=>y.id==id);if(x&&x.div){x.div.acertado=!x.div.acertado;x.t=0;save();render()}};
- if(l.div.acertado)toast2('Pagamento confirmado ✓','💬 Avisar no WhatsApp',()=>waOpen(waConfTxt([l],mes,nome)),'Desfazer',desfazer,12000);
+function acertoTogP(id,keyEnc){const key=decodeURIComponent(keyEnc);const l=db.lanc.find(x=>x.id==id);if(!l||!l.div)return;
+ const i=divIdx(l,key);if(i<0)return;const pp=divPessoas(l)[i],mes=l.data.slice(0,7),nome=pp.nome,on=!pp.acertado;
+ divSetAcertado(l,i,on);save();render();
+ const desfazer=()=>{const x=db.lanc.find(y=>y.id==id);if(x){const j=divIdx(x,key);if(j>=0){divSetAcertado(x,j,!on);save();render()}}};
+ if(on)toast2('Pagamento confirmado ✓','💬 Avisar no WhatsApp',()=>waOpen(waConfTxt([{l,i}],mes,nome)),'Desfazer',desfazer,12000);
  else toast('Pagamento desmarcado','Desfazer',desfazer)}
 function acertoMarcar(keyEnc,mes){const key=decodeURIComponent(keyEnc);
- const itens=db.lanc.filter(l=>l.tipo=='D'&&l.div&&n1(l.div.nome)==key&&l.data.startsWith(mes)&&!l.div.acertado);
- if(!itens.length)return;const ids=itens.map(l=>l.id),nome=itens[0].div.nome;
- itens.forEach(l=>{l.div.acertado=true;l.t=0});save();render();
- toast2('Pagamento confirmado ✓','💬 Avisar no WhatsApp',()=>waOpen(waConfTxt(itens,mes,nome)),'Desfazer',()=>{ids.forEach(id=>{const x=db.lanc.find(y=>y.id==id);if(x&&x.div){x.div.acertado=false;x.t=0}});save();render()},12000)}
+ const pares=[];
+ db.lanc.filter(l=>l.tipo=='D'&&l.div&&l.data.startsWith(mes)).forEach(l=>{const i=divIdx(l,key);if(i>=0&&!divPessoas(l)[i].acertado)pares.push({l,i})});
+ if(!pares.length)return;const nome=divPessoas(pares[0].l)[pares[0].i].nome;
+ pares.forEach(pr=>divSetAcertado(pr.l,pr.i,true));save();render();
+ toast2('Pagamento confirmado ✓','💬 Avisar no WhatsApp',()=>waOpen(waConfTxt(pares,mes,nome)),'Desfazer',()=>{pares.forEach(pr=>{const x=db.lanc.find(y=>y.id==pr.l.id);if(x){const j=divIdx(x,key);if(j>=0)divSetAcertado(x,j,false)}});save();render()},12000)}
 /* Editar/excluir direto do Acerto, sem caçar o lançamento na lista. */
 function acertoMenu(id){const l=db.lanc.find(x=>x.id==id);if(!l||!l.div)return;
  const btn=(fn,txt,cor)=>`<button class="b s" style="width:100%;text-align:left;margin-top:8px;min-height:44px${cor?';color:var(--r)':''}" onclick="${fn}">${txt}</button>`;
@@ -1990,20 +2068,22 @@ function waPixSend(){const on=$('waPixOn').checked;pixSetOn(on);
   if(!chave){toast(t(pixEhPix()?'pix.need':'pix.needGeneric'));$('waPixKey').focus();return}
   if(chave!==(db.pix||'').trim()){db.pix=chave;db.pixT=Date.now();save()}}
  const txt=_waBuild(chave);_waBuild=null;mdClose();waOpen(txt)}
-function waLancTxt(id,chave){const l=db.lanc.find(x=>x.id==id);if(!l||!l.div)return'';
- const x=acertoData(l.data.slice(0,7)).find(y=>y.key==n1(l.div.nome));
+function waLancTxt(id,chave,key){const l=db.lanc.find(x=>x.id==id);if(!l||!l.div)return'';
+ const ps=divPessoas(l);let i=key?divIdx(l,key):ps.findIndex((pp,j)=>!pp.acertado&&divDevidoP(l,j)>0);if(i<0)i=0;const pp=ps[i];if(!pp)return'';
+ const x=acertoData(l.data.slice(0,7)).find(y=>y.key==n1(pp.nome));
  const saldo=x&&x.saldo?t(x.saldo>0?'wa.balYou':'wa.balMe',{valor:fm(Math.abs(x.saldo))}):'';
- const outra=l.div.pagou=='outra';
- return t(outra?'wa.msgMe':'wa.msg',{bloco:waBloco(l),saldo,pix:outra?'':pixBloco(false,chave)})}
-function waLanc(id){const l=db.lanc.find(x=>x.id==id);if(!l||!l.div)return;
- const x=acertoData(l.data.slice(0,7)).find(y=>y.key==n1(l.div.nome));
- /* Só oferece a chave quando a outra pessoa deve ao usuário neste item
+ const outra=l.div.pagou=='outra'&&i==0;
+ return t(outra?'wa.msgMe':'wa.msg',{bloco:waBloco(l,i),saldo,pix:outra?'':pixBloco(false,chave)})}
+function waLanc(id,keyEnc){const l=db.lanc.find(x=>x.id==id);if(!l||!l.div)return;
+ const ps=divPessoas(l);let i=keyEnc?divIdx(l,decodeURIComponent(keyEnc)):ps.findIndex((pp,j)=>!pp.acertado&&divDevidoP(l,j)>0);if(i<0)i=0;const pp=ps[i];if(!pp)return;
+ const x=acertoData(l.data.slice(0,7)).find(y=>y.key==n1(pp.nome));
+ /* Só oferece a chave quando esta pessoa deve ao usuário neste item
     e no saldo do mês; se o usuário deve, a chave dele não entra. */
- if(!l.div.acertado&&divDevido(l)>0&&x&&x.saldo>0)return waAskPix(chave=>waLancTxt(id,chave));
- waOpen(waLancTxt(id,''))}
+ if(!pp.acertado&&divDevidoP(l,i)>0&&x&&x.saldo>0)return waAskPix(chave=>waLancTxt(id,chave,n1(pp.nome)));
+ waOpen(waLancTxt(id,'',n1(pp.nome)))}
 function waPessoaTxt(key,mes,chave){
  const x=acertoData(mes).find(y=>y.key==key);if(!x||!x.saldo)return'';
- const itens=x.itens.filter(l=>!l.div.acertado).map(waBloco).join('\n\n');
+ const itens=x.itens.filter(l=>{const i=divIdx(l,key);return i>=0&&!divPessoas(l)[i].acertado}).map(l=>waBloco(l,divIdx(l,key))).join('\n\n');
  return t('wa.resumo',{itens,saldo:t(x.saldo>0?'wa.resumoSaldo':'wa.resumoSaldoMe',{valor:fm(Math.abs(x.saldo))}),pix:x.saldo>0?pixBloco(true,chave):''})}
 function waPessoa(keyEnc,mes){const key=decodeURIComponent(keyEnc);
  const x=acertoData(mes).find(y=>y.key==key);if(!x||!x.saldo)return;
@@ -3066,7 +3146,7 @@ function add(){const v=num($('lv').value),nBruto=parcMode?Math.max(0,Math.floor(
  if(!(v>0)||!d||!s)return alert('Preencha valor, descrição e data.');const dv=$('lt').value=='D'?divRead('ldv_',v):null;if(dv=='erro')return;if(parcMode&&n<2)return alert('Informe pelo menos 2 parcelas, ou escolha À vista.');if(n>1&&Math.round(v*100)<n)return alert(t('p1.parcPequena'));
  if(!_dupOk&&n==1&&db.lanc.some(l=>l.data==d&&l.tipo==($('lt').value=='E'?'R':$('lt').value)&&l.conta==$('la').value&&Math.abs(l.valor-v)<0.005&&base(l.desc).toLowerCase()==s.toLowerCase())){const _sh=_lancSheet;askConfirm('Parece duplicado','Já existe um lançamento igual (mesma data, descrição, valor e conta). Lançar mesmo assim?','Lançar mesmo assim',()=>{_dupOk=true;_lancSheet=_sh;add();_dupOk=false},_sh?()=>_sh==='sheet'?lancAbrir():lancRapido(_sh):null);return}
  const vals=splitVals(v,n),each=vals[0],g=n>1?uid():null,criados=[];
- for(let i=0;i<n;i++){const _id=uid();criados.push(_id);db.lanc.push({id:_id,data:dIn(addM(d.slice(0,7),i),+d.slice(8)),tipo:$('lt').value=='E'?'R':$('lt').value,cat:$('lt').value=='E'?'Estorno':$('lc').value,estorno:($('lt').value=='E'||($('lt').value=='R'&&$('lc').value=='Estorno'))||undefined,desc:(n>1?semSufixo(s):s)+(n>1?` (${i+1}/${n})`:''),valor:vals[i],conta:$('la').value,pago:(!!db.inicio&&addM(d.slice(0,7),i)<db.inicio)||(!!($('lpago')&&$('lpago').checked)&&!cardId($('la').value)&&dIn(addM(d.slice(0,7),i),+d.slice(8))<=ds(new Date())),ref:null,grp:g,compraData:n>1?d:undefined,div:dv?{...dv,...(dv.fixo!=null?{fixo:r2(dv.fixo*vals[i]/v)}:{})}:undefined})}
+ for(let i=0;i<n;i++){const _id=uid();criados.push(_id);db.lanc.push({id:_id,data:dIn(addM(d.slice(0,7),i),+d.slice(8)),tipo:$('lt').value=='E'?'R':$('lt').value,cat:$('lt').value=='E'?'Estorno':$('lc').value,estorno:($('lt').value=='E'||($('lt').value=='R'&&$('lc').value=='Estorno'))||undefined,desc:(n>1?semSufixo(s):s)+(n>1?` (${i+1}/${n})`:''),valor:vals[i],conta:$('la').value,pago:(!!db.inicio&&addM(d.slice(0,7),i)<db.inicio)||(!!($('lpago')&&$('lpago').checked)&&!cardId($('la').value)&&dIn(addM(d.slice(0,7),i),+d.slice(8))<=ds(new Date())),ref:null,grp:g,compraData:n>1?d:undefined,div:dv?{...dv,...(dv.fixo!=null?{fixo:r2(dv.fixo*vals[i]/v)}:{}),...(dv.pessoas?{pessoas:dv.pessoas.map(pp=>({...pp,valor:r2(pp.valor*vals[i]/v),...(pp.fixo!=null?{fixo:r2(pp.fixo*vals[i]/v)}:{})}))}:{})}:undefined})}
  const _tg=parseTags(($('ltags')||{}).value);if(_tg.length)criados.forEach(id=>{const x=db.lanc.find(y=>y.id==id);if(x)x.tags=_tg});if(_fotoPend&&criados[0]){const x=db.lanc.find(y=>y.id==criados[0]);if(x){x.foto=1;fotoSalvar(criados[0],_fotoPend)}_fotoPend=null}
   const k={t:$('lt').value,d,a:$('la').value};save();render();if(_lancSheet){mdClose();if(dv)toastDivSalvo(criados[0],'Lançamento salvo ✓',()=>{const T=Date.now();criados.forEach(id=>db.del[id]=T);db.lanc=db.lanc.filter(l=>!criados.includes(l.id));save();render();toast('Desfeito ✓')});else toast(n>1?`Lançado em ${n}x de ${fm(each)}${vals[n-1]!=each?' (última de '+fm(vals[n-1])+')':''}.`:'Lançamento salvo ✓');return}if(dv)toastDivSalvo(criados[0],'Lançamento salvo ✓',()=>{const T=Date.now();criados.forEach(id=>db.del[id]=T);db.lanc=db.lanc.filter(l=>!criados.includes(l.id));save();render();toast('Desfeito ✓')});else toast(n>1?`Lançado em ${n}x de ${fm(each)}${vals[n-1]!=each?' (última de '+fm(vals[n-1])+')':''}.`:'Lançamento salvo.');$('lt').value=k.t;ltChg();$('ld').value=k.d;$('la').value=k.a;pagoPadrao();lancResumo();$('lv').focus();if(typeof _vozFila!=='undefined'&&_vozFila.length){const nx=_vozFila;_vozFila=[];setTimeout(()=>vozConfirm(nx,_vozTexto),50)}}
 function tog(id){const l=db.lanc.find(x=>x.id==id);if(!l)return;l.pago=!l.pago;l.t=0;save();render();toast(l.pago?(l.tipo=='R'?'Recebido ✓':'Pago ✓'):'Marcado como pendente','Desfazer',()=>{const x=db.lanc.find(y=>y.id==id);if(x){x.pago=!x.pago;x.t=0;save();render()}})}
@@ -3130,7 +3210,7 @@ function delGo(id,mode){const l=db.lanc.find(x=>x.id==id);if(!l)return;
 function repetir(id){const l=db.lanc.find(x=>x.id==id);if(!l)return;tab='lanc';subOn=false;$('submenu').className='';render();
  $('lt').value=l.estorno?'E':l.tipo;ltChg();moneySet($('lv'),l.valor);$('ls').value=base(l.desc);$('ld').value=ds(new Date());
  if(l.tipo=='T'){$('la').value=l.conta;const o=ncontas().find(c=>c.id==l.dest);if(o)$('ldst').value=l.dest;transfInfo()}
- else{$('lc').value=l.cat;$('la').value=l.conta;pagoPadrao();setParc(0);if(l.div){divSet('ldv_',1,'lv');$('ldv_nome').value=l.div.nome;$('ldv_modo').value=l.div.fixo!=null?'valor':(+l.div.pct==50?'metade':'percentual');$('ldv_v').value=l.div.fixo!=null?fm(l.div.fixo):String(l.div.pct).replace('.',',');$('ldv_quem').value=l.div.pagou=='outra'?'outra':'eu';divInfo('ldv_','lv')}}
+ else{$('lc').value=l.cat;$('la').value=l.conta;pagoPadrao();setParc(0);if(l.div)divFill('ldv_',l.div,'lv')}
  parcInfo();window.scrollTo(0,0);toast('Preenchido a partir de "'+base(l.desc)+'". Confira e toque em Adicionar.');if(matchMedia('(hover:hover)').matches)$('lv').focus()}
 function addRec(){const v=num($('rv').value),s=$('rs').value.trim();if(!(v>0)||!s)return alert('Preencha descrição e valor.');const npRec=Math.max(0,Math.min(420,Math.floor(+$('rp').value)||0));db.rec.push({id:uid(),tipo:$('rt').value,desc:npRec>0?semSufixo(s):s,cat:$('rc').value,valor:v,dia:Math.min(31,Math.max(1,+$('rd').value||1)),conta:$('ra').value,inicio:$('ri').value||ym,parcelas:npRec,fim:$('rf').value||'',consumirLimite:$('rc_limite').checked,estorno:($('rt').value=='R'&&$('rc').value=='Estorno')||undefined});showNovaFixa=false;genHorizon(true);save();render();toast('Recorrência cadastrada.');pedirNotif('fixa');if(typeof _vozFila!=='undefined'&&_vozFila.length){const nx=_vozFila;_vozFila=[];setTimeout(()=>vozConfirm(nx,_vozTexto),50)}}
 function delRec(id){const r=db.rec.find(x=>x.id==id);if(!r)return;askConfirm('Remover recorrência','Remover esta recorrência e os lançamentos futuros não pagos? Os já pagos ficam no histórico.','Remover',()=>{const T=Date.now(),snap=JSON.parse(JSON.stringify(r)),gone=db.lanc.filter(l=>l.rec==id&&!l.pago).map(l=>JSON.parse(JSON.stringify(l)));db.del[id]=T;gone.forEach(l=>db.del[l.id]=T);db.rec=db.rec.filter(x=>x.id!=id);db.lanc=db.lanc.filter(l=>l.rec!=id||l.pago);save();render();toast('Recorrência removida.','Desfazer',()=>{if(db.rec.some(x=>x.id==id))return;snap.t=0;db.rec.push(snap);gone.forEach(l=>{if(!db.lanc.some(x=>x.id==l.id)){l.t=0;db.lanc.push(l)}});genHorizon(true);save();render();toast('Exclusão desfeita ✓')})})}
@@ -3722,7 +3802,7 @@ function vozResumo(o){const tp=o.tipo=='T'?'Transferência':o.tipo=='R'?'Receita
  const _F=o.parc>1?parcFaturas(o.conta,o.data,o.parc):null;
  const parc=o.parc>1?` · <span>em ${o.parc} parcelas de ${fm(o.valor/o.parc)}${_F?` · faturas de ${mname(_F.first)} a ${mname(_F.last)}`:''}</span>`:'';
  const rec=o.rec?` · <span>recorrente todo dia ${o.rec.dia}</span>`:'';
- const dv=o.div?` · <span data-noi18n>${E(t('div.voice',{nome:o.div.nome,parte:fm(r2(o.valor*(+o.div.pct||50)/100))}))}</span>`:'';
+ const dv=o.div?` · <span data-noi18n>${E(t('div.voice',{nome:o.div.nome,parte:fm(divParte({div:o.div,valor:o.valor}))}))}</span>`:'';
  return`<div style="padding:8px 0;border-bottom:1px solid var(--bd)"><b>${tp}</b> · <span data-noi18n>${E(o.desc||tp)}</span> · <b>${fm(o.valor)}</b><br><span class="m">${vozDataLbl(o.data)}${o.tipo!='T'?' · '+E(o.cat||'Outros'):''} · <span data-noi18n>${E(conta)}</span> · ${o.rec?'recorrente':o.pago?(o.tipo=='R'?'recebido':'pago'):'pendente'}${parc}${rec}${dv}</span></div>`}
 function vozConfirm(itens,texto,aviso){_vozItens=itens;_vozTexto=texto;
  mdShow(`<b>Entendi ✓</b><p class="m" style="margin:4px 0">“<span data-noi18n>${E(texto)}</span>”</p>${itens.map(vozResumo).join('')}
@@ -3758,7 +3838,7 @@ function vozAjustar(){const o=_vozItens[0];if(!o)return mdClose();_vozFila=_vozI
  if(o.conta)$('la').value=o.conta;pagoPadrao();
  if(o.tipo=='T'&&o.dest)$('ldst').value=o.dest;transfInfo();
  if(o.tipo!='T'){parcSet(o.parc||1);setParc(o.parc>1?1:0)}
- if(o.div&&$('ldv_nome')){divSet('ldv_',1,'lv');$('ldv_nome').value=o.div.nome;$('ldv_modo').value=+o.div.pct==50?'metade':'percentual';$('ldv_v').value=String(o.div.pct).replace('.',',');$('ldv_quem').value=o.div.pagou=='outra'?'outra':'eu';divInfo('ldv_','lv')}
+ if(o.div&&$('ldv_plist'))divFill('ldv_',o.div,'lv')
  parcInfo();window.scrollTo(0,0);
  $('vz').textContent='Confira e toque em Adicionar.'+(_vozFila.length?' Depois confirmo o próximo item.':'');
  if(matchMedia('(hover:hover)').matches)$('lv').focus()}
@@ -3817,19 +3897,31 @@ function toastDivSalvo(id,msg,undoFn){toast2(msg||'Lançamento salvo ✓','💬 
 function toastAct(){const f=_toastFn;_toastFn=null;$('toast').className='';if(f)f()}
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){mdClose();closeBell();if(typeof subOn!=='undefined'&&subOn){subOn=false;$('submenu').className=''}}
  if((e.key=='n'||e.key=='N')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)&&!locked&&(user||localStorage.getItem('fin_local'))&&$('md').className!='on')go('lanc')});
+/* Aplica uma divisão nova (vinda do formulário) num lançamento existente,
+   preservando o acerto de cada pessoa pelo nome e recalculando a parte de
+   cada uma para o valor DESTE lançamento (parcelas têm valores próprios). */
+function divAplica(x,dv,novoTotal,ehBase){const old=x.div?divPessoas(x):[];const nd={...dv};
+ if(dv.pessoas){nd.pessoas=dv.pessoas.map(pp=>{const o=old.find(q=>n1(q.nome)==n1(pp.nome));
+   const nv=ehBase?pp.valor:(pp.fixo!=null?Math.min(r2(pp.fixo),novoTotal):r2(novoTotal*(pp.pct||0)/100));
+   const out={...pp,valor:nv,acertado:!!(o&&o.acertado)};
+   if(pp.fixo!=null)out.fixo=ehBase?pp.fixo:Math.min(r2(pp.fixo),novoTotal);return out});
+  nd.acertado=nd.pessoas.every(pp=>pp.acertado);
+  const f0=nd.pessoas[0];if(f0&&f0.fixo!=null)nd.fixo=f0.fixo;else delete nd.fixo}
+ else nd.acertado=!!(x.div&&x.div.acertado);
+ return nd}
 function saveEdit(id){const l=db.lanc.find(x=>x.id==id);if(!l)return;const v=num($('ev').value),d=$('ed').value,s=$('es').value.trim();if(!(v>0)||!d||!s)return alert('Preencha valor, data e descrição.');
  const mode=$('eg')?+$('eg').value:1,all=sibs(l).sort((a,b)=>a.data<b.data?-1:1),i0=all.findIndex(x=>x.id==id),T=mode==1?[l]:mode==2?all.slice(i0):all,chg=d!=l.data,dm=diff(l.data.slice(0,7),d.slice(0,7)),day=+d.slice(8);
- const dv=$('et').value=='D'&&$('edv_nome')?divRead('edv_',v):null;if(dv=='erro')return;
+ const dv=$('et').value=='D'&&$('edv_plist')?divRead('edv_',v):null;if(dv=='erro')return;
  /* Editar todas/próximas preserva os centavos de cada parcela: aplica a diferença
     do valor editado, em vez de igualar todas (33,33/33,33/33,34 continua somando certo). */
  const delta=r2(v-l.valor);
  if(T.some(x=>r2(x.valor+delta)<=0))return alert('O novo valor deixaria alguma parcela zerada ou negativa.');
  /* Divisão inalterada nos campos: mantém a de cada parcela como estava. */
- const dvSame=dv&&l.div&&dv.nome==l.div.nome&&dv.pagou==(l.div.pagou||'eu')&&Math.abs(dv.pct-(l.div.pct||50))<0.011&&(dv.fixo==null)==(l.div.fixo==null)&&(dv.fixo==null||Math.abs(dv.fixo-l.div.fixo)<0.011);
+ const dvSame=dv&&l.div&&dv.pagou==(l.div.pagou||'eu')&&(()=>{const a=divPessoas({div:dv,valor:v}),b=divPessoas(l);return a.length==b.length&&a.every((pp,i)=>n1(pp.nome)==n1(b[i].nome)&&Math.abs(pp.valor/(v||1)-b[i].valor/(l.valor||1))<0.001)})();
  /* Faturas já pagas afetadas: a saída do pagamento será recalculada no fim. */
  const payIds=[...new Set(T.filter(x=>x.pago&&x.payId).map(x=>x.payId))];
  const antes=T.map(x=>({id:x.id,conta:x.conta,k:invKey(x),payId:x.payId,pago:x.pago}));
- T.forEach(x=>{if(dv&&!dvSame)x.div={...dv,acertado:!!(x.div&&x.div.acertado)};else if(!dv)delete x.div;
+ T.forEach(x=>{if(dv&&!dvSame)x.div=divAplica(x,dv,r2(x.valor+delta),x===l);else if(!dv)delete x.div;
   const r0=x.rec?db.rec.find(r=>r.id==x.rec):null,suf=r0&&r0.parcelas?` (${diff(r0.inicio,x.data.slice(0,7))+1}/${r0.parcelas})`:((x.desc.match(/\s*\(\d+\/\d+\)\s*$/)||[''])[0]);
   x.tipo=$('et').value;x.valor=r2(x.valor+delta);x.cat=$('ec').value;x.conta=$('ea').value;
   if(x.tipo=='R'&&x.cat=='Estorno'&&!ehSalario(x))x.estorno=true;else delete x.estorno;
@@ -4185,7 +4277,9 @@ function lancResumo(){const e=$('lresumo');if(!e)return;const T=$('lt')?$('lt').
  const _pn=parcMode?(+($('lp')||{}).value||0):0,_F=_pn>=2&&d?parcFaturas(conta?conta.id:'',d,_pn):null;
  const parc=_pn>=2?` em ${_pn}x${_F?` · faturas de ${mname(_F.first)} a ${mname(_F.last)} (última fatura ${mname(_F.last)})`:''}`:' à vista';
  const status=cartao&&T=='E'?'abatendo a fatura aberta':cartao&&T=='R'?'receita positiva, fora da fatura/A pagar':pago?(T=='R'||T=='E'?'já recebido':'já pago'):(T=='R'?'a receber':'pendente');
- e.innerHTML=`<b>Confira:</b> ${T=='E'?'estorno de ':''}${E(desc||'Lançamento')} · <b>${fm(v)}</b>${parc} · ${E(T=='E'?'Estorno':cat)} · ${E(conta?conta.nome:'—')} · ${quando}, ${status}.`}
+ const dvR=T=='D'&&$('ldv_plist')&&divOn('ldv_')?divRead('ldv_',v,true):null;
+ const divTxt=dvR&&dvR!='erro'?(()=>{const tmp={div:dvR,valor:v};return` · dividido: ${divPessoas(tmp).map(pp=>E(pp.nome)+' '+fm(pp.valor)).join(', ')} · sua parte ${fm(divMinhaParte(tmp))}`})():'';
+ e.innerHTML=`<b>Confira:</b> ${T=='E'?'estorno de ':''}${E(desc||'Lançamento')} · <b>${fm(v)}</b>${parc} · ${E(T=='E'?'Estorno':cat)} · ${E(conta?conta.nome:'—')} · ${quando}, ${status}${divTxt}.`}
 let parcMode=0;
 function setParc(m){parcMode=m;const _h=$('lsec3h');if(_h)_h.style.display=m?'':'none';setTimeout(lancResumo,0);if($('pm0')){$('pm0').className=m?'':'on';$('pm1').className=m?'on':'';$('wp').style.display=m?'':'none';if(m){const _n=Math.floor(+$('lp').value)||0;parcSet(_n>=2?_n:2);const _alvo=$('lpSel')&&$('lpSel').value=='outra'?$('lp'):$('lpSel');if(_alvo)_alvo.focus()}parcInfo()}}
 /* Quantidade de parcelas: menu suspenso 2x–10x; acima de 10 (ou valor fora
@@ -4200,7 +4294,7 @@ function parcSelChg(){const s=$('lpSel'),i=$('lp');if(!s||!i)return;const h=$('l
  parcInfo();lancResumo()}
 function qvAdd(btn,x){const e=$('lv');if(!e)return;const cur=num(e.value);moneySet(e,(isNaN(cur)?0:cur)+x);parcInfo();lancResumo();if(btn){btn.classList.remove('hit');void btn.offsetWidth;btn.classList.add('hit');setTimeout(()=>btn.classList.remove('hit'),220)}}
 function parcFaturas(contaId,d,n){const c=db.contas.find(x=>x.id==contaId);if(!c||c.tipo!='Cartão'||!isCard(c))return null;const ks=[];for(let i=0;i<n;i++){const dt=dIn(addM(d.slice(0,7),i),+d.slice(8)),k=invKey({data:dt,conta:c.id});ks.push(invDue(c,k).slice(0,7))}return{c,ks,first:ks[0],last:ks[n-1]}}
-function parcInfo(){transfInfo();const e=$('pinfo');if(!e)return;if($('ldv_nome'))divInfo('ldv_','lv');const v=num($('lv').value),n=parcMode?Math.max(0,+$('lp').value||0):1;
+function parcInfo(){transfInfo();const e=$('pinfo');if(!e)return;if($('ldv_plist'))divInfo('ldv_','lv');const v=num($('lv').value),n=parcMode?Math.max(0,+$('lp').value||0):1;
  if(!(v>0)){e.textContent=parcMode?'Informe o valor total e a quantidade de parcelas.':'';return}
  if(!parcMode){e.textContent='';return}
  if(n<2){e.textContent='Informe pelo menos 2 parcelas.';return}
