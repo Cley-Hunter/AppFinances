@@ -457,13 +457,27 @@ header{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar)
 }
 @media(min-width:701px){#submenu{top:calc(var(--sat) + 58px);bottom:auto}}
 @media print{body{padding:0}#bp,#bpBack{display:none!important}}
-/* ===== Rodapé estilo WeFinance + Lançar em folha sobreposta (sem nova versão) ===== */
+/* ===== Rodapé estilo WeFinance (print 25/12): Lançar EXATAMENTE no centro,
+   círculo elevado COM o rótulo "Lançar" embaixo dele, cabeçalho fixo no topo
+   e rodapé fixo embaixo com o conteúdo rolando entre os dois (sem nova versão).
+   Ordem do rodapé no celular: Início · Extrato · Lançar · Contas e cartões ·
+   Mais — 5 vãos iguais (flex:1), o do meio é o centro exato da tela.
+   --th = altura real do cabeçalho (medida via topFix()); o reserva inicial
+   cobre o primeiro paint antes da medição. Desktop/sidebar intocados. ===== */
+:root{--th:calc(var(--sat,0px) + 57px)}
 @media(max-width:700px){
- nav{overflow:visible;align-items:flex-end;box-shadow:0 -6px 18px #0003}
- nav button.navFab{flex:0 0 auto;width:56px;height:56px;border-radius:50%;background:var(--a);color:#fff;margin:-20px 2px 0;padding:0;align-items:center;justify-content:center;box-shadow:0 8px 20px #0007;border:3px solid var(--bg)}
- nav button.navFab small{display:none}
- nav button.navFab.on{background:var(--a);color:#fff}
+ #top{position:fixed;top:0;left:0;right:0;z-index:16;box-shadow:0 6px 18px #0003}
+ main{padding-top:calc(var(--th) + 12px)}
+ #bp{top:calc(var(--th) + 8px)}
+ #toast{bottom:calc(96px + var(--sab))}
+ nav{overflow:visible;align-items:flex-end;box-shadow:0 -6px 18px #0003;padding-left:calc(12px + var(--sal));padding-right:calc(12px + var(--sar))}
+ nav button.navFab{background:transparent;border-radius:0;box-shadow:none;position:relative}
+ nav button.navFab .mic{width:56px;height:56px;border-radius:50%;background:var(--a);color:#fff;box-shadow:0 8px 20px #0007;border:3px solid var(--p);margin-top:-34px}
  nav button.navFab .mic svg{width:26px;height:26px}
+ nav button.navFab small{display:block}
+ nav button.navFab.on{background:transparent;color:var(--at)}
+ nav button.navFab.on .mic{background:var(--a);color:#fff}
+ nav button.navFab:active .mic{transform:scale(.96)}
  #md.sheet{align-items:flex-end;padding:0}
  #md.sheet .card.md-card{width:100%;max-height:94dvh;border-radius:20px 20px 0 0;animation:sheetUp .25s ease-out}
 }
@@ -2335,10 +2349,11 @@ function lancFormHtml(){return `<div onkeydown="fk(event)">
 <p class="m" style="margin:6px 0 0;text-align:center">Fale ou escreva do seu jeito: “mercado ontem 45 reais”, “TV de 900 em 3x no cartão”.</p>
 </div></div>`}
 function render(){
+ topFix();
  if(_bootGate){$('nav').innerHTML='';$('app').innerHTML=`<div class="card" style="max-width:420px;margin:12vh auto;text-align:center">${logo(72,'L')}<div class="big">Meu Controle Financeiro</div><p class="m" style="margin:12px 0">${_bootFail?t('p5.loadFail'):t('p5.loading')}</p>${_bootFail?`<p><button class="b" onclick="idbRetryBoot()">${t('p5.retry')}</button> <button class="b s" onclick="idbUseLocal()">${t('p5.useLocal')}</button></p>`:''}</div>`;fbVis();return}
  if(locked){bo=false;updSyncBtn();$('nav').innerHTML='';$('bp').className='';$('bpBack').className='';$('bn').hidden=true;if($('bnd'))$('bnd').hidden=true;$('hs').hidden=true;$('app').innerHTML=lockScr();fbVis();return}
  if(!user&&!localStorage.getItem('fin_local')){bo=false;updSyncBtn();$('bp').className='';$('bpBack').className='';$('nav').innerHTML='';$('app').innerHTML=loginScr();fbVis();return}
- document.body.dataset.tab=tab;sbApply();const _desk=window.innerWidth>=1024,_nt=_desk?[...TABS.filter(t=>t[0]!='mais'),...SUBTABS]:TABS;$('nav').innerHTML=_nt.map(t=>`<button class="${t[0]==tab||(t[0]=='mais'&&SUBTABS.some(s=>s[0]==tab))?'on':''}${t[0]=='lanc'?' navFab':''}" data-label="${tr(t[1])}" title="${tr(t[1])}" aria-label="${tr(t[1])}" onclick="${t[0]=='lanc'?'lancAbrir(event)':'go('+Q(t[0])+')'}">${menuIcon(t[2])}<small>${t[1]}</small></button>`).join('');
+ document.body.dataset.tab=tab;sbApply();const _desk=window.innerWidth>=1024,_nt=_desk?[...TABS.filter(t=>t[0]!='mais'),...SUBTABS]:['resumo','ext','lanc','cart','mais'].map(k=>TABS.find(t=>t[0]==k));$('nav').innerHTML=_nt.map(t=>`<button class="${t[0]==tab||(t[0]=='mais'&&SUBTABS.some(s=>s[0]==tab))?'on':''}${t[0]=='lanc'?' navFab':''}" data-label="${tr(t[1])}" title="${tr(t[1])}" aria-label="${tr(t[1])}" onclick="${t[0]=='lanc'?'lancAbrir(event)':'go('+Q(t[0])+')'}">${menuIcon(t[2])}<small>${t[1]}</small></button>`).join('');
  renderSubmenu();genHorizon();
  const L=[...byMonth(ym)].sort((a,b)=>a.data<b.data?-1:1),X=fin(ym,L),R=X.R,D=X.D,pend=X.pend;let h='';
  if(tab=='resumo')h=resumoHtml(L,R,D,pend,X);
@@ -3854,6 +3869,11 @@ function lancAbrir(ev){if(ev){ev.preventDefault();ev.stopPropagation()}if(typeof
  mdShow(`<b>＋ Novo lançamento</b><div class="lancbar" style="margin-top:10px"><button class="b" onclick="voz()">${t('p1.falar')}</button><button class="b s" onclick="voz(1)">${t('p1.frase')}</button><button class="b s" onclick="openScan()">${t('p1.boleto')}</button></div>${lancFormHtml()}<button class="b s" style="width:100%;margin-top:10px;min-height:44px" onclick="mdClose()">Cancelar</button>`,{focus:false,sheet:true});
  lancTipo('D');pagoPadrao();transfInfo();lancResumo();
  setTimeout(()=>{const v=$('lv');if(v&&matchMedia('(hover:hover)').matches)v.focus()},60)}
+/* Cabeçalho fixo no celular (estilo WeFinance): mede a altura real do topo
+   (safe-area + cabeçalho; o rodapé é fixed e fica fora do fluxo) e expõe em
+   --th, para o conteúdo rolar entre cabeçalho e rodapé sem ficar escondido. */
+function topFix(){try{const tp=$('top'),st=document.documentElement.style;if(!tp||!st)return;if(window.innerWidth<=700){const h=tp.offsetHeight;if(h>40&&h<160&&st.setProperty)st.setProperty('--th',h+'px')}else if(st.removeProperty)st.removeProperty('--th')}catch(e){}}
+addEventListener('resize',topFix);
 const ctaPlus=c=>`<button type="button" class="ctaPlus" aria-label="Lançamento rápido em ${E(c.nome)}" title="Lançamento rápido em ${E(c.nome)}" onclick="lancRapido(${Q(c.id)},event)"><span>+</span></button>`;
 const ctaCard=(c,sel)=>{const isC=c.tipo=='Cartão',selSt=c.id==sel?'border-color:var(--at)':'';
  if(!isC){const v=saldoConta(c),z=Math.abs(v)<0.005;return`<div class="card cta" style="cursor:pointer;${z?'opacity:.55;':''}${selSt}" onclick="cf=${Q(c.id)};render()">${ctaPlus(c)}<div class="m">${cico(c)} ${E(c.nome)}</div><div class="big ${v<0?'r':''}">${mv(v)}</div><div class="m">saldo atual</div></div>`}
