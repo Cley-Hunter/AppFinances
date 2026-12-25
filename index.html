@@ -472,9 +472,10 @@ header{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar)
  #toast{bottom:calc(96px + var(--sab))}
  nav{overflow:visible;align-items:flex-end;box-shadow:0 -6px 18px #0003;padding-left:calc(12px + var(--sal));padding-right:calc(12px + var(--sar))}
  nav button.navFab{background:transparent;border-radius:0;box-shadow:none;position:relative}
- nav button.navFab .mic{width:56px;height:56px;border-radius:50%;background:var(--a);color:#fff;box-shadow:0 8px 20px #0007;border:3px solid var(--p);margin-top:-34px}
- nav button.navFab .mic svg{width:26px;height:26px}
- nav button.navFab small{display:block}
+ nav{z-index:30}
+ nav button.navFab .mic{width:56px;height:56px;border-radius:50%;background:var(--a);color:#fff;box-shadow:0 8px 20px #0007;border:3px solid var(--p);margin-top:-34px;position:relative;z-index:2;overflow:visible}
+ nav button.navFab .mic svg{width:26px;height:26px;stroke-width:2.6}
+ nav button.navFab small{display:block;margin-top:2px;position:relative;z-index:2}
  nav button.navFab.on{background:transparent;color:var(--at)}
  nav button.navFab.on .mic{background:var(--a);color:#fff}
  nav button.navFab:active .mic{transform:scale(.96)}
@@ -1989,7 +1990,7 @@ function waPessoa(keyEnc,mes){const key=decodeURIComponent(keyEnc);
  waOpen(waPessoaTxt(key,mes,''))}
 const MENU_ICONS={
 home:'<path d="m4 11 8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/>',
-lanc:'<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M12 8v6M9 11h6"/>',
+lanc:'<path d="M12 5v14M5 12h14"/>',
 cart:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>',
 ext:'<path d="M6 3h9l3 3v15H6Z"/><path d="M15 3v4h4M9 12h6M9 16h6"/>',
 mais:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
