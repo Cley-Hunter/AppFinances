@@ -896,6 +896,24 @@ header button .mic svg{width:20px;height:20px}
  nav button small{white-space:normal;line-height:1.2}
  body.sb-min nav button{justify-content:center}
 }
+/* ===== Correção (sem nova versão): botão central Lançar CORTADO embaixo no
+   iPhone instalado (print 25/12 12:22). Causa: o círculo usava margin-top:-34px
+   para "flutuar" para fora do rodapé, mas o nav tem overflow-x:hidden (regra
+   mobile anterior), o que força overflow-y a virar auto — o rodapé vira uma
+   caixa que recorta o conteúdo, e no iOS o conjunto círculo+rótulo acabava
+   cortado pela borda inferior. Correção estrutural: NADA sai da caixa do
+   rodapé. O nav ganha padding-top que reserva dentro dele o espaço da
+   elevação, o círculo sobe menos (-24px) e um pouco menor (52px), e o
+   overflow-x vira clip (não força overflow-y:auto). Círculo íntegro e
+   rótulo "Lançar" sempre visíveis, com ou sem home indicator. ===== */
+@media(max-width:700px){
+ nav{overflow-x:clip;overflow-y:visible;padding-top:24px;padding-bottom:calc(10px + var(--sab))}
+ nav button.navFab .mic{width:52px;height:52px;margin-top:-24px}
+ nav button.navFab .mic svg{width:24px;height:24px}
+ nav button.navFab small{margin-top:2px}
+ #fbBtn{bottom:calc(102px + var(--sab))}
+ #submenu{bottom:calc(98px + var(--sab))}
+}
 </style></head><body>
 <div id="top"><header><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><b>Meu Controle Financeiro</b><button id="hs" hidden onclick="sync()"></button><button id="sbTgl" onclick="sbToggle()" title="Fixar barra lateral (não esconder sozinha)" aria-label="Fixar barra lateral" aria-expanded="true" aria-pressed="false">📌 <span class="sbLbl">Fixar</span></button><button onclick="toggleBell()" title="Avisos: vencimentos e novidades" aria-label="Avisos: vencimentos e novidades"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></span><i id="bn" hidden></i><i id="bnd" hidden></i></button><button onclick="theme()" title="Tema claro/escuro" aria-label="Alternar tema claro ou escuro"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5A8.5 8.5 0 1 1 8.5 4a7 7 0 0 0 11.5 11.5Z"/></svg></span></button></header>
 <nav id="nav"></nav></div><div id="sbEdge" aria-hidden="true"></div><div id="bpBack" onclick="closeBell()"></div><div id="bp" role="dialog" aria-label="Avisos: vencimentos e novidades"></div><div id="submenu"></div><main id="app"></main><button id="fbBtn" class="off" onclick="fbOpen()" title="Feedback e sugestões" aria-label="Enviar feedback ou sugestão">💬</button><div id="pr"></div><div id="pdfv" role="dialog" aria-modal="true" aria-label="Relatório do extrato"><div class="pdfv-head"><b>📄 Relatório pronto</b><button class="b" id="pdfvShare" onclick="pdfShare()">📤 Gerar e compartilhar PDF</button><button class="b s" id="pdfvPrint" onclick="pdfPrintNow()">🖨 Imprimir</button><button class="pdfv-x" aria-label="Fechar" onclick="pdfClose()">✕</button></div><div id="pdfvBody" class="pdfrep"></div></div><div id="md" role="dialog" aria-modal="true" aria-label="Janela de diálogo" onclick="if(event.target==this)mdClose()"></div><div id="toast" role="status" aria-live="polite"></div>
