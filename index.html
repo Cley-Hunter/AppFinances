@@ -445,8 +445,11 @@ header{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar)
 
 #md{padding:calc(10px + var(--sat)) calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal));align-items:center}
 #md .card.md-card{display:flex;flex-direction:column;width:min(540px,100%);max-height:min(92dvh,calc(100dvh - var(--sat) - var(--sab) - 20px));overflow:hidden;padding:0;margin:0}
-.md-x{flex:none;align-self:flex-end;width:40px;height:40px;margin:8px 8px 0;border:1px solid var(--b);border-radius:10px;background:var(--n);color:var(--t);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;z-index:1}
-.md-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:2px 14px 14px}
+.md-head{flex:none;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--b);background:var(--p);z-index:2}
+.md-title{flex:1;min-width:0;font-size:15.5px;font-weight:800;letter-spacing:-.015em;line-height:1.25;overflow-wrap:break-word}
+.md-title .m{font-weight:600}
+.md-x{flex:none;width:40px;height:40px;margin:0;border:1px solid var(--b);border-radius:10px;background:var(--n);color:var(--t);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;z-index:1}
+.md-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:12px 14px 14px}
 #submenu{bottom:calc(76px + var(--sab));right:calc(10px + var(--sar));max-height:min(70dvh,calc(100dvh - var(--sat) - var(--sab) - 150px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #toast{bottom:calc(84px + var(--sab))}
 @media(max-width:700px){
@@ -732,7 +735,7 @@ th{font-weight:700;letter-spacing:.01em}
  .chips{gap:8px}.chips button{padding:8px 14px}
  #md .card{width:min(680px,100%);border-radius:18px}
  #md .card.md-card{width:min(680px,100%)}
- .md-body{padding:4px 22px 22px}
+ .md-body{padding:14px 22px 22px}
  #bp{top:18px;right:24px;width:min(400px,calc(100vw - 300px));border-radius:16px}
  #submenu{left:264px;right:auto;top:auto;bottom:18px;width:262px;border-radius:16px;padding:10px}
  #submenu button{padding:12px;border-radius:10px}
@@ -3796,7 +3799,12 @@ const okCid=s=>/^\d+-[\w-]+\.apps\.googleusercontent\.com$/i.test(s);
 const isEst=isEst0;
 const base=d=>semSufixo(d),kind=l=>/\(\d+\/\d+\)\s*$/.test(l.desc)?'P':l.rec?'F':'A';
 function sibs(l){if(l.grp)return db.lanc.filter(x=>x.grp==l.grp);if(l.rec)return db.lanc.filter(x=>x.rec==l.rec);const m=l.desc.match(/\(\d+\/(\d+)\)\s*$/);return m?db.lanc.filter(x=>x.conta==l.conta&&base(x.desc)==base(l.desc)&&((x.desc.match(/\(\d+\/(\d+)\)\s*$/)||[])[1]==m[1])):[l]}
-const mdShow=(h,opts)=>{closeBell();$('md').innerHTML='<div class="card md-card"><button class="md-x" onclick="mdClose()" title="Fechar" aria-label="Fechar">✕</button><div class="md-body">'+h+'</div></div>';$('md').className='on'+(opts&&opts.sheet?' sheet':'');fbVis();if(opts&&opts.focus===false)return;const f=$('md').querySelector('[data-autofocus]')||$('md').querySelector('.md-body input,.md-body button.b,.md-body button')||$('md').querySelector('.md-x');if(f)setTimeout(()=>f.focus(),30)},mdClose=()=>{_lancSheet=null;if(typeof stopScan=='function')stopScan();if(typeof _fatBack!=='undefined')_fatBack=null;if(typeof _cardTab!=='undefined'){_cardTab=null;_cardRet=null;_payRet=null}$('md').className='';fbVis()};
+const mdShow=(h,opts)=>{closeBell();let _tit=(opts&&opts.title)||'',_body=h;
+ if(!_tit){const _m=h.match(/^\s*((?:<b(?:\s[^>]*)?>[\s\S]*?<\/b>|<span class="m"(?:\s[^>]*)?>[\s\S]*?<\/span>|<span class="chBadge"(?:\s[^>]*)?>[\s\S]*?<\/span>|\s)+)/);
+  if(_m&&/<b/.test(_m[1])&&_m[1].length<400){_tit=_m[1].trim();_body=h.slice(_m[0].length)}
+  else{const _b=h.match(/<div class="big"[^>]*>([\s\S]*?)<\/div>/);if(_b){_tit='<b>'+_b[1]+'</b>';_body=h.replace(_b[0],'')}}}
+ if(!_tit)_tit='<b>Detalhes</b>';
+ $('md').innerHTML='<div class="card md-card"><div class="md-head"><div class="md-title" id="mdTitle">'+_tit+'</div><button class="md-x" onclick="mdClose()" title="Fechar" aria-label="Fechar">✕</button></div><div class="md-body">'+_body+'</div></div>';$('md').setAttribute('aria-labelledby','mdTitle');$('md').className='on'+(opts&&opts.sheet?' sheet':'');fbVis();if(opts&&opts.focus===false)return;const f=$('md').querySelector('[data-autofocus]')||$('md').querySelector('.md-body input,.md-body button.b,.md-body button')||$('md').querySelector('.md-x');if(f)setTimeout(()=>f.focus(),30)},mdClose=()=>{_lancSheet=null;if(typeof stopScan=='function')stopScan();if(typeof _fatBack!=='undefined')_fatBack=null;if(typeof _cardTab!=='undefined'){_cardTab=null;_cardRet=null;_payRet=null}$('md').className='';fbVis()};
 let _askFn=null,_askCancelFn=null,_txtFn=null;
 function askConfirm(titulo,msg,okLabel,fn,onCancel){_askFn=fn;_askCancelFn=onCancel||null;mdShow(`<b>${E(titulo)}</b><p class="m" style="margin:10px 0">${E(msg)}</p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="b s" onclick="askCancel()">Cancelar</button><button class="b" style="background:var(--r)" onclick="mdClose();if(_askFn)_askFn()">${E(okLabel||'Excluir')}</button></div>`)}
 function askCancel(){const f=_askCancelFn;_askCancelFn=null;mdClose();if(f)f()}
