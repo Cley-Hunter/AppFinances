@@ -1498,6 +1498,27 @@ function saldoGuardado(c){const X=ix();if(X.saldo.has(c.id))return X.saldo.get(c
    "Atualizar rendimento" reconcilia com o saldo do banco. */
 const CDI_IOF=[0,96,93,90,86,83,80,76,73,70,66,63,60,56,53,50,46,43,40,36,33,30,26,23,20,16,13,10,6,3];
 const cdiDias=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);
+/* Feriado nacional (sem rendimento CDI): fixos + moveis derivados da
+   Pascoa (Carnaval seg/ter, Sexta-feira Santa e Corpus Christi). A serie
+   oficial do BCB nunca traz essas datas; a lista existe para o credito
+   PROVISORIO nao entrar em feriado (antes so pulava sab/dom) e para a
+   migracao v4 estornar provisorio de feriado ja lancado. */
+function cdiFeriado(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return false;
+ if(['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'].includes(d.slice(5)))return true;
+ const a=+d.slice(0,4),A=a%19,B=Math.floor(a/100),C=a%100,D=Math.floor(B/4),E=B%4,F=Math.floor((B+8)/25),G=Math.floor((B-F+1)/3),H=(19*A+B-D-G+15)%30,I=Math.floor(C/4),K=C%4,L=(32+2*E+2*I-H-K)%7,M=Math.floor((A+11*H+22*L)/451);
+ const p=new Date(a,Math.floor((H+L-7*M+114)/31)-1,((H+L-7*M+114)%31)+1,12);
+ const off=n=>{const x=new Date(p);x.setDate(x.getDate()+n);
+  return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+ return d===off(-48)||d===off(-47)||d===off(-2)||d===off(60)}
+/* estorna provisorios de feriado (nunca virao oficiais): subtrai do
+   acumulado como o estorno de provisorio ja fazia; ajuste manual (aj)
+   e item com decisao manual (ajT) NUNCA sao tocados. */
+function cdiLimparFeriado(c){if(!c)return false;let mudou=false;
+ (c.cdiHist||[]).filter(h=>h.prov&&!h.aj&&cdiFeriado(h.d)).forEach(h=>{
+  c.cdiBrutoAcum=Math.round(((+c.cdiBrutoAcum||0)-((h.b!=null?+h.b:+h.v)||0))*1e6)/1e6;
+  c.cdiAcum=Math.round(((+c.cdiAcum||0)-(+h.v||0))*1e6)/1e6;
+  c.cdiHist=c.cdiHist.filter(y=>y!==h);mudou=true});
+ return mudou}
 const cdiIof=d=>d>=1&&d<=29?CDI_IOF[d]/100:0;
 const cdiIr=d=>d<=180?.225:d<=360?.20:d<=720?.175:.15;
 /* fator liquido diario de um lote: so IR (IOF e so no resgate <30 dias) */
@@ -1553,7 +1574,8 @@ function cdiPresetTeto(c){if(!cdiEhCampanhaML(c)||c.cdiTetoPreset)return false;
    historico dia a dia (principal antes do dia + bruto recalculado),
    sem duplicar: mesmos itens, valores corrigidos. Campanha Mercado Pago
    130% ate R$ 5.000 (excedente 100%) ganha teto configuravel preenchido. */
-function cdiMigrarTaxa(c){if(!c||c.tipo!='Investimento')return;cdiPresetTeto(c);if(c.cdiTaxV>=3)return;
+function cdiMigrarTaxa(c){if(!c||c.tipo!='Investimento')return;cdiPresetTeto(c);if(c.cdiTaxV>=4)return;
+ if(c.cdiTaxV>=3){cdiLimparFeriado(c);c.cdiTaxV=4;return}
  if(!(c.cdiTaxV>=2)){const bruto=c.cdiTaxV?+c.cdiBrutoAcum||0:+c.cdiAcum||0,liqAnt=+c.cdiAcum||0;
   c.cdiBrutoAcum=Math.round(bruto*1e6)/1e6;c.cdiTaxV=2;if(!c.cdiTaxDesde)c.cdiTaxDesde=ds(new Date());
   if(bruto>0){const hoje=ds(new Date()),liq=bruto*cdiFator(c,hoje);
@@ -1620,7 +1642,7 @@ async function cdiAtualizar(forcar){const cs=db.contas.filter(c=>c.tipo=='Invest
   const ult=taxas[taxas.length-1];_cdiUltimaBusca=Date.now();
   try{localStorage.setItem('fin_cdi',JSON.stringify(ult))}catch(e){}
   let mudou=false;
-  cs.forEach(c=>{const jaTax=c.cdiTaxV;cdiMigrarTaxa(c);if(!(jaTax>=3))mudou=true;
+  cs.forEach(c=>{const jaTax=c.cdiTaxV;cdiMigrarTaxa(c);if(!(jaTax>=4))mudou=true;
    let bruto=+c.cdiBrutoAcum||0,liq=+c.cdiAcum||0;
    /* A taxa de um dia util so sai na serie do BCB no dia seguinte (segunda
       de manha a ultima e a de sexta). Para o rendimento ir atualizando ao
@@ -1652,6 +1674,7 @@ async function cdiAtualizar(forcar){const cs=db.contas.filter(c=>c.tipo=='Invest
    let cursor=c.cdiProvUltimo&&c.cdiProvUltimo>(c.cdiUltimo||'')?c.cdiProvUltimo:(c.cdiUltimo||ult.data);
    for(let d=new Date(cursor+'T12:00:00');ds(d)<hoje;){d.setDate(d.getDate()+1);const dia=ds(d);
     if(dia>hoje)break;if(d.getDay()===0||d.getDay()===6)continue;
+    if(cdiFeriado(dia)){c.cdiProvUltimo=dia;mudou=true;continue}
     if(dia<=ult.data||(c.cdiHist||[]).some(h=>h.d==dia))continue;
     creditar(dia,ult.valor,1);
     c.cdiProvUltimo=dia;mudou=true}
