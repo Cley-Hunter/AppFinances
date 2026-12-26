@@ -1,5 +1,38 @@
 # Histórico de versões
 
+## 1.12.0 (beta) — 2026-12-25
+
+- **Rodapé estilo WeFinance:** menu de baixo no celular com 5 itens
+  e o **+ Lançar** em destaque bem no centro (+ simples no círculo);
+  cabeçalho e rodapé **fixos**, com o conteúdo rolando entre eles
+  (botão central íntegro também no iPhone instalado/safe-area).
+- **Lançar em sobreposição:** o formulário abre como folha/modal
+  **por cima da tela atual** (rodapé, sidebar, atalhos e + rápido de
+  conta/cartão); ao salvar, fecha e a tela de origem já volta com os
+  valores atualizados. **Título de toda sobreposição na mesma linha
+  do botão fechar**, em cabeçalho fixo da folha (mdShow), com o corpo
+  rolando abaixo.
+- **Parcelas no menu:** quantidade de parcelas em menu suspenso
+  **2x–10x** + opção **“Outra quantidade…”** para digitar acima de
+  10 (validação 2–420; prévia de faturas inalterada; edição de
+  parcelado >10 abre no modo digitar).
+- **Dividir com várias pessoas:** botão **＋ Adicionar pessoa** no
+  Lançar/Editar (até 20), modos igualmente/percentual/valor fixo com
+  soma das outras ≤ total e restante = minha parte; modelo
+  `div.pessoas` compatível com o legado de 1 pessoa; **Acerto do
+  mês por pessoa** (parte, saldo e confirmação individuais) e aviso
+  no WhatsApp por pessoa.
+- **Estorno por lançamento:** a guia Estorno saiu do Lançar (o tipo
+  interno segue para voz/frase/importação); cada despesa ganha o
+  botão **↩** que cria o estorno **na hora**, com a **data de hoje**,
+  mesmo valor/conta, categoria Estorno (abate despesa/fatura, nunca
+  receita), vínculo com o original (sem duplicar) e **Desfazer**.
+- **Cofrinho CDI:** rendimento provisório não cai mais em
+  **feriado** — nova lista de feriados (fixos + móveis pela Páscoa)
+  no crédito provisório e migração que estorna provisórios de
+  feriado já lançados, preservando itens oficiais e ajustes manuais
+  pelo valor real do banco.
+
 ## 1.11.0 (beta) — 2026-12-19
 
 - **Cofrinho no Início com rendimento %CDI por dia útil:** card próprio
