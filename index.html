@@ -3888,9 +3888,13 @@ const isEst=isEst0;
 const estJaTem=l=>db.lanc.some(x=>x.estDe&&x.estDe==l.id);
 const podeEstornar=l=>!!l&&l.tipo=='D'&&!l.fatK&&!l.ignorarNoDashboard&&l.cat!='Pagamento de Fatura'&&!estJaTem(l);
 function estornar(id){const l=db.lanc.find(x=>x.id==id);if(!podeEstornar(l))return;const c=db.contas.find(x=>x.id==l.conta),isC=c&&c.tipo=='Cartão';
+ /* snapshot do original ANTES de mexer: o Desfazer restaura o lancamento
+    EXATAMENTE como era (data e todos os campos), mesmo se algo no meio
+    (sync/merge de outro aparelho, edicao) tiver alterado o registro. */
+ const snap=JSON.parse(JSON.stringify(l));
  const ne={id:uid(),data:ds(new Date()),tipo:'R',cat:'Estorno',estorno:true,desc:'Estorno · '+descOk(l.desc),valor:l.valor,conta:l.conta,pago:isC?false:!!l.pago,estDe:l.id};
  db.lanc.push(ne);l.estornadoPor=ne.id;l.t=0;save();render();
- toast('Estorno lançado ✓ '+fm(l.valor),'Desfazer',()=>{db.lanc=db.lanc.filter(x=>x.id!=ne.id);db.del=db.del||{};db.del[ne.id]=Date.now();const o=db.lanc.find(x=>x.id==l.id);if(o){delete o.estornadoPor;o.t=0}save();render();toast('Estorno desfeito ✓')})}
+ toast('Estorno lançado ✓ '+fm(l.valor),'Desfazer',()=>{db.lanc=db.lanc.filter(x=>x.id!=ne.id);db.del=db.del||{};db.del[ne.id]=Date.now();const o=db.lanc.find(x=>x.id==l.id);if(o){Object.keys(o).forEach(k=>{if(!(k in snap))delete o[k]});Object.assign(o,JSON.parse(JSON.stringify(snap)),{t:0})}save();render();toast('Estorno desfeito ✓')})}
 function estornarEdit(id){mdClose();estornar(id)}
 const estBtn=l=>podeEstornar(l)?`<button class="x" style="color:var(--m)" title="Estornar este lançamento (cria o estorno com a data de hoje)" aria-label="Estornar ${E(descOk(l.desc))}" onclick="event.stopPropagation();estornar(${Q(l.id)})" onkeydown="event.stopPropagation()">↩</button>`:'';
 
