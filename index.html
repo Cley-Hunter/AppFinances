@@ -3361,8 +3361,14 @@ async function sync(opts){opts=opts||{};if(_bootGate)return;
  }catch(e){syncSt='Erro de sync';if(e.status==401){tok=null;tokExp=0}if(!opts.auto)alert('Falha na sincronização: '+e.message)}
  _syncing=false;render();if(ok)setTimeout(()=>cdiAtualizar(),800);
  if(_syncQueued||(ok&&_dirtyGen!=gen0)){_syncQueued=false;setTimeout(()=>sync({auto:1}),400)}else _syncQueued=false}
-function proj(m){return memo('proj|'+m,()=>{const T=totais(byMonth(m));let R=T.R,D=T.D;const X=ix();db.rec.forEach(r=>{if(m<r.inicio||(r.fim&&m>r.fim))return;const n=diff(r.inicio,m)+1;if(r.parcelas&&n>r.parcelas)return;const ref=r.id+'|'+m;if(X.skipSet.has(ref)||X.byRef.has(ref))return;if(r.tipo=='R'){if(isEst(r))D-=r.valor;else R+=r.valor}else D+=r.valor});return[R,D]})}
-function projCard(){const ms=serie(addM(ym,1),6,true);return`<div class="card"><b>Projeção dos próximos 6 meses</b><p class="m">Receitas previstas × despesas previstas, com base nos lançamentos e nas fixas cadastradas.</p>${chartRD(ms,{rl:'Receitas previstas',dl:'Despesas previstas',ns:1})}<div class="sc"><table><tr><th>Mês</th><th>Receitas previstas</th><th>Despesas previstas</th></tr>${ms.map(x=>`<tr class="click" title="Ver o mês" onclick="ym=${Q(x.m)};goSub('dash')"><td >${mname(x.m)} ›</td><td class="g">${mv(x.r)}</td><td class="r">${mv(x.d)}</td></tr>`).join('')}</table></div></div>`}
+/* Projeção: compra de cartão conta no mês em que a FATURA VENCE (a mesma
+   leitura do "A pagar" e das faturas), não no mês da compra — senão o mês
+   seguinte escondia as compras do fim do mês que só são pagas nele. */
+const projMesDe=l=>{const c=ix().conta.get(l.conta);if(isCard(c)&&(l.tipo!='R'||isEst0(l))){const k=invKey(l);if(k)return invDue(c,k).slice(0,7)}return l.data.slice(0,7)};
+function proj(m){return memo('proj|'+m,()=>{const T=totais(db.lanc.filter(l=>projMesDe(l)==m));let R=T.R,D=T.D;const X=ix();
+ [addM(m,-1),m].forEach(sm=>{db.rec.forEach(r=>{if(sm<r.inicio||(r.fim&&sm>r.fim))return;const n=diff(r.inicio,sm)+1;if(r.parcelas&&n>r.parcelas)return;const ref=r.id+'|'+sm;if(X.skipSet.has(ref)||X.byRef.has(ref))return;const s={data:dIn(sm,r.dia),tipo:r.tipo,cat:r.cat,desc:r.desc,valor:r.valor,conta:r.conta,estorno:(r.tipo=='R'&&(r.estorno||r.cat=='Estorno')&&!ehSalario(r))||undefined};if(projMesDe(s)!=m)return;if(r.tipo=='R'){if(isEst(r))D-=r.valor;else R+=r.valor}else D+=r.valor})});
+ return[R,D]})}
+function projCard(){const ms=serie(addM(ym,1),6,true);return`<div class="card"><b>Projeção dos próximos 6 meses</b><p class="m">Receitas previstas × despesas previstas, com base nos lançamentos e nas fixas cadastradas. Compra no cartão entra no mês em que a fatura vence.</p>${chartRD(ms,{rl:'Receitas previstas',dl:'Despesas previstas',ns:1})}<div class="sc"><table><tr><th>Mês</th><th>Receitas previstas</th><th>Despesas previstas</th></tr>${ms.map(x=>`<tr class="click" title="Ver o mês" onclick="ym=${Q(x.m)};goSub('dash')"><td >${mname(x.m)} ›</td><td class="g">${mv(x.r)}</td><td class="r">${mv(x.d)}</td></tr>`).join('')}</table></div></div>`}
 let bo=0,q='',editId=null;let CUR=ym;
 /* Ao voltar ao app (visibilitychange/focus), recalcula o mês atual: se virou o mês
    com o app aberto, CUR/ym e o período padrão do Extrato acompanham. */
