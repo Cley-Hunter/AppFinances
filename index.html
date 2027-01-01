@@ -3400,7 +3400,7 @@ function acumAte(m,pred){let t=0;for(let mm=mesBase();mm<=m;mm=addM(mm,1)){gen(m
    saldo disponível. Guardar é transferência (não é despesa nem receita), então
    o ajuste é o líquido transferido para os cofrinhos até o mês; retirar
    devolve ao saldo. Transferência entre contas comuns não muda nada. */
-function guardAte(m,pred){const ini=db.inicio||'0000-00';let t=0;db.lanc.forEach(l=>{if(l.tipo!='T')return;const k=l.data.slice(0,7);if(k<ini||k>m)return;const cD=ix().conta.get(l.dest),cO=ix().conta.get(l.conta),iD=!!cD&&cD.tipo=='Investimento',iO=!!cO&&cO.tipo=='Investimento';if(!iD&&!iO)return;if(pred&&!pred(l))return;if(iD)t+=l.valor;if(iO)t-=l.valor});return r2(t)}
+function guardAte(m,pred){const ini=db.inicio||'0000-00';let t=0;db.lanc.forEach(l=>{if(l.ignorarNoDashboard)return;const k=l.data.slice(0,7);if(k<ini||k>m)return;if(pred&&!pred(l))return;const cD=ix().conta.get(l.dest),cO=ix().conta.get(l.conta),iD=!!cD&&cD.tipo=='Investimento',iO=!!cO&&cO.tipo=='Investimento';if(l.tipo=='T'){if(iD)t+=l.valor;if(iO)t-=l.valor;return}if(!iO)return;/* receita/despesa lancada direto no cofrinho (rendimento manual, ajuste de saldo, gasto da reserva): ja entrou em R-D do acumAte, entao o guardado acompanha para o saldo nao contar dinheiro apartado nem descontar duas vezes. Estorno (tipo R) devolve: +valor, como em totais (D = Dg - Es). */t+=l.tipo=='D'?-l.valor:l.valor});return r2(t)}
 const guardMes=(m,pred)=>r2(guardAte(m,pred)-guardAte(addM(m,-1),pred));
 const saldoAte=m=>memo('saldoAte|'+m,()=>r2(acumAte(m)-guardAte(m)));
 const residAnt=(m,pred)=>pred?r2(acumAte(addM(m,-1),pred)-guardAte(addM(m,-1),pred)):r2(saldoAte(addM(m,-1)));
